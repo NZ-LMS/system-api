@@ -1,0 +1,57 @@
+package com.nozomi.system_api.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+
+import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.Set;
+
+
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity(name = "application_user")
+public class ApplicationUser {
+
+    @Id
+    @Column(name = "user_id", length = 80)
+    private String userId;
+
+    @Column(name = "username", length = 100, unique = true)
+    private String username;
+
+    @Column(name = "first_name", length = 50, nullable = false)
+    private String firstName;
+
+    @Column(name = "last_name", length = 50, nullable = false)
+    private String lastName;
+
+    @Column(name = "password", length = 750, nullable = false)
+    private String password;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(name = "created_date", updatable = false)
+    private Date createdDate;
+
+    @Column(name = "is_account_non_expired",columnDefinition = "TINYINT")
+    private boolean isAccountNonExpired;
+
+    @Column(name = "is_account_non_locked",columnDefinition = "TINYINT")
+    private boolean isAccountNonLocked;
+
+    @Column(name = "is_credentials_non_expired",columnDefinition = "TINYINT")
+    private boolean isCredentialsNonExpired;
+
+    @Column(name = "is_enabled",columnDefinition = "TINYINT")
+    private boolean isEnabled;
+
+    @ManyToMany
+    @JoinTable(name="user_has_user_role",
+            joinColumns = @JoinColumn(name="user_id"),
+            inverseJoinColumns = @JoinColumn(name = "role_id"))
+    private Set<UserRole> roles;
+}
