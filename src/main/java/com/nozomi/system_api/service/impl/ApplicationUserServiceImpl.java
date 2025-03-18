@@ -1,0 +1,169 @@
+package com.nozomi.system_api.service.impl;
+
+import com.nozomi.system_api.dto.request.RequestApplicationUserDTO;
+import com.nozomi.system_api.dto.request.RequestApplicationUserPasswordResetDTO;
+import com.nozomi.system_api.dto.response.ResponseApplicationUserDTO;
+import com.nozomi.system_api.entity.ApplicationUser;
+import com.nozomi.system_api.entity.UserRole;
+import com.nozomi.system_api.exception.DuplicateEntryException;
+import com.nozomi.system_api.exception.EntryNotFoundException;
+import com.nozomi.system_api.jwt.JwtConfig;
+import com.nozomi.system_api.repository.ApplicationUserRepository;
+import com.nozomi.system_api.repository.UserRoleRepository;
+import com.nozomi.system_api.security.SupportSpringApplicationUser;
+import com.nozomi.system_api.service.ApplicationUserService;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jws;
+import io.jsonwebtoken.Jwts;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.crypto.SecretKey;
+
+import static com.nozomi.system_api.security.ApplicationUserRole.ADMIN;
+import static com.nozomi.system_api.security.ApplicationUserRole.STUDENT;
+import static com.nozomi.system_api.security.ApplicationUserRole.TRAINER;
+
+import java.io.IOException;
+import java.util.*;
+
+@Service
+@Transactional
+@RequiredArgsConstructor
+public class ApplicationUserServiceImpl implements ApplicationUserService {
+
+    private final ApplicationUserRepository applicationUserRepository;
+    private final UserRoleRepository userRoleRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtConfig jwtConfig;
+    private final SecretKey secretKey;
+
+
+    @Override
+    public void create(RequestApplicationUserDTO dto) throws IOException {
+        if ( applicationUserRepository.findByUsername(dto.getUsername()).isPresent()) throw new DuplicateEntryException(String.format("user with email (%s) is exists", dto.getUsername()));
+        applicationUserRepository.save(createApplicationUser(dto));
+
+    }
+
+    @Override
+    public void initializeAdmin() throws IOException {
+
+        if (applicationUserRepository.findByUsername("hasikasandaruwan@nozomi.com").isPresent()) return;
+        Set<UserRole> selectedRoles = new HashSet<>();
+        selectedRoles.add(userRoleRepository.findByRoleName("ADMIN").orElseThrow(() -> new EntryNotFoundException("admin role not found")));
+
+        applicationUserRepository.save(
+                ApplicationUser.builder()
+                        .userId(UUID.randomUUID().toString())
+                        .username("hasikasandaruwan@nozomi.com")
+                        .password(passwordEncoder.encode("Hasika@1995"))
+                        .firstName("Hasika")
+                        .lastName("Sandaruwan")
+                        .createdDate(new Date())
+                        .roles(selectedRoles)
+                        .isAccountNonExpired(true)
+                        .isAccountNonLocked(true)
+                        .isCredentialsNonExpired(true)
+                        .isEnabled(true).build()
+        );
+    }
+
+    @Override
+    public void changeStatus(boolean status, String username, String tokenHeader) {
+
+    }
+
+    @Override
+    public ResponseApplicationUserDTO findData(String tokenHeader) {
+        String realToken = tokenHeader.replace(jwtConfig.getTokenPrefix(), "");
+
+        Jws<Claims> claims = Jwts.parserBuilder()
+                .setSigningKey(secretKey)
+                .build()
+                .parseClaimsJws(realToken);
+
+        String username = claims.getBody().getSubject();
+
+        ApplicationUser applicationUser = applicationUserRepository.findByUsername(username).orElseThrow(() -> new EntryNotFoundException(String.format("username %s not found", username)));
+
+        return ResponseApplicationUserDTO.builder()
+                .username(applicationUser.getUsername())
+                .firstName(applicationUser.getFirstName())
+                .lastName(applicationUser.getLastName())
+                .build();
+    }
+
+    @Override
+    public void forgotPasswordSendVerificationCode(String email) {
+
+    }
+
+    @Override
+    public boolean verifyReset(String otp, String email) {
+        return false;
+    }
+
+    @Override
+    public boolean passwordReset(RequestApplicationUserPasswordResetDTO dto) {
+        return false;
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+
+        ApplicationUser applicationUser = applicationUserRepository.findByUsername(username).orElseThrow(() -> new EntryNotFoundException(String.format("username %s not found", username)));
+
+        Set<SimpleGrantedAuthority> grantedAuthorities = new HashSet<>();
+
+        for (UserRole u : applicationUser.getRoles()) {
+            if (u.getRoleName().equals("ADMIN")) {
+                grantedAuthorities.addAll(ADMIN.grantedAuthorities());
+            }
+            if (u.getRoleName().equals("TRAINER")) {
+                grantedAuthorities.addAll(TRAINER.grantedAuthorities());
+            }
+            if (u.getRoleName().equals("STUDENT")) {
+                grantedAuthorities.addAll(STUDENT.grantedAuthorities());
+            }
+        }
+
+        return new SupportSpringApplicationUser(
+                applicationUser.getUsername(),
+                applicationUser.getPassword(),
+                applicationUser.isAccountNonExpired(),
+                applicationUser.isAccountNonLocked(),
+                applicationUser.isCredentialsNonExpired(),
+                applicationUser.isEnabled(),
+                grantedAuthorities
+        );
+    }
+
+
+    private ApplicationUser createApplicationUser(RequestApplicationUserDTO dto) throws IOException {
+        if (dto == null) throw new RuntimeException("something went wrong..");
+
+        Set<UserRole> userRoles = new HashSet<>();
+
+        userRoles.add(userRoleRepository.findByRoleName(dto.getRole()).orElseThrow(() -> new EntryNotFoundException(String.format("role %s not found", dto.getRole()))));
+
+        return ApplicationUser.builder()
+                .userId(UUID.randomUUID().toString())
+                .username(dto.getUsername().trim())
+                .password(passwordEncoder.encode(dto.getPassword()))
+                .firstName(dto.getFirstName().trim())
+                .lastName(dto.getLastName().trim())
+                .createdDate(new Date())
+                .roles(userRoles)
+                .isAccountNonExpired(true)
+                .isAccountNonLocked(true)
+                .isCredentialsNonExpired(true)
+                .isEnabled(true).build();
+
+    }
+}
