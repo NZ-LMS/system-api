@@ -19,8 +19,8 @@ public enum ApplicationUserRole {
             ApplicationUserPermission.STUDENT_READ,
             ApplicationUserPermission.EXAM_READ,
             ApplicationUserPermission.EXAM_WRITE,
-            ApplicationUserPermission.ASSIGMENT_READ,
-            ApplicationUserPermission.ASSIGMENT_WRITE,
+            ApplicationUserPermission.ASSIGNMENT_READ,
+            ApplicationUserPermission.ASSIGNMENT_WRITE,
             ApplicationUserPermission.LECTURE_WRITE,
             ApplicationUserPermission.LECTURE_READ,
             ApplicationUserPermission.PAYMENT_READ,
@@ -31,8 +31,8 @@ public enum ApplicationUserRole {
             ApplicationUserPermission.LECTURE_READ,
             ApplicationUserPermission.TRAINER_READ,
             ApplicationUserPermission.EXAM_READ,
-            ApplicationUserPermission.ASSIGMENT_READ,
-            ApplicationUserPermission.ASSIGMENT_SUBMISSION_WRITE,
+            ApplicationUserPermission.ASSIGNMENT_READ,
+            ApplicationUserPermission.ASSIGNMENT_SUBMISSION_WRITE,
             ApplicationUserPermission.COURSE_REGISTRATION_READ
     )),
     TRAINER(Sets.newHashSet(
@@ -43,9 +43,9 @@ public enum ApplicationUserRole {
             ApplicationUserPermission.LECTURE_READ,
             ApplicationUserPermission.EXAM_WRITE,
             ApplicationUserPermission.EXAM_READ,
-            ApplicationUserPermission.ASSIGMENT_WRITE,
-            ApplicationUserPermission.ASSIGMENT_READ,
-            ApplicationUserPermission.ASSIGMENT_SUBMISSION_READ
+            ApplicationUserPermission.ASSIGNMENT_WRITE,
+            ApplicationUserPermission.ASSIGNMENT_READ,
+            ApplicationUserPermission.ASSIGNMENT_SUBMISSION_READ
     ));
 
     private final Set<ApplicationUserPermission> applicationUserPermissions;
@@ -67,6 +67,7 @@ public enum ApplicationUserRole {
         permissions.add(
                 new SimpleGrantedAuthority("ROLE_" + this.name())
         );
+
         return permissions;
     }
 }
