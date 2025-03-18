@@ -63,8 +63,9 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                         .userId(UUID.randomUUID().toString())
                         .username("hasikasandaruwan@nozomi.com")
                         .password(passwordEncoder.encode("Hasika@1995"))
-                        .firstName("Hasika")
-                        .lastName("Sandaruwan")
+                        .fullName("Hasika Sandaruwan")
+                        .phoneNumber("760000000")
+                        .countryCode("+94")
                         .createdDate(new Date())
                         .roles(selectedRoles)
                         .isAccountNonExpired(true)
@@ -94,8 +95,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
 
         return ResponseApplicationUserDTO.builder()
                 .username(applicationUser.getUsername())
-                .firstName(applicationUser.getFirstName())
-                .lastName(applicationUser.getLastName())
+                .fullNamw(applicationUser.getFullName())
                 .build();
     }
 
@@ -156,8 +156,9 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                 .userId(UUID.randomUUID().toString())
                 .username(dto.getUsername().trim())
                 .password(passwordEncoder.encode(dto.getPassword()))
-                .firstName(dto.getFirstName().trim())
-                .lastName(dto.getLastName().trim())
+                .fullName(dto.getFullName().trim())
+                .countryCode(dto.getCountryCode().trim())
+                .phoneNumber(dto.getPhoneNumber().trim().startsWith("0")?dto.getPhoneNumber().trim().replaceFirst("0",""):dto.getPhoneNumber().trim())
                 .createdDate(new Date())
                 .roles(userRoles)
                 .isAccountNonExpired(true)

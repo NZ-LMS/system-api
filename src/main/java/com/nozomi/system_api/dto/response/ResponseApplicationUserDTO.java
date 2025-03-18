@@ -9,6 +9,5 @@ import lombok.*;
 @AllArgsConstructor
 public class ResponseApplicationUserDTO {
     private String username;
-    private String firstName;
-    private String lastName;
+    private String fullNamw;
 }

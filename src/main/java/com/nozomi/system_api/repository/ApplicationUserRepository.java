@@ -14,10 +14,10 @@ public interface ApplicationUserRepository extends JpaRepository<ApplicationUser
     @Query(value = "SELECT u FROM application_user u WHERE u.username = :username")
     Optional<ApplicationUser> findByUsername(@Param("username") String username);
 
-    @Query("SELECT u FROM application_user u WHERE u.username LIKE %:searchText% OR u.firstName LIKE %:searchText% OR u.lastName LIKE %:searchText%")
+    @Query("SELECT u FROM application_user u WHERE u.username LIKE %:searchText% OR u.fullName LIKE %:searchText%")
     Page<ApplicationUser> findUsers(@Param("searchText") String searchText, Pageable pageable);
 
-    @Query("SELECT u FROM application_user u WHERE u.username LIKE %:searchText% OR u.firstName LIKE %:searchText% OR u.lastName LIKE %:searchText%")
+    @Query("SELECT u FROM application_user u WHERE u.username LIKE %:searchText% OR u.fullName LIKE %:searchText%")
     long countUsers(@Param("searchText") String searchText);
 
 

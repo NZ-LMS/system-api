@@ -22,11 +22,14 @@ public class ApplicationUser {
     @Column(name = "username", length = 100, unique = true)
     private String username;
 
-    @Column(name = "first_name", length = 50, nullable = false)
-    private String firstName;
+    @Column(name = "full_name", length = 50, nullable = false)
+    private String fullName;
 
-    @Column(name = "last_name", length = 50, nullable = false)
-    private String lastName;
+    @Column(name = "country_code", nullable = false)
+    private String countryCode;
+
+    @Column(name = "phone_number", nullable = false)
+    private String phoneNumber;
 
     @Column(name = "password", length = 750, nullable = false)
     private String password;

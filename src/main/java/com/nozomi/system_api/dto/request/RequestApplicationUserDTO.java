@@ -12,7 +12,8 @@ import lombok.Setter;
 public class RequestApplicationUserDTO {
     private String username;
     private String password;
-    private String firstName;
-    private String lastName;
-    private String role;
+    private String fullName;
+    private String countryCode;
+    private String phoneNumber;
+    private String role; // ADMIN, STUDENT, TRAINER
 }
