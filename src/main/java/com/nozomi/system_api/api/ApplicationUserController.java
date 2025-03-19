@@ -6,10 +6,7 @@ import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 
@@ -21,11 +18,23 @@ public class ApplicationUserController {
     private final ApplicationUserServiceImpl applicationUserService;
 
 
+
     @PostMapping("/visitor/register")
-    public ResponseEntity<StandardResponseDTO> register(@RequestBody RequestApplicationUserDTO dto) throws IOException {
+    public ResponseEntity<StandardResponseDTO> register(@RequestBody RequestApplicationUserDTO dto) {
         applicationUserService.create(dto);
         return new ResponseEntity<>(
                 new StandardResponseDTO(201, "User created", null),
+                HttpStatus.CREATED
+        );
+    }
+
+    @PostMapping(path = {"/forgot-password-request-code"}, params = {"email"})
+    public ResponseEntity<StandardResponseDTO> forgotPasswordSendVerificationCode(@RequestParam String email){
+
+        applicationUserService.forgotPasswordSendVerificationCode(email);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                         201, "Password reset verification code has been sent", null),
                 HttpStatus.CREATED
         );
     }
