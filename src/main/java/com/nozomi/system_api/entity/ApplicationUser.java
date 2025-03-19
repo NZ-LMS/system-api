@@ -31,6 +31,9 @@ public class ApplicationUser {
     @Column(name = "phone_number", nullable = false)
     private String phoneNumber;
 
+    @Column(name = "otp", length = 4)
+    private String otp;
+
     @Column(name = "password", length = 750, nullable = false)
     private String password;
 
