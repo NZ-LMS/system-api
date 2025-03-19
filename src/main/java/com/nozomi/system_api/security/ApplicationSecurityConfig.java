@@ -1,7 +1,7 @@
 package com.nozomi.system_api.security;
 
 
-import com.nozomi.system_api.jwt.JwtConfig;
+import com.nozomi.system_api.config.JwtConfig;
 import com.nozomi.system_api.jwt.JwtTokenVerifier;
 import com.nozomi.system_api.jwt.JwtUsernameAndPasswordAuthenticationFilter;
 import com.nozomi.system_api.service.impl.ApplicationUserServiceImpl;
@@ -57,6 +57,7 @@ public class ApplicationSecurityConfig extends WebSecurityConfiguration {
                 .addFilterAfter(new JwtTokenVerifier(jwtConfig, secretKey), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/v1/users/visitor/**").permitAll()
+                        .requestMatchers("/api/v1/users/forgot-password-request-code/**").permitAll()
                         .requestMatchers("/api/v1/test/**").permitAll()
                         .anyRequest()
                         .authenticated()
