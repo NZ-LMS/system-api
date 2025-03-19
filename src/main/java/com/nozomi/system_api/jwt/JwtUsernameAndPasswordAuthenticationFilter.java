@@ -1,6 +1,7 @@
 package com.nozomi.system_api.jwt;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.nozomi.system_api.config.JwtConfig;
 import com.nozomi.system_api.dto.request.RequestApplicationUserLoginDTO;
 import io.jsonwebtoken.Jwts;
 import jakarta.servlet.FilterChain;

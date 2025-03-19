@@ -1,4 +1,4 @@
-package com.nozomi.system_api.jwt;
+package com.nozomi.system_api.config;
 
 
 import lombok.Getter;

@@ -1,6 +1,7 @@
 package com.nozomi.system_api.jwt;
 
 import com.google.common.base.Strings;
+import com.nozomi.system_api.config.JwtConfig;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.JwtException;
