@@ -7,11 +7,13 @@ import com.nozomi.system_api.entity.ApplicationUser;
 import com.nozomi.system_api.entity.UserRole;
 import com.nozomi.system_api.exception.DuplicateEntryException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
-import com.nozomi.system_api.jwt.JwtConfig;
+import com.nozomi.system_api.config.JwtConfig;
 import com.nozomi.system_api.repository.ApplicationUserRepository;
 import com.nozomi.system_api.repository.UserRoleRepository;
 import com.nozomi.system_api.security.SupportSpringApplicationUser;
 import com.nozomi.system_api.service.ApplicationUserService;
+import com.nozomi.system_api.service.EmailService;
+import com.nozomi.system_api.util.OTPGenerator;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
@@ -42,10 +44,12 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtConfig jwtConfig;
     private final SecretKey secretKey;
+    private final OTPGenerator otpGenerator;
+    private final EmailService emailService;
 
 
     @Override
-    public void create(RequestApplicationUserDTO dto) throws IOException {
+    public void create(RequestApplicationUserDTO dto) {
         if ( applicationUserRepository.findByUsername(dto.getUsername()).isPresent()) throw new DuplicateEntryException(String.format("user with email (%s) is exists", dto.getUsername()));
         applicationUserRepository.save(createApplicationUser(dto));
 
@@ -101,6 +105,20 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
 
     @Override
     public void forgotPasswordSendVerificationCode(String email) {
+        ApplicationUser applicationUser = applicationUserRepository.findByUsername(email).orElseThrow(() -> new EntryNotFoundException(String.format("Unable to find any users associated with the provided email address %s.  Please check your credentials and try again.", email)));
+
+        String code = otpGenerator.generateOTP(4);
+
+        applicationUser.setOtp(code);
+
+        applicationUserRepository.save(applicationUser);
+
+        emailService.sendPasswordResetVerificationCode(
+                applicationUser.getUsername(),
+                "Verify Your Email Address for System Access",
+                code
+        );
+
 
     }
 
@@ -145,7 +163,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
     }
 
 
-    private ApplicationUser createApplicationUser(RequestApplicationUserDTO dto) throws IOException {
+    private ApplicationUser createApplicationUser(RequestApplicationUserDTO dto)  {
         if (dto == null) throw new RuntimeException("something went wrong..");
 
         Set<UserRole> userRoles = new HashSet<>();

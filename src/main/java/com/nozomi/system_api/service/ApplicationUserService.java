@@ -8,7 +8,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import java.io.IOException;
 
 public interface ApplicationUserService extends UserDetailsService {
-    public void create(RequestApplicationUserDTO dto) throws IOException;
+    public void create(RequestApplicationUserDTO dto);
 
     public void initializeAdmin() throws IOException;
 
