@@ -1,9 +1,6 @@
 package com.nozomi.system_api.advisers;
 
-import com.nozomi.system_api.exception.BadRequestException;
-import com.nozomi.system_api.exception.DuplicateEntryException;
-import com.nozomi.system_api.exception.EntryNotFoundException;
-import com.nozomi.system_api.exception.UnauthorizedException;
+import com.nozomi.system_api.exception.*;
 import com.nozomi.system_api.util.StandardResponseDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -42,6 +39,14 @@ public class AppWideExceptionHandler {
         return new ResponseEntity<>(
                 new StandardResponseDTO(401, exception.getMessage(), exception),
                 HttpStatus.UNAUTHORIZED
+        );
+    }
+
+    @ExceptionHandler(EmailServiceException.class)
+    public ResponseEntity<StandardResponseDTO> handleEmailServiceException(EmailServiceException exception) {
+        return new ResponseEntity<>(
+                new StandardResponseDTO(500, exception.getMessage(), exception),
+                HttpStatus.INTERNAL_SERVER_ERROR
         );
     }
 
