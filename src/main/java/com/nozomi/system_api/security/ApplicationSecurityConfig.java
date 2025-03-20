@@ -58,6 +58,7 @@ public class ApplicationSecurityConfig extends WebSecurityConfiguration {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/v1/users/visitor/**").permitAll()
                         .requestMatchers("/api/v1/users/forgot-password-request-code/**").permitAll()
+                        .requestMatchers("/api/v1/users/verify-reset/**").permitAll()
                         .requestMatchers("/api/v1/test/**").permitAll()
                         .anyRequest()
                         .authenticated()
