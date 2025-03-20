@@ -33,9 +33,24 @@ public class ApplicationUserController {
 
         applicationUserService.forgotPasswordSendVerificationCode(email);
         return new ResponseEntity<>(
-                new StandardResponseDTO(
-                         201, "Password reset verification code has been sent", null),
+                new StandardResponseDTO(201, "Password reset verification code has been sent", null),
                 HttpStatus.CREATED
         );
     }
+
+    @PostMapping(path = {"/verify-reset"}, params = {"otp", "email"})
+    public ResponseEntity<StandardResponseDTO> resetPassword(@RequestParam String otp, @RequestParam String email) {
+        boolean isVerified = applicationUserService.verifyReset(otp, email);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        isVerified?200:400,
+                        isVerified?"Reset your password":"Invalid OTP. Please enter the correct code to verify your email address.",
+                        isVerified
+                ),
+                isVerified?HttpStatus.OK:HttpStatus.BAD_REQUEST
+        );
+    }
+
+
+
 }
