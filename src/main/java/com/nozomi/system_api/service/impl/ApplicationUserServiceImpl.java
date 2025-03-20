@@ -18,6 +18,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;
+import org.apache.logging.log4j.util.InternalException;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -124,8 +125,13 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
 
     @Override
     public boolean verifyReset(String otp, String email) {
-        return false;
+            if (email == null || otp == null || otp.isEmpty()) return false;
+            ApplicationUser selectedApplicationUser = applicationUserRepository.findByUsername(email)
+                    .orElseThrow(() -> new EntryNotFoundException("Unable to find any users associated with the provided email address."));
+
+            return selectedApplicationUser.getOtp() != null && selectedApplicationUser.getOtp().equals(otp);
     }
+
 
     @Override
     public boolean passwordReset(RequestApplicationUserPasswordResetDTO dto) {
