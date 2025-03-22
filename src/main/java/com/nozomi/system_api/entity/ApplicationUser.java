@@ -53,9 +53,17 @@ public class ApplicationUser {
     @Column(name = "is_enabled",columnDefinition = "TINYINT")
     private boolean isEnabled;
 
+    @OneToOne(mappedBy = "applicationUser", cascade = CascadeType.ALL, orphanRemoval = true)
+    private ApplicationUserAvatar applicationUserAvatar;
+
+    @OneToOne(mappedBy = "applicationUser", cascade = CascadeType.ALL)
+    private Student student;
+
     @ManyToMany
     @JoinTable(name="user_has_user_role",
             joinColumns = @JoinColumn(name="user_id"),
             inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<UserRole> roles;
+
+
 }
