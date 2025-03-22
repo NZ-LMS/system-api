@@ -1,5 +1,8 @@
 package com.nozomi.system_api.util;
 
+import com.nozomi.system_api.exception.BadRequestException;
+import com.nozomi.system_api.exception.EntryNotFoundException;
+import com.nozomi.system_api.exception.InternalServerErrorException;
 import org.springframework.stereotype.Component;
 
 import javax.sql.rowset.serial.SerialBlob;
@@ -16,18 +19,18 @@ public class FileDataHandler {
         StringBuilder result = new StringBuilder();
         try (BufferedReader bufReader = new BufferedReader(data)) {
             String line;
-            while ((line = bufReader.readLine()) != null) {
-                result.append(line);
-            }
+            while ((line = bufReader.readLine()) != null) result.append(line);
+            return result.toString().trim();
+
         } catch (IOException exception) {
-            throw new RuntimeException("Error reading file name", exception);
+            throw new InternalServerErrorException(String.format("Error while reading file name : %s", exception.getMessage()));
         }
-        return result.toString().trim();
+
     }
 
 
     public String stringToBinary(String input) {
-        if (input == null || input.isEmpty()) return "Input string is empty";
+        if (input == null || input.isEmpty()) throw new BadRequestException( "Input string is empty");
 
         StringBuilder binaryStringBuilder = new StringBuilder();
         for (char c : input.toCharArray()) {
@@ -39,7 +42,7 @@ public class FileDataHandler {
 
 
     public byte[] blobToByteArray(Blob blob){
-        if (blob == null) return new byte[0];
+        if (blob == null) throw new BadRequestException( "blob is empty");
 
         try (InputStream inputStream = blob.getBinaryStream();
              ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
@@ -50,21 +53,20 @@ public class FileDataHandler {
                 outputStream.write(buffer, 0, bytesRead);
             }
             return outputStream.toByteArray();
-        }catch (IOException | SQLException e) {
-            throw new RuntimeException("Error reading blob", e);
+        }catch (IOException | SQLException exception) {
+            throw new InternalServerErrorException(String.format("Error while converting blob to byte array : %s", exception.getMessage()));
         }
     }
 
 
     public Blob byteArrayToBlob(byte[] byteArray) throws SQLException {
-        if (byteArray == null || byteArray.length == 0) return null;
-
+        if (byteArray == null || byteArray.length == 0) throw new BadRequestException( "byteArray is empty");
         return new SerialBlob(byteArray);
     }
 
 
     public String blobToString(Blob blob) {
-        if (blob == null) return null;
+        if (blob == null) throw new BadRequestException( "blob is empty");
 
         StringBuilder stringBuilder = new StringBuilder();
         try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(blob.getBinaryStream(), StandardCharsets.UTF_8))) {
@@ -72,16 +74,15 @@ public class FileDataHandler {
             while ((line = bufferedReader.readLine()) != null) {
                 stringBuilder.append(line);
             }
-        } catch (SQLException | IOException e) {
-            throw new RuntimeException("Error converting Blob to String", e);
+        } catch (SQLException | IOException exception) {
+            throw new InternalServerErrorException(String.format("Error while converting blob to string : %s", exception.getMessage()));
         }
         return stringBuilder.toString().trim();
     }
 
 
     public String byteArrayToString(byte[] byteArray) {
-        if (byteArray == null || byteArray.length == 0) return null;
-
+        if (byteArray == null || byteArray.length == 0) throw new BadRequestException( "blob is empty");
         return new String(byteArray, StandardCharsets.UTF_8);
     }
 }
