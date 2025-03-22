@@ -50,5 +50,21 @@ public class AppWideExceptionHandler {
         );
     }
 
+    @ExceptionHandler(AmazonS3ServiceException.class)
+    public ResponseEntity<StandardResponseDTO> handleAmazonS3ServiceException(AmazonS3ServiceException exception) {
+        return new ResponseEntity<>(
+                new StandardResponseDTO(500, exception.getMessage(), exception),
+                HttpStatus.INTERNAL_SERVER_ERROR
+        );
+    }
+
+    @ExceptionHandler(InternalServerErrorException.class)
+    public ResponseEntity<StandardResponseDTO> handleInternalServerErrorException(InternalServerErrorException exception) {
+        return new ResponseEntity<>(
+                new StandardResponseDTO(500, exception.getMessage(), exception),
+                HttpStatus.INTERNAL_SERVER_ERROR
+        );
+    }
+
 
 }
