@@ -19,33 +19,27 @@ public class S3BucketServiceImpl implements S3BucketService {
 
     @Override
     public void createBucket(String bucketName) {
-        if (!doesBucketExist(bucketName)) {
-            try {
+
+        try {
+            if (!doesBucketExist(bucketName)) {
                 CreateBucketRequest bucketRequest = CreateBucketRequest.builder()
                         .bucket(bucketName)
                         .build();
 
                 CreateBucketResponse response = s3Client.createBucket(bucketRequest);
                 logger.info("Successfully created S3 bucket: {}., Location: {}", bucketName, response.location());
-            } catch (S3Exception e) {
-                logger.error("Failed to create S3 bucket. Error: {}", e.awsErrorDetails().errorMessage());
-                throw new AmazonS3ServiceException("Failed to Create S3 Bucket");
-
             }
+        } catch (S3Exception e) {
+            logger.error("Failed to create S3 bucket. Error: {}", e.awsErrorDetails().errorMessage());
+            throw new AmazonS3ServiceException("Failed to Create S3 Bucket");
+
         }
+
     }
 
 
-    public boolean doesBucketExist(String bucketName) {
-        HeadBucketResponse headBucketResponse = null;
-            try {
-                headBucketResponse = s3Client.headBucket(HeadBucketRequest.builder().bucket(bucketName).build());
-                return headBucketResponse.sdkHttpResponse().isSuccessful();
-            }catch (S3Exception e) {
-                if (headBucketResponse != null && headBucketResponse.sdkHttpResponse().statusCode() == 403) throw new AmazonS3ServiceException("Access Denied.Haven't enough permissions to access this bucket.");
-                return false;
-            }
-
-
+    private boolean doesBucketExist(String bucketName) throws S3Exception {
+        HeadBucketResponse headBucketResponse = s3Client.headBucket(HeadBucketRequest.builder().bucket(bucketName).build());
+        return headBucketResponse.sdkHttpResponse().isSuccessful();
     }
 }
