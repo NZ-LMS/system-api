@@ -58,8 +58,8 @@ public class AppWideExceptionHandler {
         );
     }
 
-    @ExceptionHandler(InternalServerErrorException.class)
-    public ResponseEntity<StandardResponseDTO> handleInternalServerErrorException(InternalServerErrorException exception) {
+    @ExceptionHandler(InternalServerException.class)
+    public ResponseEntity<StandardResponseDTO> handleInternalServerException(InternalServerException exception) {
         return new ResponseEntity<>(
                 new StandardResponseDTO(500, exception.getMessage(), exception),
                 HttpStatus.INTERNAL_SERVER_ERROR
