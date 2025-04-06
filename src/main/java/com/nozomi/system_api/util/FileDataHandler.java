@@ -1,8 +1,7 @@
 package com.nozomi.system_api.util;
 
 import com.nozomi.system_api.exception.BadRequestException;
-import com.nozomi.system_api.exception.EntryNotFoundException;
-import com.nozomi.system_api.exception.InternalServerErrorException;
+import com.nozomi.system_api.exception.InternalServerException;
 import org.springframework.stereotype.Component;
 
 import javax.sql.rowset.serial.SerialBlob;
@@ -23,7 +22,7 @@ public class FileDataHandler {
             return result.toString().trim();
 
         } catch (IOException exception) {
-            throw new InternalServerErrorException(String.format("Error while reading file name : %s", exception.getMessage()));
+            throw new InternalServerException(String.format("Error while reading file name : %s", exception.getMessage()));
         }
 
     }
@@ -54,7 +53,7 @@ public class FileDataHandler {
             }
             return outputStream.toByteArray();
         }catch (IOException | SQLException exception) {
-            throw new InternalServerErrorException(String.format("Error while converting blob to byte array : %s", exception.getMessage()));
+            throw new InternalServerException(String.format("Error while converting blob to byte array : %s", exception.getMessage()));
         }
     }
 
@@ -75,7 +74,7 @@ public class FileDataHandler {
                 stringBuilder.append(line);
             }
         } catch (SQLException | IOException exception) {
-            throw new InternalServerErrorException(String.format("Error while converting blob to string : %s", exception.getMessage()));
+            throw new InternalServerException(String.format("Error while converting blob to string : %s", exception.getMessage()));
         }
         return stringBuilder.toString().trim();
     }
