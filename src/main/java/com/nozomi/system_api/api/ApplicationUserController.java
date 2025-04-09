@@ -1,6 +1,7 @@
 package com.nozomi.system_api.api;
 
 import com.nozomi.system_api.dto.request.RequestApplicationUserDTO;
+import com.nozomi.system_api.dto.request.RequestApplicationUserPasswordResetDTO;
 import com.nozomi.system_api.service.impl.ApplicationUserServiceImpl;
 import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
@@ -48,6 +49,16 @@ public class ApplicationUserController {
                         isVerified
                 ),
                 isVerified?HttpStatus.OK:HttpStatus.BAD_REQUEST
+        );
+    }
+
+    @PostMapping(path = {"/reset-password"})
+    public ResponseEntity<StandardResponseDTO> passwordReset(
+            @RequestBody RequestApplicationUserPasswordResetDTO dto) {
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200, "Password reset completed successfully",  applicationUserService.passwordReset(dto)),
+                HttpStatus.OK
         );
     }
 
