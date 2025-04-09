@@ -3,22 +3,28 @@ package com.nozomi.system_api.service;
 import com.nozomi.system_api.dto.request.RequestApplicationUserDTO;
 import com.nozomi.system_api.dto.request.RequestApplicationUserPasswordResetDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserDTO;
+import com.nozomi.system_api.entity.ApplicationUser;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
 import java.io.IOException;
 
 public interface ApplicationUserService extends UserDetailsService {
-    public void create(RequestApplicationUserDTO dto);
+     void create(RequestApplicationUserDTO dto);
 
-    public void initializeAdmin() throws IOException;
+     void initializeAdmin() throws IOException;
 
-    public void changeStatus(boolean status, String username, String tokenHeader);
+     void changeStatus(boolean status, String username, String tokenHeader);
 
-    public ResponseApplicationUserDTO findData(String tokenHeader);
+     ResponseApplicationUserDTO findData(String tokenHeader);
 
-    public void forgotPasswordSendVerificationCode(String email);
+     void forgotPasswordSendVerificationCode(String email);
 
-    public boolean verifyReset(String otp, String email);
+     boolean verifyReset(String otp, String email);
 
-    public boolean passwordReset(RequestApplicationUserPasswordResetDTO dto);
+     boolean passwordReset(RequestApplicationUserPasswordResetDTO dto);
+
+     ApplicationUser findById(String userId);
+
+     void delete(String userId);
+
 }
