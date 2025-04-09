@@ -5,6 +5,7 @@ import com.nozomi.system_api.dto.request.RequestApplicationUserPasswordResetDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserDTO;
 import com.nozomi.system_api.entity.ApplicationUser;
 import com.nozomi.system_api.entity.UserRole;
+import com.nozomi.system_api.exception.BadRequestException;
 import com.nozomi.system_api.exception.DuplicateEntryException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.config.JwtConfig;
@@ -18,7 +19,6 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;
-import org.apache.logging.log4j.util.InternalException;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -81,6 +81,13 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
     }
 
     @Override
+    public ApplicationUser findById(String userId) {
+        return applicationUserRepository.findById(userId).orElseThrow(() -> new EntryNotFoundException(String.format("user %s not found", userId)));
+
+    }
+
+
+    @Override
     public void changeStatus(boolean status, String username, String tokenHeader) {
 
     }
@@ -100,7 +107,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
 
         return ResponseApplicationUserDTO.builder()
                 .username(applicationUser.getUsername())
-                .fullNamw(applicationUser.getFullName())
+                .fullName(applicationUser.getFullName())
                 .build();
     }
 
@@ -135,8 +142,21 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
 
     @Override
     public boolean passwordReset(RequestApplicationUserPasswordResetDTO dto) {
-        return false;
+        Optional<ApplicationUser> selectedUserObj = applicationUserRepository.findByUsername(dto.getEmail());
+        if (selectedUserObj.isPresent()) {
+            ApplicationUser systemUser = selectedUserObj.get();
+            if (selectedUserObj.get().getOtp().equals(dto.getCode())) {
+                systemUser.setPassword(passwordEncoder.encode(dto.getPassword()));
+                applicationUserRepository.save(systemUser);
+                return true;
+            }
+
+            throw new BadRequestException("Something went wrong with the OTP, Please try again");
+
+        }
+        throw new EntryNotFoundException("Unable to find any users associated with the provided email address.");
     }
+
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -168,8 +188,14 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
         );
     }
 
+    @Override
+    public void delete(String userId) {
+        applicationUserRepository.findById(userId).orElseThrow(() -> new EntryNotFoundException(String.format("username %s not found", userId)));
+        userRoleRepository.deleteById(userId);
+    }
 
-    private ApplicationUser createApplicationUser(RequestApplicationUserDTO dto)  {
+
+    public ApplicationUser createApplicationUser(RequestApplicationUserDTO dto)  {
         if (dto == null) throw new RuntimeException("something went wrong..");
 
         Set<UserRole> userRoles = new HashSet<>();
@@ -190,5 +216,14 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                 .isCredentialsNonExpired(true)
                 .isEnabled(true).build();
 
+    }
+
+
+
+    public ResponseApplicationUserDTO convertToResponseApplicationUserDTO(ApplicationUser applicationUser) {
+        return ResponseApplicationUserDTO.builder()
+                .fullName(applicationUser.getFullName())
+                .username(applicationUser.getUsername())
+                .build();
     }
 }
