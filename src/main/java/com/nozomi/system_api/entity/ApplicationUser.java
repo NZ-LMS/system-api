@@ -59,7 +59,7 @@ public class ApplicationUser {
     @OneToOne(mappedBy = "applicationUser", cascade = CascadeType.ALL)
     private Student student;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name="user_has_user_role",
             joinColumns = @JoinColumn(name="user_id"),
             inverseJoinColumns = @JoinColumn(name = "role_id"))
