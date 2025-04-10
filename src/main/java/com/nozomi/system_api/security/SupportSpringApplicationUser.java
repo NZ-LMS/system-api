@@ -1,5 +1,7 @@
 package com.nozomi.system_api.security;
 
+import lombok.Builder;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -8,9 +10,12 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
+@Builder
 @RequiredArgsConstructor
 public class SupportSpringApplicationUser implements UserDetails {
 
+    @Getter
+    private final String userId;
     private final String username;
     private final String password;
     private final boolean isAccountNonExpired;
@@ -18,6 +23,8 @@ public class SupportSpringApplicationUser implements UserDetails {
     private final boolean isCredentialsNonExpired;
     private final boolean isEnabled;
     private final Set<? extends GrantedAuthority> authorities;
+
+
 
 
     @Override
@@ -54,4 +61,5 @@ public class SupportSpringApplicationUser implements UserDetails {
     public boolean isEnabled() {
         return isEnabled;
     }
+
 }
