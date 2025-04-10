@@ -8,6 +8,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+import java.util.TimeZone;
+
 @SpringBootApplication
 @RequiredArgsConstructor
 public class SystemApiApplication implements CommandLineRunner {
@@ -16,6 +18,7 @@ public class SystemApiApplication implements CommandLineRunner {
 	private final S3BucketService s3BucketService;
 
 	public static void main(String[] args) {
+		TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
 		SpringApplication.run(SystemApiApplication.class, args);
 	}
 
