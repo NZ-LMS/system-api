@@ -5,24 +5,21 @@ import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/course-thumbnail")
+@RequestMapping("/api/v1/test/course-thumbnail")
 public class CourseThumbnailController {
 
     private final CourseThumbnailService courseThumbnailService;
 
-    @PostMapping
-    public ResponseEntity<StandardResponseDTO> createCourseThumbnail(@RequestParam("courseThumbnail") MultipartFile courseThumbnail, String courseId) {
-        courseThumbnailService.create(courseThumbnail, courseId);
+    @PutMapping("/{courseId}")
+    public ResponseEntity<StandardResponseDTO> updateCourseThumbnail(@RequestParam("courseThumbnail") MultipartFile courseThumbnail, @PathVariable String courseId) {
+        courseThumbnailService.update(courseThumbnail, courseId);
         return new ResponseEntity<>(
-                new StandardResponseDTO(201,"Thumbnail created",null),
+                new StandardResponseDTO(201,"Thumbnail updated",null),
                 HttpStatus.CREATED
         );
     }
