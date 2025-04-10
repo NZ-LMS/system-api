@@ -2,10 +2,15 @@ package com.nozomi.system_api.advisers;
 
 import com.nozomi.system_api.exception.*;
 import com.nozomi.system_api.util.StandardResponseDTO;
+
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.List;
 
 @RestControllerAdvice
 public class AppWideExceptionHandler {
@@ -65,6 +70,55 @@ public class AppWideExceptionHandler {
                 HttpStatus.INTERNAL_SERVER_ERROR
         );
     }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<StandardResponseDTO> handleFiledValidationException(MethodArgumentNotValidException exception) {
+
+        List<String> errors = exception.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(fieldError -> fieldError.getField() + ": " + fieldError.getDefaultMessage())
+                .toList();
+
+        return ResponseEntity.badRequest().body(
+                StandardResponseDTO.builder()
+                        .code(400)
+                        .message("Validation failed")
+                        .data(errors)
+                        .build()
+        );
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<StandardResponseDTO> handleConstraintViolationException(ConstraintViolationException exception) {
+
+        List<String> errors = exception.getConstraintViolations()
+                .stream()
+                .map(constraintViolation -> {
+                    String path = constraintViolation.getPropertyPath().toString();
+                    String field = path.contains(".") ? path.substring(path.lastIndexOf(".") + 1) : path;
+                    return field + ": " + constraintViolation.getMessage();
+                })
+                .toList();
+
+        return ResponseEntity.badRequest().body(
+                StandardResponseDTO.builder()
+                        .code(400)
+                        .message("Validation failed")
+                        .data(errors)
+                        .build()
+        );
+    }
+
+    @ExceptionHandler(InvalidLoginAccessException.class)
+    public ResponseEntity<StandardResponseDTO> handleInvalidLoginAccessException(InvalidLoginAccessException exception) {
+        return new ResponseEntity<>(
+                new StandardResponseDTO(403, exception.getMessage(), exception),
+                HttpStatus.FORBIDDEN
+        );
+    }
+
+
 
 
 }
