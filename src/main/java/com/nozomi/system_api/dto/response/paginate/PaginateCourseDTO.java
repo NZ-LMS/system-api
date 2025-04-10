@@ -11,7 +11,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CoursePaginateDTO {
+public class PaginateCourseDTO {
     private int count;
     private List<ResponseCourseDTO> dataList;
 }
