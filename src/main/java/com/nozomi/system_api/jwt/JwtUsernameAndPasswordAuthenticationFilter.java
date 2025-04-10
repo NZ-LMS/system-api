@@ -60,10 +60,12 @@ public class JwtUsernameAndPasswordAuthenticationFilter extends UsernamePassword
 
             if (appType.equals("client") && applicationUser.getRoles().stream().noneMatch(r -> r.getRoleName().equals("STUDENT"))) {
                 writeErrorResponse(response,"Only STUDENT role users can access the client application");
+                return null;
             }
 
             if (appType.equals("admin") && applicationUser.getRoles().stream().noneMatch(r -> r.getRoleName().equals("ADMIN") || r.getRoleName().equals("TRAINER"))) {
                writeErrorResponse(response,"Only ADMIN,TEACHER role users can access the admin application");
+                return null;
             }
 
             return authResult;
