@@ -3,6 +3,8 @@ package com.nozomi.system_api.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.Instant;
+import java.util.Arrays;
 import java.util.Date;
 
 @Setter
@@ -18,9 +20,13 @@ public class CourseThumbnail {
     @Column(name = "property_id", length = 75, nullable = false, unique = true)
     private String propertyId;
 
-    @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "created_date", nullable = false)
-    private Date createdDate;
+
+    @Column(name = "created_date", nullable = false, updatable = false)
+    private Instant createdDate;
+
+
+    @Column(name = "updated_date")
+    private Instant updatedDate;
 
     @Lob
     @Column(name = "directory", nullable = false)
@@ -41,4 +47,18 @@ public class CourseThumbnail {
     @OneToOne
     @JoinColumn(name = "course_id", referencedColumnName = "property_id")
     private Course course;
+
+    @Override
+    public String toString() {
+        return "CourseThumbnail{" +
+                "propertyId='" + propertyId + '\'' +
+                ", createdDate=" + createdDate +
+                ", updatedDate=" + updatedDate +
+                ", directory=" + Arrays.toString(directory) +
+                ", fileName=" + Arrays.toString(fileName) +
+                ", hash=" + Arrays.toString(hash) +
+                ", resourceUrl=" + Arrays.toString(resourceUrl) +
+                ", course=" + course +
+                '}';
+    }
 }
