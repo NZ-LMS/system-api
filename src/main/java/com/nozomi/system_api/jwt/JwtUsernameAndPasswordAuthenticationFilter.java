@@ -59,12 +59,12 @@ public class JwtUsernameAndPasswordAuthenticationFilter extends UsernamePassword
 
 
             if (appType.equals("client") && applicationUser.getRoles().stream().noneMatch(r -> r.getRoleName().equals("STUDENT"))) {
-                writeErrorResponse(response,"Only STUDENT role users can access the client application");
+                writeResponse(response,"Login Failed...Only STUDENT role users can access the client application",HttpStatus.FORBIDDEN,null);
                 return null;
             }
 
             if (appType.equals("admin") && applicationUser.getRoles().stream().noneMatch(r -> r.getRoleName().equals("ADMIN") || r.getRoleName().equals("TRAINER"))) {
-               writeErrorResponse(response,"Only ADMIN,TEACHER role users can access the admin application");
+                writeResponse(response,"Login Failed...Only ADMIN,TEACHER role users can access the admin application",HttpStatus.FORBIDDEN,null);
                 return null;
             }
 
@@ -89,6 +89,11 @@ public class JwtUsernameAndPasswordAuthenticationFilter extends UsernamePassword
                 .compact();
 
         response.addHeader(HttpHeaders.AUTHORIZATION, jwtConfig.getTokenPrefix() + token);
+
+        SupportSpringApplicationUser supportSpringApplicationUser = (SupportSpringApplicationUser) authResult.getPrincipal();
+
+        writeResponse(response,"Login Success",HttpStatus.OK, applicationUserService.getApplicationUserByUsername(supportSpringApplicationUser.getUsername()));
+
     }
 
     @Override
@@ -97,13 +102,13 @@ public class JwtUsernameAndPasswordAuthenticationFilter extends UsernamePassword
     }
 
 
-    private void writeErrorResponse(HttpServletResponse response, String message) throws IOException {
-        response.setStatus(HttpStatus.FORBIDDEN.value());
+    private void writeResponse(HttpServletResponse response, String message, HttpStatus httpStatus, Object data) throws IOException {
+        response.setStatus(httpStatus.value());
         response.setContentType("application/json");
         StandardResponseDTO responseBody = StandardResponseDTO.builder()
-                .code(403)
+                .code(httpStatus.value())
                 .message(message)
-                .data(null)
+                .data(data)
                 .build();
 
         ObjectMapper mapper = new ObjectMapper();
