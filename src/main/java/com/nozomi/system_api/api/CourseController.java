@@ -16,12 +16,97 @@ public class CourseController {
 
     private final CourseService courseService;
 
+    @GetMapping
+    public ResponseEntity<StandardResponseDTO> getAllCourses(@RequestParam String searchText) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Courses found")
+                                .data(courseService.findAll(searchText))
+                                .build()
+                );
+    }
+
+    @GetMapping("/{courseId}")
+    public ResponseEntity<StandardResponseDTO> getCourseById(@PathVariable String courseId) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Course found")
+                                .data(courseService.findById(courseId))
+                                .build()
+                );
+    }
+
+    @GetMapping("/active-program-count")
+    public ResponseEntity<StandardResponseDTO> getActiveProgramCount(@RequestParam String searchText) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Courses count")
+                                .data(courseService.count(searchText))
+                                .build()
+                );
+    }
+
+    @GetMapping("/change-course-status/{courseId}")
+    public ResponseEntity<StandardResponseDTO> changeCourseStatus(@PathVariable String courseId) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Courses status changed")
+                                .data(courseService.changeStatus(courseId))
+                                .build()
+                );
+    }
+
     @PostMapping
     public ResponseEntity<StandardResponseDTO> createCourse(@ModelAttribute RequestCourseDTO dto) {
         courseService.create(dto);
-        return new ResponseEntity<>(
-                new StandardResponseDTO(201, "Course created", null),
-                HttpStatus.CREATED
-        );
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(201)
+                                .message("Course created")
+                                .data(null)
+                                .build()
+               );
+    }
+
+    @PutMapping("/{courseId}")
+    public ResponseEntity<StandardResponseDTO> updateCourse(@ModelAttribute RequestCourseDTO dto, @PathVariable String courseId) {
+        courseService.update(dto,courseId);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(201)
+                                .message("Course updated")
+                                .data(null)
+                                .build()
+                );
+    }
+
+    @DeleteMapping("/{courseId}")
+    public ResponseEntity<StandardResponseDTO> deleteCourse(@PathVariable String courseId) {
+        courseService.delete(courseId);
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(204)
+                                .message("Course deleted")
+                                .data(null)
+                                .build()
+                );
     }
 }
