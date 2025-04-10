@@ -177,15 +177,16 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
             }
         }
 
-        return new SupportSpringApplicationUser(
-                applicationUser.getUsername(),
-                applicationUser.getPassword(),
-                applicationUser.isAccountNonExpired(),
-                applicationUser.isAccountNonLocked(),
-                applicationUser.isCredentialsNonExpired(),
-                applicationUser.isEnabled(),
-                grantedAuthorities
-        );
+        return SupportSpringApplicationUser.builder()
+                .userId(applicationUser.getUserId())
+                .username(applicationUser.getUsername())
+                .password(applicationUser.getPassword())
+                .isAccountNonLocked(applicationUser.isAccountNonLocked())
+                .isAccountNonExpired(applicationUser.isAccountNonExpired())
+                .isCredentialsNonExpired(applicationUser.isCredentialsNonExpired())
+                .isEnabled(applicationUser.isEnabled())
+                .authorities(grantedAuthorities)
+                .build();
     }
 
     @Override
