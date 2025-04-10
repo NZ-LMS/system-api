@@ -2,11 +2,14 @@ package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.dto.request.RequestCourseDTO;
 import com.nozomi.system_api.dto.response.ResponseCourseDTO;
-import com.nozomi.system_api.dto.response.paginate.CoursePaginateDTO;
+import com.nozomi.system_api.dto.response.ResponseCourseStageDTO;
 import com.nozomi.system_api.entity.Course;
 import com.nozomi.system_api.entity.CourseThumbnail;
-import com.nozomi.system_api.exception.InternalServerErrorException;
+import com.nozomi.system_api.exception.BadRequestException;
+import com.nozomi.system_api.exception.EntryNotFoundException;
+import com.nozomi.system_api.exception.InternalServerException;
 import com.nozomi.system_api.repository.CourseRepository;
+import com.nozomi.system_api.repository.CourseThumbnailRepository;
 import com.nozomi.system_api.service.CourseService;
 import com.nozomi.system_api.service.FileService;
 import com.nozomi.system_api.util.FileDataHandler;
@@ -15,11 +18,16 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import javax.sql.rowset.serial.SerialBlob;
+import java.sql.SQLException;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -27,6 +35,7 @@ import java.util.UUID;
 public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository courseRepository;
+    private final CourseThumbnailRepository courseThumbnailRepository;
     private final FileService fileService;
     private final FileDataHandler fileDataHandler;
 
@@ -37,56 +46,186 @@ public class CourseServiceImpl implements CourseService {
     @Override
     public void create(RequestCourseDTO requestCourseDTO) {
         Course course = createCourse(requestCourseDTO);
+        UploadedResourceBinaryDataDTO uploadedResourceBinaryDataDTO = null;
 
-        UploadedResourceBinaryDataDTO uploadedResourceBinaryDataDTO = fileService.create(requestCourseDTO.getCourseThumbnail(), bucket, "courses/thumbnails");
-        CourseThumbnail courseThumbnail = null;
         try {
-            courseThumbnail = CourseThumbnail.builder()
-                    .propertyId(UUID.randomUUID().toString())
-                    .createdDate(new SimpleDateFormat("yyyy-MM-dd").parse(requestCourseDTO.getCreatedDate()))
-                    .course(course)
-                    .hash(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getHash()))
-                    .directory(uploadedResourceBinaryDataDTO.getDirectory().getBytes())
-                    .fileName(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getFilename()))
-                    .resourceUrl(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getResourceUrl()))
-                    .build();
-        } catch (ParseException e) {
-            throw new InternalServerErrorException("Error while converting date: "+e.getMessage());
+            if (requestCourseDTO.getCourseThumbnail() != null && !requestCourseDTO.getCourseThumbnail().isEmpty()) {
+                uploadedResourceBinaryDataDTO = fileService.create(
+                        requestCourseDTO.getCourseThumbnail(), bucket, "courses/thumbnails"
+                );
+
+                CourseThumbnail courseThumbnail = null;
+
+                courseThumbnail = CourseThumbnail.builder()
+                        .propertyId(UUID.randomUUID().toString())
+                        .createdDate(Instant.now())
+                        .course(course)
+                        .hash(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getHash()))
+                        .directory(uploadedResourceBinaryDataDTO.getDirectory().getBytes())
+                        .fileName(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getFilename()))
+                        .resourceUrl(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getResourceUrl()))
+                        .build();
+
+
+                course.setCourseThumbnail(courseThumbnail);
+
+                courseRepository.save(course);
+            } else {
+                throw new BadRequestException("Course thumbnail is empty");
+            }
+
+        }catch ( Exception e) {
+            if (uploadedResourceBinaryDataDTO != null) {
+                try {
+                    fileService.delete(
+                            fileDataHandler.blobToString(new SerialBlob(uploadedResourceBinaryDataDTO.getFilename())),
+                            bucket,
+                            uploadedResourceBinaryDataDTO.getDirectory()
+                    );
+                } catch (SQLException ex) {
+                    throw new InternalServerException("Error while deleting file: " + ex.getMessage());
+                }
+
+            }
+            throw new InternalServerException("Error while converting date: " + e.getMessage());
         }
 
-        course.setCourseThumbnail(courseThumbnail);
 
-        courseRepository.save(course);
+
 
     }
 
     @Override
-    public void update(RequestCourseDTO requestCourseDTO) {
+    public void update(RequestCourseDTO requestCourseDTO, String courseId) {  // need to implement after commit deletion option when update failed
+        UploadedResourceBinaryDataDTO uploadedResourceBinaryDataDTO = null;
+        Course selectedCourse = courseRepository.findById(courseId).orElseThrow(
+                () -> new EntryNotFoundException(String.format("%s Course not found", courseId))
+        );
+        Optional<CourseThumbnail> selectedCourseThumbnail = courseThumbnailRepository.findByCourseId(courseId);
+        CourseThumbnail courseThumbnail = selectedCourseThumbnail.orElse(null);
 
+
+        try {
+
+
+            if (requestCourseDTO.getCourseThumbnail() != null && !requestCourseDTO.getCourseThumbnail().isEmpty()) {
+
+                uploadedResourceBinaryDataDTO = fileService.create(requestCourseDTO.getCourseThumbnail(), bucket, "courses/thumbnails");
+
+                if (selectedCourseThumbnail.isPresent()) {
+                    // Update the existing CourseThumbnail object in-place
+                    CourseThumbnail existingThumbnail = selectedCourseThumbnail.get();
+
+                    String oldFileName = fileDataHandler.blobToString(new SerialBlob(existingThumbnail.getFileName()));
+                    String oldDirectory = fileDataHandler.blobToString(new SerialBlob(existingThumbnail.getDirectory()));
+
+                    existingThumbnail.setUpdatedDate(Instant.now());
+                    existingThumbnail.setHash(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getHash()));
+                    existingThumbnail.setDirectory(uploadedResourceBinaryDataDTO.getDirectory().getBytes());
+                    existingThumbnail.setFileName(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getFilename()));
+                    existingThumbnail.setResourceUrl(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getResourceUrl()));
+
+                    // Delete old file from storage
+                    fileService.delete(oldFileName, bucket, oldDirectory);
+
+                    courseThumbnail = existingThumbnail;
+                } else {
+                    // Create new CourseThumbnail
+                    courseThumbnail = CourseThumbnail.builder()
+                            .propertyId(UUID.randomUUID().toString())
+                            .createdDate(Instant.now())
+                            .course(selectedCourse)
+                            .hash(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getHash()))
+                            .directory(uploadedResourceBinaryDataDTO.getDirectory().getBytes())
+                            .fileName(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getFilename()))
+                            .resourceUrl(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getResourceUrl()))
+                            .build();
+                }
+
+            }
+
+            selectedCourse.setPropertyId(courseId);
+            selectedCourse.setName(requestCourseDTO.getName());
+            selectedCourse.setDescription(requestCourseDTO.getDescription());
+            selectedCourse.setDuration(requestCourseDTO.getDuration());
+            selectedCourse.setPrice(requestCourseDTO.getPrice());
+            selectedCourse.setIntroVideoUrl(requestCourseDTO.getIntroVideoUrl());
+            selectedCourse.setUpdatedAt(Instant.now());
+            selectedCourse.setCourseLevel(requestCourseDTO.getCourseLevel());
+            selectedCourse.setCourseThumbnail(courseThumbnail);
+        } catch ( SQLException e) {
+            if (uploadedResourceBinaryDataDTO != null) {
+                try {
+                    fileService.delete(
+                            fileDataHandler.blobToString(new SerialBlob(selectedCourseThumbnail.get().getFileName())),
+                            bucket,
+                            fileDataHandler.blobToString(new SerialBlob(selectedCourseThumbnail.get().getDirectory()))
+                    );
+                } catch (SQLException ex) {
+                    throw new InternalServerException("Error while deleting file: " + ex.getMessage());
+                }
+
+            }
+            throw new InternalServerException("Error while converting date: " + e.getMessage());
+        }
     }
+
 
     @Override
     public void delete(String courseId) {
 
+        CourseThumbnail selectedCourseThumbnail = courseThumbnailRepository.findByCourseId(courseId).orElseThrow(
+                () -> new EntryNotFoundException(String.format("%s Course not found", courseId))
+        );
+        courseRepository.deleteById(courseId);
+
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                try {
+                    fileService.delete(
+                            fileDataHandler.blobToString(new SerialBlob(selectedCourseThumbnail.getFileName())),
+                            bucket,
+                            fileDataHandler.blobToString(new SerialBlob(selectedCourseThumbnail.getDirectory()))
+                    );
+
+                } catch (SQLException ex) {
+                    throw new InternalServerException("Error while deleting file: " + ex.getMessage());
+                }
+            }
+        });
+
     }
 
     @Override
-    public void changeStatus(String courseId, Boolean status) {
+    public boolean changeStatus(String courseId) {
+        Course selectedCourse = courseRepository.findById(courseId).orElseThrow(
+                () -> new EntryNotFoundException(String.format("%s Course not found", courseId))
+        );
+        selectedCourse.setActiveStatus(!selectedCourse.getActiveStatus());
+        courseRepository.save(selectedCourse);
+        return !selectedCourse.getActiveStatus();
+    }
 
+    @Override
+    public int count(String searchText) {
+        return courseRepository.countCourses(searchText);
     }
 
     @Override
     public ResponseCourseDTO findById(String courseId) {
-        return null;
+        return convertToResponseCourseDto(courseRepository.findById(courseId).orElseThrow(
+                () -> new EntryNotFoundException(String.format("%s Course not found", courseId))
+        ));
     }
 
     @Override
-    public CoursePaginateDTO findAll(String searchText, int pageNo, int pageSize) {
-        return null;
+    public List<ResponseCourseDTO> findAll(String searchText) {
+        return courseRepository.findAllCourses(searchText).stream().map(this::convertToResponseCourseDto).collect(Collectors.toList());
     }
 
     private Course createCourse(RequestCourseDTO dto) {
-        try {
+
             return Course.builder()
                     .propertyId(UUID.randomUUID().toString())
                     .name(dto.getName())
@@ -95,12 +234,37 @@ public class CourseServiceImpl implements CourseService {
                     .price(dto.getPrice())
                     .activeStatus(true)
                     .introVideoUrl(dto.getIntroVideoUrl())
-                    .createdAt(new SimpleDateFormat("yyyy-MM-dd").parse(dto.getCreatedDate()))
+                    .createdAt(Instant.now())
                     .updatedAt(null)
                     .courseLevel(dto.getCourseLevel())
                     .build();
-        } catch (ParseException e) {
-            throw new InternalServerErrorException("Error while converting date: "+e.getMessage());
+    }
+
+    private ResponseCourseDTO convertToResponseCourseDto(Course course) {
+        try {
+            return ResponseCourseDTO.builder()
+                    .propertyId(course.getPropertyId())
+                    .name(course.getName())
+                    .description(course.getDescription())
+                    .duration(course.getDuration())
+                    .price(course.getPrice())
+                    .activeStatus(course.getActiveStatus())
+                    .introVideoUrl(course.getIntroVideoUrl())
+                    .createdAt(course.getCreatedAt())
+                    .updatedAt(course.getUpdatedAt())
+                    .courseLevel(course.getCourseLevel().toString())
+                    .courseThumbnail(fileDataHandler.blobToString(new SerialBlob(course.getCourseThumbnail().getResourceUrl())))
+                    .courseStages(course.getCourseStages().stream().map((courseStage) -> ResponseCourseStageDTO.builder()
+                            .title(courseStage.getTitle())
+                            .description(courseStage.getDescription())
+                            .createdDate(courseStage.getCreatedDate())
+                            .updatedDate(courseStage.getUpdatedDate())
+                            .orderIndex(courseStage.getOrderIndex())
+                            .contentHashSet(courseStage.getContentHashSet())
+                            .build()).collect(Collectors.toList()))
+                    .build();
+        } catch (SQLException e) {
+            throw new InternalServerException("Error while converting course to DTO: " + e.getMessage());
         }
     }
 }
