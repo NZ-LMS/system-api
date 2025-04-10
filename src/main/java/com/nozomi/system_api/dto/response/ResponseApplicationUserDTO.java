@@ -2,6 +2,8 @@ package com.nozomi.system_api.dto.response;
 
 import lombok.*;
 
+import java.util.List;
+
 @Getter
 @Setter
 @Builder
@@ -10,4 +12,5 @@ import lombok.*;
 public class ResponseApplicationUserDTO {
     private String username;
     private String fullName;
+    private List<ResponseApplicationUserRole> roles;
 }
