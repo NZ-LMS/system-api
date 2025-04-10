@@ -27,4 +27,6 @@ public interface ApplicationUserService extends UserDetailsService {
 
      void delete(String userId);
 
+     ResponseApplicationUserDTO getApplicationUserByUsername(String username);
+
 }

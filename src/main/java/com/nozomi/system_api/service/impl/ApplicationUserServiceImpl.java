@@ -3,6 +3,7 @@ package com.nozomi.system_api.service.impl;
 import com.nozomi.system_api.dto.request.RequestApplicationUserDTO;
 import com.nozomi.system_api.dto.request.RequestApplicationUserPasswordResetDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserDTO;
+import com.nozomi.system_api.dto.response.ResponseApplicationUserRole;
 import com.nozomi.system_api.entity.ApplicationUser;
 import com.nozomi.system_api.entity.UserRole;
 import com.nozomi.system_api.exception.BadRequestException;
@@ -108,6 +109,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
         return ResponseApplicationUserDTO.builder()
                 .username(applicationUser.getUsername())
                 .fullName(applicationUser.getFullName())
+                .roles(applicationUser.getRoles().stream().map(userRole -> ResponseApplicationUserRole.builder().role(userRole.getRoleName()).build()).toList())
                 .build();
     }
 
@@ -121,11 +123,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
 
         applicationUserRepository.save(applicationUser);
 
-        emailService.sendPasswordResetVerificationCode(
-                applicationUser.getUsername(),
-                "Verify Your Email Address for System Access",
-                code
-        );
+        emailService.sendPasswordResetVerificationCode(applicationUser.getUsername(), "Verify Your Email Address for System Access", code);
 
 
     }
@@ -195,6 +193,16 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
         userRoleRepository.deleteById(userId);
     }
 
+    @Override
+    public ResponseApplicationUserDTO getApplicationUserByUsername(String username) {
+        ApplicationUser applicationUser = applicationUserRepository.findByUsername(username).orElseThrow(() -> new EntryNotFoundException(String.format("username %s not found", username)));
+        return ResponseApplicationUserDTO.builder()
+                .username(applicationUser.getUsername())
+                .fullName(applicationUser.getFullName())
+                .roles(applicationUser.getRoles().stream().map(userRole -> ResponseApplicationUserRole.builder().role(userRole.getRoleName()).build()).toList())
+                .build();
+    }
+
 
     public ApplicationUser createApplicationUser(RequestApplicationUserDTO dto)  {
         if (dto == null) throw new RuntimeException("something went wrong..");
@@ -219,12 +227,4 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
 
     }
 
-
-
-    public ResponseApplicationUserDTO convertToResponseApplicationUserDTO(ApplicationUser applicationUser) {
-        return ResponseApplicationUserDTO.builder()
-                .fullName(applicationUser.getFullName())
-                .username(applicationUser.getUsername())
-                .build();
-    }
 }
