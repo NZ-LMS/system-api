@@ -62,6 +62,15 @@ public class ApplicationUserController {
         );
     }
 
+    @GetMapping("/{username}")
+    public ResponseEntity<StandardResponseDTO> getApplicationUserByUsername(@PathVariable String username) {
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200, "Application User Found",  applicationUserService.getApplicationUserByUsername(username)),
+                HttpStatus.OK
+        );
+    }
+
 
 
 }
