@@ -3,6 +3,12 @@ package com.nozomi.system_api.jwt;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nozomi.system_api.config.JwtConfig;
 import com.nozomi.system_api.dto.request.RequestApplicationUserLoginDTO;
+import com.nozomi.system_api.entity.ApplicationUser;
+import com.nozomi.system_api.exception.InvalidLoginAccessException;
+import com.nozomi.system_api.security.SupportSpringApplicationUser;
+import com.nozomi.system_api.service.ApplicationUserService;
+import com.nozomi.system_api.service.impl.ApplicationUserServiceImpl;
+import com.nozomi.system_api.util.StandardResponseDTO;
 import io.jsonwebtoken.Jwts;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -10,6 +16,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -27,26 +34,47 @@ public class JwtUsernameAndPasswordAuthenticationFilter extends UsernamePassword
     private final AuthenticationManager authenticationManager;
     private final JwtConfig jwtConfig;
     private final SecretKey secretKey;
+    private final ApplicationUserServiceImpl applicationUserService;
 
     @Override
     public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse response) throws AuthenticationException {
         try {
-            RequestApplicationUserLoginDTO requestApplicationUserLoginDto =
-                    new ObjectMapper().readValue(request.getInputStream(),
-                            RequestApplicationUserLoginDTO.class);
+            String appType = request.getHeader("appType");
+            if (appType == null || appType.isEmpty()) {
+                throw new RuntimeException("AppType is required");
+            }
+
+            RequestApplicationUserLoginDTO requestApplicationUserLoginDto = new ObjectMapper()
+                    .readValue(request.getInputStream(), RequestApplicationUserLoginDTO.class);
             Authentication authentication = new UsernamePasswordAuthenticationToken(
                     requestApplicationUserLoginDto.getUsername(),
                     requestApplicationUserLoginDto.getPassword()
             );
-            return authenticationManager.authenticate(authentication);
+
+            Authentication authResult = authenticationManager.authenticate(authentication);
+
+            SupportSpringApplicationUser supportSpringApplicationUser = (SupportSpringApplicationUser) authResult.getPrincipal();
+
+            ApplicationUser applicationUser = applicationUserService.findById(supportSpringApplicationUser.getUserId());
+
+
+            if (appType.equals("client") && applicationUser.getRoles().stream().noneMatch(r -> r.getRoleName().equals("STUDENT"))) {
+                writeErrorResponse(response,"Only STUDENT role users can access the client application");
+            }
+
+            if (appType.equals("admin") && applicationUser.getRoles().stream().noneMatch(r -> r.getRoleName().equals("ADMIN") || r.getRoleName().equals("TRAINER"))) {
+               writeErrorResponse(response,"Only ADMIN,TEACHER role users can access the admin application");
+            }
+
+            return authResult;
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new InvalidLoginAccessException(e.getMessage());
         }
     }
 
     @Override
     protected void successfulAuthentication(HttpServletRequest request, HttpServletResponse response, FilterChain chain, Authentication authResult) throws IOException, ServletException {
-        System.out.println(authResult.getAuthorities());
+        System.out.println(authResult.toString());
         String token = Jwts.builder()
                 .setSubject(authResult.getName())
                 .claim("authorities", authResult.getAuthorities())
@@ -64,5 +92,19 @@ public class JwtUsernameAndPasswordAuthenticationFilter extends UsernamePassword
     @Override
     protected void unsuccessfulAuthentication(HttpServletRequest request, HttpServletResponse response, AuthenticationException failed) throws IOException, ServletException {
         super.unsuccessfulAuthentication(request, response, failed);
+    }
+
+
+    private void writeErrorResponse(HttpServletResponse response, String message) throws IOException {
+        response.setStatus(HttpStatus.FORBIDDEN.value());
+        response.setContentType("application/json");
+        StandardResponseDTO responseBody = StandardResponseDTO.builder()
+                .code(403)
+                .message(message)
+                .data(null)
+                .build();
+
+        ObjectMapper mapper = new ObjectMapper();
+        response.getWriter().write(mapper.writeValueAsString(responseBody));
     }
 }
