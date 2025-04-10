@@ -5,6 +5,7 @@ import lombok.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Date;
 
 @Getter
@@ -19,8 +20,6 @@ public class RequestCourseDTO {
     private int duration;
     private BigDecimal price;
     private String introVideoUrl;
-    private String createdDate;
-    private String updatedDate;
     private CourseLevel courseLevel; // VERY_BEGINNER, BEGINNER, INTERMEDIATE, BUSINESS, ADVANCE_NATIVE
     private MultipartFile courseThumbnail;
 }
