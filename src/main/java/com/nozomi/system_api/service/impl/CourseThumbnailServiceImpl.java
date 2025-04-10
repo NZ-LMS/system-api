@@ -1,5 +1,6 @@
 package com.nozomi.system_api.service.impl;
 
+import com.amazonaws.services.dlm.model.InternalServerException;
 import com.nozomi.system_api.dto.response.ResponseCourseThumbnailDTO;
 import com.nozomi.system_api.entity.Course;
 import com.nozomi.system_api.entity.CourseThumbnail;
@@ -14,7 +15,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.sql.rowset.serial.SerialBlob;
+import java.sql.SQLException;
+import java.time.Instant;
 import java.util.Date;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -39,7 +44,7 @@ public class CourseThumbnailServiceImpl implements CourseThumbnailService {
 
         CourseThumbnail.builder()
                 .propertyId(UUID.randomUUID().toString())
-                .createdDate(new Date())
+                .createdDate(Instant.now())
                 .course(selectedCourse)
                 .hash(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getHash()))
                 .directory(uploadedResourceBinaryDataDTO.getDirectory().getBytes())
@@ -53,4 +58,34 @@ public class CourseThumbnailServiceImpl implements CourseThumbnailService {
 
     @Override
     public ResponseCourseThumbnailDTO findByCourseId(String courseId) {return null;}
+
+    @Override
+    public void update(MultipartFile file, String courseId) {
+        if (file.isEmpty()) throw new EntryNotFoundException("File is empty");
+        Course selectedCourse = courseRepository.findById(courseId).orElseThrow(() -> new EntryNotFoundException(String.format("Course %s not found", courseId)));
+        Optional<CourseThumbnail> selectedCourseThumbnail = courseThumbnailRepository.findByCourseId(courseId);
+
+        try {
+            if(selectedCourseThumbnail.isPresent()) {
+                fileService.delete(
+                        fileDataHandler.blobToString(new SerialBlob(selectedCourseThumbnail.get().getFileName())),
+                        bucket,
+                        fileDataHandler.blobToString(new SerialBlob(selectedCourseThumbnail.get().getFileName()))
+                );
+                UploadedResourceBinaryDataDTO uploadedResourceBinaryDataDTO = fileService.create(file, bucket, "courses/thumbnails");
+                selectedCourseThumbnail.get().setHash(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getHash()));
+                selectedCourseThumbnail.get().setDirectory(uploadedResourceBinaryDataDTO.getDirectory().getBytes());
+                selectedCourseThumbnail.get().setFileName(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getFilename()));
+                selectedCourseThumbnail.get().setResourceUrl(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getResourceUrl()));
+            }else {
+                create(file, courseId);
+            }
+        }catch (SQLException e){
+            throw new InternalServerException("Error while create an image");
+        }
+
+
+
+
+    }
 }

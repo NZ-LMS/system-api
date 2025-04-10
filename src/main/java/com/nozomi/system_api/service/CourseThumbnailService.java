@@ -6,8 +6,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 public interface CourseThumbnailService {
 
-    public void create(MultipartFile file, String courseId);
-    public void delete(String courseId);
-    public ResponseCourseThumbnailDTO findByCourseId(String courseId);
+     void create(MultipartFile file, String courseId);
+     void delete(String courseId);
+     ResponseCourseThumbnailDTO findByCourseId(String courseId);
 
+     void update(MultipartFile file, String courseId);
 }
