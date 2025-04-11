@@ -39,7 +39,7 @@ public class JwtUsernameAndPasswordAuthenticationFilter extends UsernamePassword
     @Override
     public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse response) throws AuthenticationException {
         try {
-            String appType = request.getHeader("appType");
+            String appType = request.getHeader("App-Type");
             if (appType == null || appType.isEmpty()) {
                 throw new RuntimeException("AppType is required");
             }
