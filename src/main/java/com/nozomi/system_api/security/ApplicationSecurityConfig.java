@@ -45,7 +45,7 @@ public class ApplicationSecurityConfig extends WebSecurityConfiguration {
             HttpSecurity http, AuthenticationManager authenticationManager
     ) throws Exception {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
-        corsConfiguration.setAllowedHeaders(List.of("Authorization", "Cache-Control", "Content-Type"));
+        corsConfiguration.setAllowedHeaders(List.of("Authorization", "Cache-Control", "Content-Type","App-Type"));
         corsConfiguration.setAllowedOrigins(List.of("*")); //*,www.abc.com,
         corsConfiguration.setAllowedMethods(List.of("GET", "POST", "DELETE", "OPTION", "PUT", "PATCH"));
         corsConfiguration.setAllowCredentials(false);
@@ -60,6 +60,7 @@ public class ApplicationSecurityConfig extends WebSecurityConfiguration {
                         .requestMatchers("/api/v1/users/visitor/**").permitAll()
                         .requestMatchers("/api/v1/users/forgot-password-request-code/**").permitAll()
                         .requestMatchers("/api/v1/users/verify-reset/**").permitAll()
+                        .requestMatchers("/api/v1/pending-instructors/register/request").permitAll()
                         .requestMatchers("/api/v1/test/**").permitAll()
                         .anyRequest()
                         .authenticated()
