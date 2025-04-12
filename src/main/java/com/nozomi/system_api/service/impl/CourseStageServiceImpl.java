@@ -1,0 +1,129 @@
+package com.nozomi.system_api.service.impl;
+
+import com.nozomi.system_api.dto.request.RequestCourseStageDTO;
+import com.nozomi.system_api.dto.response.ResponseCourseStageDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginateResponseCourseStageDTO;
+import com.nozomi.system_api.entity.Course;
+import com.nozomi.system_api.entity.CourseContentType;
+import com.nozomi.system_api.entity.CourseStage;
+import com.nozomi.system_api.exception.EntryNotFoundException;
+import com.nozomi.system_api.repository.CourseRepository;
+import com.nozomi.system_api.repository.CourseContentTypeRepository;
+import com.nozomi.system_api.repository.CourseStageRepository;
+import com.nozomi.system_api.service.CourseStageService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Service
+@Transactional
+@RequiredArgsConstructor
+public class CourseStageServiceImpl implements CourseStageService {
+
+    private final CourseStageRepository courseStageRepository;
+    private final CourseRepository courseRepository;
+    private final CourseContentTypeRepository courseContentTypeRepository;
+
+    @Override
+    public void create(RequestCourseStageDTO requestCourseStageDTO) {
+        courseStageRepository.save(createCourseStage(requestCourseStageDTO));
+    }
+
+    @Override
+    public void update(RequestCourseStageDTO requestCourseStageDTO, String courseStageId) {
+        CourseStage courseStage = courseStageRepository.findById(courseStageId)
+                .orElseThrow(() -> new EntryNotFoundException("CourseStage not found"));
+
+        Course course = courseRepository.findById(requestCourseStageDTO.getCourseId())
+                .orElseThrow(() -> new EntryNotFoundException("Course not found"));
+
+        CourseContentType courseContentType = courseContentTypeRepository.findById(requestCourseStageDTO.getCourseContentType())
+                .orElseThrow(() -> new EntryNotFoundException("Course content type not found"));
+
+
+        courseStage.setTitle(requestCourseStageDTO.getTitle());
+        courseStage.setDescription(requestCourseStageDTO.getDescription());
+        courseStage.setUpdatedDate(Instant.now());
+        courseStage.setCourse(course);
+        courseStage.setCourseContentType(courseContentType);
+
+        courseStageRepository.save(courseStage);
+    }
+
+    @Override
+    public void delete(String courseStageId) {
+        CourseStage courseStage = courseStageRepository.findById(courseStageId)
+                .orElseThrow(() -> new EntryNotFoundException("CourseStage not found"));
+
+        int orderIndex = courseStage.getOrderIndex();
+        Course course = courseStage.getCourse();
+        CourseContentType courseContentType = courseStage.getCourseContentType();
+
+        courseStageRepository.delete(courseStage);
+        courseStageRepository.flush();
+
+        List<CourseStage> updatedStageList = courseStageRepository.findByCourseAndCourseContentTypeAndOrderIndexGreaterThanOrderByOrderIndex(course, courseContentType, orderIndex)
+                .stream()
+                .peek(stage -> stage.setOrderIndex(stage.getOrderIndex() - 1)).toList();
+
+        courseStageRepository.saveAll(updatedStageList);
+
+
+    }
+
+    @Override
+    public PaginateResponseCourseStageDTO findAllByCourseAndStageContentType(String courseId, String courseContentTypeId, int pageNo, int pageSize) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new EntryNotFoundException("Course not found"));
+
+        CourseContentType courseContentType = courseContentTypeRepository.findById(courseContentTypeId)
+                .orElseThrow(() ->new EntryNotFoundException("Course content type not found"));
+
+        Page<CourseStage> page = courseStageRepository.findAllByCourseAndCourseContentType(
+                course, courseContentType, PageRequest.of(pageNo, pageSize)
+        );
+
+        return PaginateResponseCourseStageDTO.builder()
+                .count(page.getTotalElements())
+                .dataList(page.getContent().stream().map(courseStage -> ResponseCourseStageDTO.builder()
+                        .propertyId(courseStage.getPropertyId())
+                        .title(courseStage.getTitle())
+                        .description(courseStage.getDescription())
+                        .createdDate(courseStage.getCreatedDate())
+                        .updatedDate(courseStage.getUpdatedDate())
+                        .orderIndex(courseStage.getOrderIndex())
+                        .build()).collect(Collectors.toList()))
+                .build();
+    }
+
+
+    private int generateOrderIndex(Course course, CourseContentType courseContentType) {
+        return (int) (courseStageRepository.countCourseStageByCourseAndCourseContentType(course,courseContentType) + 1);
+    }
+
+    private CourseStage createCourseStage(RequestCourseStageDTO requestCourseStageDTO){
+        Course course = courseRepository.findById(requestCourseStageDTO.getCourseId())
+                .orElseThrow(() ->new RuntimeException("Course not found"));
+
+        CourseContentType courseContentType = courseContentTypeRepository.findById(requestCourseStageDTO.getCourseContentType())
+                .orElseThrow(() -> new EntryNotFoundException("Course content type not found"));
+
+        return CourseStage.builder()
+                .propertyId(UUID.randomUUID().toString())
+                .title(requestCourseStageDTO.getTitle())
+                .description(requestCourseStageDTO.getDescription())
+                .activeStatus(true)
+                .createdDate(Instant.now())
+                .orderIndex(generateOrderIndex(course, courseContentType))
+                .course(course)
+                .courseContentType(courseContentType)
+                .build();
+    }
+}
