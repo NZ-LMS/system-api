@@ -12,6 +12,6 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PaginateResponsePendingInstructorRegistrationDetailDTO {
-    private int count;
+    private Long count;
     private List<ResponsePendingInstructorRegistrationDetailDTO> dataList;
 }
