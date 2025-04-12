@@ -19,9 +19,9 @@ public class CourseContentType {
     @Column(name = "property_id", length = 75, nullable = false, unique = true)
     private String propertyId;
 
-    @Column(name = "stage_type")
-    private String stageType;
+    @Column(name = "type")
+    private String type;
 
-    @OneToMany(mappedBy = "courseContentType", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "courseContentType", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<CourseStage> courseStages = new HashSet<>();
 }
