@@ -254,14 +254,14 @@ public class CourseServiceImpl implements CourseService {
                     .updatedAt(course.getUpdatedAt())
                     .courseLevel(course.getCourseLevel().toString())
                     .courseThumbnail(fileDataHandler.blobToString(new SerialBlob(course.getCourseThumbnail().getResourceUrl())))
-                    .courseStages(course.getCourseStages().stream().map((courseStage) -> ResponseCourseStageDTO.builder()
-                            .title(courseStage.getTitle())
-                            .description(courseStage.getDescription())
-                            .createdDate(courseStage.getCreatedDate())
-                            .updatedDate(courseStage.getUpdatedDate())
-                            .orderIndex(courseStage.getOrderIndex())
-                            .contentHashSet(courseStage.getContentHashSet())
-                            .build()).collect(Collectors.toList()))
+//                    .courseStages(course.getCourseStages().stream().map((courseStage) -> ResponseCourseStageDTO.builder()
+//                            .propertyId(courseStage.getPropertyId())
+//                            .title(courseStage.getTitle())
+//                            .description(courseStage.getDescription())
+//                            .createdDate(courseStage.getCreatedDate())
+//                            .updatedDate(courseStage.getUpdatedDate())
+//                            .orderIndex(courseStage.getOrderIndex())
+//                            .build()).collect(Collectors.toList()))
                     .build();
         } catch (SQLException e) {
             throw new InternalServerException("Error while converting course to DTO: " + e.getMessage());
