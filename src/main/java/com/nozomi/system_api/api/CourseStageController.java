@@ -1,0 +1,69 @@
+package com.nozomi.system_api.api;
+
+import com.nozomi.system_api.dto.request.RequestCourseStageDTO;
+import com.nozomi.system_api.service.CourseStageService;
+import com.nozomi.system_api.util.StandardResponseDTO;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/v1/test/course-stages")
+public class CourseStageController {
+
+    private final CourseStageService courseStageService;
+
+    @PostMapping
+    public ResponseEntity<StandardResponseDTO> createCourseStage(@Valid @RequestBody RequestCourseStageDTO dto) {
+        courseStageService.create(dto);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(StandardResponseDTO.builder()
+                        .code(201)
+                        .message("CourseStage created successfully")
+                        .data(null)
+                        .build());
+    }
+
+    @PutMapping("/{courseStageId}")
+    public ResponseEntity<StandardResponseDTO> updateCourseStage(@Valid @RequestBody RequestCourseStageDTO dto, @PathVariable String courseStageId) {
+        courseStageService.update(dto, courseStageId);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(StandardResponseDTO.builder()
+                        .code(201)
+                        .message("CourseStage updated successfully")
+                        .data(null)
+                        .build());
+    }
+
+    @DeleteMapping("/{courseStageId}")
+    public ResponseEntity<StandardResponseDTO> deleteCourseStage(@PathVariable String courseStageId) {
+        courseStageService.delete(courseStageId);
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body(StandardResponseDTO.builder()
+                        .code(204)
+                        .message("CourseStage deleted successfully")
+                        .data(null)
+                        .build());
+    }
+
+    @GetMapping
+    public ResponseEntity<StandardResponseDTO> getCourseStagesByCourseAndType(@RequestParam String courseId,
+                                                                              @RequestParam String courseContentTypeId,
+                                                                              @RequestParam int page,
+                                                                              @RequestParam int size) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(StandardResponseDTO.builder()
+                        .code(200)
+                        .message("CourseStages retrieved successfully")
+                        .data(courseStageService.findAllByCourseAndStageContentType(courseId, courseContentTypeId, page, size))
+                        .build());
+    }
+
+}
