@@ -1,0 +1,20 @@
+package com.nozomi.system_api.repository;
+
+import com.nozomi.system_api.entity.Course;
+import com.nozomi.system_api.entity.CourseContentType;
+import com.nozomi.system_api.entity.CourseStage;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface CourseStageRepository extends JpaRepository<CourseStage, String> {
+
+    Page<CourseStage> findAllByCourseAndCourseContentType(Course course, CourseContentType courseContentType, Pageable pageable);
+
+    long countCourseStageByCourseAndCourseContentType(Course course, CourseContentType courseContentType);
+
+    List<CourseStage> findByCourseAndCourseContentTypeAndOrderIndexGreaterThanOrderByOrderIndex(Course course, CourseContentType courseContentType, int orderIndexIsGreaterThan);
+}
