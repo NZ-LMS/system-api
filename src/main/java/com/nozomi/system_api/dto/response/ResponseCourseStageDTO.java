@@ -1,10 +1,9 @@
 package com.nozomi.system_api.dto.response;
 
-import com.nozomi.system_api.entity.CourseStageContent;
 import lombok.*;
 
-import java.util.Date;
-import java.util.Set;
+import java.time.Instant;
+
 
 @Getter
 @Setter
@@ -12,11 +11,11 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ResponseCourseStageDTO {
+    private String propertyId;
     private String title;
     private String description;
-    private Date createdDate;
-    private Date updatedDate;
+    private Instant createdDate;
+    private Instant updatedDate;
     private int orderIndex;
-    private Set<CourseStageContent> contentHashSet;
 
 }
