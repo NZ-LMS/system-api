@@ -3,7 +3,7 @@ package com.nozomi.system_api.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -23,21 +23,19 @@ public class CourseStage {
     @Column(name = "title", length = 100, nullable = false)
     private String title;
 
-    @Column(name = "description", length = 750, nullable = false, columnDefinition = "TEXT")
+    @Column(name = "description", length = 750, columnDefinition = "TEXT")
     private String description;
 
     @Column(name = "active_status", nullable = false, columnDefinition = "TINYINT")
-    private Boolean activeStatus;
+    private Boolean activeStatus;   
 
     @Column(name = "created_date")
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date createdDate;
+    private Instant createdDate;
 
     @Column(name = "updated_date")
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date updatedDate;
+    private Instant updatedDate;
 
-    @Column(name = "order_index", nullable = false, unique = true)
+    @Column(name = "order_index", nullable = false)
     private int orderIndex;  // Order of stages in the course
 
     @ManyToOne
@@ -47,7 +45,7 @@ public class CourseStage {
     @OneToMany(mappedBy = "courseStage", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<CourseStageContent> contentHashSet = new HashSet<>();
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "course_content_type", referencedColumnName = "property_id")
     private CourseContentType courseContentType;
 
