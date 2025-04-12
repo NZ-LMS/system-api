@@ -2,6 +2,7 @@ package com.nozomi.system_api;
 
 import com.nozomi.system_api.service.ApplicationUserRoleService;
 import com.nozomi.system_api.service.ApplicationUserService;
+import com.nozomi.system_api.service.CourseContentTypeService;
 import com.nozomi.system_api.service.S3BucketService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
@@ -15,6 +16,7 @@ import java.util.TimeZone;
 public class SystemApiApplication implements CommandLineRunner {
 	private final ApplicationUserService applicationUserService;
 	private final ApplicationUserRoleService applicationUserRoleService;
+	private final CourseContentTypeService courseContentTypeService;
 	private final S3BucketService s3BucketService;
 
 	public static void main(String[] args) {
@@ -25,6 +27,7 @@ public class SystemApiApplication implements CommandLineRunner {
 	@Override
 	public void run(String... args) throws Exception {
 		applicationUserRoleService.initializeRoles();
+		courseContentTypeService.initializeCourseContentType();
 		applicationUserService.initializeAdmin();
 		s3BucketService.createBucket("sys-nozomi-lms-s3");
 	}
