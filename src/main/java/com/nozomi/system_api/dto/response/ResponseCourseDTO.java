@@ -24,5 +24,5 @@ public class ResponseCourseDTO {
     private Instant updatedAt;
     private String courseLevel;
     private String courseThumbnail;
-    private List<ResponseCourseStageDTO> courseStages;
+//    private List<ResponseCourseStageDTO> courseStages;
 }
