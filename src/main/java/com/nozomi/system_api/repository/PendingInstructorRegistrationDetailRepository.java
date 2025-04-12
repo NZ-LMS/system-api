@@ -27,5 +27,5 @@ public interface PendingInstructorRegistrationDetailRepository extends JpaReposi
                     "LOWER(p.username) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
                     "LOWER(p.phoneNumber) LIKE LOWER(CONCAT('%', :searchText, '%'))"
     )
-    int searchCountPendingInstructorRegistrationDetail(@Param("searchText") String searchText);
+    Long searchCountPendingInstructorRegistrationDetail(@Param("searchText") String searchText);
 }
