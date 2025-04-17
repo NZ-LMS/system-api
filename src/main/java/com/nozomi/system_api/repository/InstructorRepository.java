@@ -1,0 +1,21 @@
+package com.nozomi.system_api.repository;
+
+import com.nozomi.system_api.entity.Instructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface InstructorRepository extends JpaRepository<Instructor, String> {
+
+    @Query(
+            "SELECT i FROM Instructor i WHERE " +
+                    "LOWER(i.displayName) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
+                    "LOWER(i.employmentDetails.designation) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
+                    "LOWER(i.academicAndProfessionalBackground.japaneseLanguageLevel) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
+                    "LOWER(i.academicAndProfessionalBackground.specialization) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
+                    "LOWER(i.nic) LIKE LOWER(CONCAT('%', :searchText, '%'))"
+    )
+    Page<Instructor> searchInstructors(@Param("searchText") String searchText, Pageable pageable);
+}
