@@ -2,12 +2,15 @@ package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.dto.request.RequestCourseDTO;
 import com.nozomi.system_api.dto.response.ResponseCourseDTO;
-import com.nozomi.system_api.dto.response.ResponseCourseStageDTO;
+import com.nozomi.system_api.dto.response.ResponsePrerequisitesCourseDTO;
 import com.nozomi.system_api.entity.Course;
+import com.nozomi.system_api.entity.CoursePrerequisite;
+import com.nozomi.system_api.entity.CoursePrerequisiteKey;
 import com.nozomi.system_api.entity.CourseThumbnail;
 import com.nozomi.system_api.exception.BadRequestException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.exception.InternalServerException;
+import com.nozomi.system_api.repository.CoursePrerequisiteRepository;
 import com.nozomi.system_api.repository.CourseRepository;
 import com.nozomi.system_api.repository.CourseThumbnailRepository;
 import com.nozomi.system_api.service.CourseService;
@@ -24,6 +27,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import javax.sql.rowset.serial.SerialBlob;
 import java.sql.SQLException;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -36,6 +40,7 @@ public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository courseRepository;
     private final CourseThumbnailRepository courseThumbnailRepository;
+    private final CoursePrerequisiteRepository coursePrerequisiteRepository;
     private final FileService fileService;
     private final FileDataHandler fileDataHandler;
 
@@ -47,6 +52,7 @@ public class CourseServiceImpl implements CourseService {
     public void create(RequestCourseDTO requestCourseDTO) {
         Course course = createCourse(requestCourseDTO);
         UploadedResourceBinaryDataDTO uploadedResourceBinaryDataDTO = null;
+
 
         try {
             if (requestCourseDTO.getCourseThumbnail() != null && !requestCourseDTO.getCourseThumbnail().isEmpty()) {
@@ -68,8 +74,29 @@ public class CourseServiceImpl implements CourseService {
 
 
                 course.setCourseThumbnail(courseThumbnail);
-
                 courseRepository.save(course);
+
+                if (requestCourseDTO.getPrerequisites() != null && !requestCourseDTO.getPrerequisites().isEmpty()) {
+                    List<Course> prerequisitesCourses = requestCourseDTO.getPrerequisites().stream().map(s -> courseRepository.findById(s).orElseThrow(() -> new EntryNotFoundException("Course not found"))).toList();
+
+                    for (Course prerequisite : prerequisitesCourses) {
+                        CoursePrerequisiteKey coursePrerequisite = CoursePrerequisiteKey.builder()
+                                .courseId(course.getPropertyId())
+                                .prerequisiteId(prerequisite.getPropertyId())
+                                .build();
+
+
+                        CoursePrerequisite courseHasPrerequisiteCourse = CoursePrerequisite.builder()
+                                .coursePrerequisiteKey(coursePrerequisite)
+                                .course(course)
+                                .prerequisiteCourse(prerequisite)
+                                .build();
+
+                        coursePrerequisiteRepository.save(courseHasPrerequisiteCourse);
+                    }
+
+                }
+
             } else {
                 throw new BadRequestException("Course thumbnail is empty");
             }
@@ -87,6 +114,9 @@ public class CourseServiceImpl implements CourseService {
                 }
 
             }
+            if (e instanceof BadRequestException) {
+                throw new BadRequestException("Course thumbnail is empty");
+            }
             throw new InternalServerException("Error while converting date: " + e.getMessage());
         }
 
@@ -101,6 +131,7 @@ public class CourseServiceImpl implements CourseService {
         Course selectedCourse = courseRepository.findById(courseId).orElseThrow(
                 () -> new EntryNotFoundException(String.format("%s Course not found", courseId))
         );
+
         Optional<CourseThumbnail> selectedCourseThumbnail = courseThumbnailRepository.findByCourseId(courseId);
         CourseThumbnail courseThumbnail = selectedCourseThumbnail.orElse(null);
 
@@ -153,6 +184,42 @@ public class CourseServiceImpl implements CourseService {
             selectedCourse.setUpdatedAt(Instant.now());
             selectedCourse.setCourseLevel(requestCourseDTO.getCourseLevel());
             selectedCourse.setCourseThumbnail(courseThumbnail);
+
+            List<CoursePrerequisite> courseHasPrerequisiteCourses = coursePrerequisiteRepository.findAllByCoursePropertyId(courseId);
+            CoursePrerequisiteKey coursePrerequisiteKey = (courseHasPrerequisiteCourses != null && !courseHasPrerequisiteCourses.isEmpty()) ? courseHasPrerequisiteCourses.get(0).getCoursePrerequisiteKey() : null;
+
+
+            List<Course> courseList = requestCourseDTO.getPrerequisites().stream().map(
+                    prerequisite -> courseRepository.findById(courseId).orElseThrow(() -> new EntryNotFoundException(String.format("%s Course not found", courseId)))
+            ).toList();
+
+
+            if (courseHasPrerequisiteCourses != null) {
+
+                CoursePrerequisiteKey newKey = CoursePrerequisiteKey.builder()
+                        .courseId(coursePrerequisiteKey.getCourseId())
+                        .prerequisiteId(coursePrerequisiteKey.getPrerequisiteId())
+                        .build();
+
+                List<CoursePrerequisite> newCourseHasPrerequisiteCourseList = new ArrayList<>();
+
+                for (int i = 0; i < courseHasPrerequisiteCourses.size(); i++) {
+                    newCourseHasPrerequisiteCourseList.add(
+                            CoursePrerequisite.builder()
+                                    .coursePrerequisiteKey(newKey)
+                                    .course(selectedCourse)
+                                    .prerequisiteCourse(courseList.get(i))
+                                    .build()
+                    );
+                }
+
+
+
+                coursePrerequisiteRepository.deleteCoursePrerequisitesByCoursePropertyId(courseId);
+                coursePrerequisiteRepository.saveAll(newCourseHasPrerequisiteCourseList);
+            }
+
+
         } catch ( SQLException e) {
             if (uploadedResourceBinaryDataDTO != null) {
                 try {
@@ -177,11 +244,14 @@ public class CourseServiceImpl implements CourseService {
         CourseThumbnail selectedCourseThumbnail = courseThumbnailRepository.findByCourseId(courseId).orElseThrow(
                 () -> new EntryNotFoundException(String.format("%s Course not found", courseId))
         );
+
+        coursePrerequisiteRepository.deleteCoursePrerequisitesByCoursePropertyId(courseId);
         courseRepository.deleteById(courseId);
 
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
+
                 try {
                     fileService.delete(
                             fileDataHandler.blobToString(new SerialBlob(selectedCourseThumbnail.getFileName())),
@@ -242,6 +312,15 @@ public class CourseServiceImpl implements CourseService {
 
     private ResponseCourseDTO convertToResponseCourseDto(Course course) {
         try {
+
+            List<ResponsePrerequisitesCourseDTO> prerequisitesCourseDTOList = coursePrerequisiteRepository.findAllByCoursePropertyId(course.getPropertyId()).stream().map(
+                    courseHasPrerequisiteCourse -> ResponsePrerequisitesCourseDTO.builder()
+                            .propertyId(courseHasPrerequisiteCourse.getPrerequisiteCourse().getPropertyId())
+                            .name(courseHasPrerequisiteCourse.getPrerequisiteCourse().getName())
+                            .build()
+            ).toList();
+
+
             return ResponseCourseDTO.builder()
                     .propertyId(course.getPropertyId())
                     .name(course.getName())
@@ -254,6 +333,7 @@ public class CourseServiceImpl implements CourseService {
                     .updatedAt(course.getUpdatedAt())
                     .courseLevel(course.getCourseLevel().toString())
                     .courseThumbnail(fileDataHandler.blobToString(new SerialBlob(course.getCourseThumbnail().getResourceUrl())))
+                    .prerequisites(prerequisitesCourseDTOList)
 //                    .courseStages(course.getCourseStages().stream().map((courseStage) -> ResponseCourseStageDTO.builder()
 //                            .propertyId(courseStage.getPropertyId())
 //                            .title(courseStage.getTitle())
