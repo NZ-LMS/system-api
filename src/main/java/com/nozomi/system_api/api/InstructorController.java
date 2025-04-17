@@ -1,0 +1,103 @@
+package com.nozomi.system_api.api;
+
+import com.nozomi.system_api.dto.request.RequestInstructorDTO;
+import com.nozomi.system_api.service.InstructorService;
+import com.nozomi.system_api.util.StandardResponseDTO;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/v1/test/instructors")
+public class InstructorController {
+
+    private final InstructorService instructorService;
+
+    @GetMapping
+    public ResponseEntity<StandardResponseDTO> getAllInstructors(@RequestParam String searchText,
+                                                                 @RequestParam int page,
+                                                                 @RequestParam int size) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Instructors found")
+                                .data(instructorService.findAll(searchText, page, size))
+                                .build()
+                );
+    }
+
+    @GetMapping("/{instructorId}")
+    public ResponseEntity<StandardResponseDTO> getInstructorById(@PathVariable String instructorId) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Instructor found")
+                                .data(instructorService.findById(instructorId))
+                                .build()
+                );
+    }
+
+    @PostMapping
+    public ResponseEntity<StandardResponseDTO> createInstructor(@Valid @RequestBody RequestInstructorDTO dto) {
+        instructorService.create(dto);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(201)
+                                .message("Instructor created")
+                                .data(null)
+                                .build()
+                );
+    }
+
+    @PutMapping("/{instructorId}")
+    public ResponseEntity<StandardResponseDTO> updateInstructor(@PathVariable String instructorId,
+                                                                @Valid @RequestBody RequestInstructorDTO dto) {
+        instructorService.update(dto, instructorId);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Instructor updated")
+                                .data(null)
+                                .build()
+                );
+    }
+
+    @DeleteMapping("/{instructorId}")
+    public ResponseEntity<StandardResponseDTO> deleteInstructor(@PathVariable String instructorId) {
+        instructorService.delete(instructorId);
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(204)
+                                .message("Instructor deleted")
+                                .data(null)
+                                .build()
+                );
+    }
+
+    @PatchMapping("/change-status/{instructorId}")
+    public ResponseEntity<StandardResponseDTO> changeInstructorStatus(@PathVariable String instructorId) {
+        instructorService.changeStatus(instructorId);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Instructor status changed")
+                                .data(null)
+                                .build()
+                );
+    }
+}
