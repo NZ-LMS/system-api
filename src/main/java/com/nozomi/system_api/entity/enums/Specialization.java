@@ -1,6 +1,6 @@
 package com.nozomi.system_api.entity.enums;
 
-public enum CourseContentType {
+public enum Specialization {
     GRAMMAR,
     VOCABULARY,
     KANJI,
