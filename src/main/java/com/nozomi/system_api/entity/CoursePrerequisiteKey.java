@@ -2,19 +2,17 @@ package com.nozomi.system_api.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.io.Serializable;
 
 @Setter
 @Getter
+@Builder
 @Embeddable
 @NoArgsConstructor
 @AllArgsConstructor
-public class CourseHasPrerequisiteCourseKey implements Serializable {
+public class CoursePrerequisiteKey implements Serializable {
 
     @Column(name = "course_id")
     private String courseId;
