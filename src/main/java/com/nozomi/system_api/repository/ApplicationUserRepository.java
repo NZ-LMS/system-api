@@ -11,14 +11,21 @@ import java.util.Optional;
 
 public interface ApplicationUserRepository extends JpaRepository<ApplicationUser, String> {
 
-    @Query(value = "SELECT u FROM application_user u WHERE u.username = :username")
-    Optional<ApplicationUser> findByUsername(@Param("username") String username);
+    Optional<ApplicationUser> findByUsername(String username);
 
-    @Query("SELECT u FROM application_user u WHERE u.username LIKE %:searchText% OR u.fullName LIKE %:searchText%")
-    Page<ApplicationUser> findUsers(@Param("searchText") String searchText, Pageable pageable);
+    Optional<ApplicationUser> findByPhoneNumber(String phoneNumber);
 
-    @Query("SELECT u FROM application_user u WHERE u.username LIKE %:searchText% OR u.fullName LIKE %:searchText%")
+
+    @Query("SELECT u FROM ApplicationUser u WHERE u.username LIKE %:searchText% OR u.fullName LIKE %:searchText%")
     long countUsers(@Param("searchText") String searchText);
+
+    @Query(
+            "SELECT u FROM ApplicationUser u WHERE " +
+                    "LOWER(u.username) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
+                    "LOWER(u.fullName) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
+                    "LOWER(u.phoneNumber) LIKE LOWER(CONCAT('%', :searchText, '%'))"
+    )
+    Page<ApplicationUser> searchUsers(@Param("searchText") String searchText, Pageable pageable);
 
 
 }
