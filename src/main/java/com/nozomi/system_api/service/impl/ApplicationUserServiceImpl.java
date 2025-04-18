@@ -4,6 +4,7 @@ import com.nozomi.system_api.dto.request.RequestApplicationUserDTO;
 import com.nozomi.system_api.dto.request.RequestApplicationUserPasswordResetDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserRole;
+import com.nozomi.system_api.dto.response.paginate.PaginateApplicationUserDTO;
 import com.nozomi.system_api.entity.ApplicationUser;
 import com.nozomi.system_api.entity.UserRole;
 import com.nozomi.system_api.exception.BadRequestException;
@@ -20,6 +21,8 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -35,6 +38,7 @@ import static com.nozomi.system_api.security.ApplicationUserRole.TRAINER;
 
 import java.io.IOException;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -53,8 +57,24 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
     @Override
     public void create(RequestApplicationUserDTO dto) {
         if ( applicationUserRepository.findByUsername(dto.getUsername()).isPresent()) throw new DuplicateEntryException(String.format("user with email (%s) is exists", dto.getUsername()));
+        if ( applicationUserRepository.findByPhoneNumber(dto.getPhoneNumber()).isPresent()) throw new DuplicateEntryException(String.format("user with phone (%s) is exists", dto.getPhoneNumber()));
         applicationUserRepository.save(createApplicationUser(dto));
 
+    }
+
+    @Override
+    public void update(RequestApplicationUserDTO dto, String userId) {
+        ApplicationUser selectedUser = applicationUserRepository.findById(userId).orElseThrow(() -> new EntryNotFoundException("User not found"));
+
+        if (applicationUserRepository.findByUsername(dto.getUsername()).isPresent() && !selectedUser.getPhoneNumber().equals(dto.getPhoneNumber()))
+            throw new DuplicateEntryException(String.format("user with phone (%s) is exists", dto.getPhoneNumber()));
+
+
+        selectedUser.setFullName(dto.getFullName());
+        selectedUser.setPhoneNumber(dto.getPhoneNumber());
+        selectedUser.setCountryCode(dto.getCountryCode());
+
+        applicationUserRepository.save(selectedUser);
     }
 
     @Override
@@ -85,6 +105,16 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
     public ApplicationUser findById(String userId) {
         return applicationUserRepository.findById(userId).orElseThrow(() -> new EntryNotFoundException(String.format("user %s not found", userId)));
 
+    }
+
+    @Override
+    public PaginateApplicationUserDTO findAll(String searchText, int pageNumber, int pageSize) {
+        Page<ApplicationUser> applicationUsers = applicationUserRepository.searchUsers(searchText, PageRequest.of(pageNumber, pageSize));
+
+        return PaginateApplicationUserDTO.builder()
+                .count(applicationUsers.getTotalElements())
+                .dataList(applicationUsers.getContent().stream().map(this::mapToResponseApplicationUserDTO).collect(Collectors.toList()))
+                .build();
     }
 
 
@@ -204,7 +234,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
     }
 
 
-    public ApplicationUser createApplicationUser(RequestApplicationUserDTO dto)  {
+    private ApplicationUser createApplicationUser(RequestApplicationUserDTO dto)  {
         if (dto == null) throw new RuntimeException("something went wrong..");
 
         Set<UserRole> userRoles = new HashSet<>();
@@ -225,6 +255,17 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                 .isCredentialsNonExpired(true)
                 .isEnabled(true).build();
 
+    }
+
+    private ResponseApplicationUserDTO mapToResponseApplicationUserDTO(ApplicationUser applicationUser) {
+        return ResponseApplicationUserDTO.builder()
+                .username(applicationUser.getUsername())
+                .fullName(applicationUser.getFullName())
+                .roles(applicationUser.getRoles().stream().map(
+                        userRole -> ResponseApplicationUserRole.builder()
+                                .role(userRole.getRoleName())
+                                .build()).toList())
+                .build();
     }
 
 }
