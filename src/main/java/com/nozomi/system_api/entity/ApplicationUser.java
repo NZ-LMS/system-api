@@ -7,12 +7,13 @@ import java.util.Date;
 import java.util.Set;
 
 
+@Entity
 @Getter
 @Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Entity(name = "application_user")
+@Table(name = "application_user")
 public class ApplicationUser {
 
     @Id
