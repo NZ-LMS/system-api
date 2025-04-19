@@ -5,13 +5,13 @@ import lombok.*;
 
 import java.util.Set;
 
-
+@Entity
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Entity(name = "user_role")
+@Table(name = "user_role")
 public class UserRole {
 
     @Id
@@ -21,6 +21,6 @@ public class UserRole {
     @Column(name = "role_name", unique = true)
     private String roleName;
 
-    @ManyToMany(mappedBy = "roles")
+    @ManyToMany(mappedBy = "roles", cascade = CascadeType.REMOVE)
     private Set<ApplicationUser> users;
 }
