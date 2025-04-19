@@ -2,7 +2,7 @@ package com.nozomi.system_api.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.apache.catalina.User;
+import java.time.Instant;
 
 @Setter
 @Getter
@@ -17,8 +17,11 @@ public class ApplicationUserAvatar {
     @Column(name = "property_id", length = 75, nullable = false, unique = true)
     private String propertyId;
 
-    @Column(name = "created_date", nullable = false)
-    private String createdDate;
+    @Column(name = "created_at", nullable = false)
+    private Instant createdAt;
+
+    @Column(name = "updated_at")
+    private Instant updatedAt;
 
     @Lob
     @Column(name = "directory", nullable = false)
