@@ -10,7 +10,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/test/user-avatars")
+@RequestMapping("/api/v1/user-avatars")
 public class ApplicationUserAvatarController {
 
     private final ApplicationUserAvatarService applicationUserAvatarService;
