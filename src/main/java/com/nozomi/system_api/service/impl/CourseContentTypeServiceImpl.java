@@ -2,7 +2,6 @@ package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.dto.response.ResponseCourseContentTypeDTO;
 import com.nozomi.system_api.entity.CourseContentType;
-import com.nozomi.system_api.entity.UserRole;
 import com.nozomi.system_api.repository.CourseContentTypeRepository;
 import com.nozomi.system_api.service.CourseContentTypeService;
 import lombok.RequiredArgsConstructor;
@@ -12,11 +11,11 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import static com.nozomi.system_api.entity.enums.CourseContentType.GRAMMAR;
-import static com.nozomi.system_api.entity.enums.CourseContentType.KANJI;
-import static com.nozomi.system_api.entity.enums.CourseContentType.READING;
-import static com.nozomi.system_api.entity.enums.CourseContentType.LISTENING;
-import static com.nozomi.system_api.entity.enums.CourseContentType.VOCABULARY;
+import static com.nozomi.system_api.entity.enums.Specialization.GRAMMAR;
+import static com.nozomi.system_api.entity.enums.Specialization.KANJI;
+import static com.nozomi.system_api.entity.enums.Specialization.READING;
+import static com.nozomi.system_api.entity.enums.Specialization.LISTENING;
+import static com.nozomi.system_api.entity.enums.Specialization.VOCABULARY;
 
 
 @Service
