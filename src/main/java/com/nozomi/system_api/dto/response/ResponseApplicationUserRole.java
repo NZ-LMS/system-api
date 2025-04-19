@@ -8,6 +8,6 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ResponseApplicationUserRole {
-
+    private String propertyId;
     private String role;
 }
