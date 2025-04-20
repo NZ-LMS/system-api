@@ -6,16 +6,19 @@ import com.nozomi.system_api.dto.response.ResponseApplicationUserDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserRole;
 import com.nozomi.system_api.dto.response.paginate.PaginateApplicationUserDTO;
 import com.nozomi.system_api.entity.ApplicationUser;
+import com.nozomi.system_api.entity.ApplicationUserAvatar;
 import com.nozomi.system_api.entity.UserRole;
 import com.nozomi.system_api.exception.BadRequestException;
 import com.nozomi.system_api.exception.DuplicateEntryException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.config.JwtConfig;
+import com.nozomi.system_api.repository.ApplicationUserAvatarRepository;
 import com.nozomi.system_api.repository.ApplicationUserRepository;
 import com.nozomi.system_api.repository.UserRoleRepository;
 import com.nozomi.system_api.security.SupportSpringApplicationUser;
 import com.nozomi.system_api.service.ApplicationUserService;
 import com.nozomi.system_api.service.EmailService;
+import com.nozomi.system_api.util.FileDataHandler;
 import com.nozomi.system_api.util.OTPGenerator;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
@@ -27,6 +30,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +41,7 @@ import static com.nozomi.system_api.security.ApplicationUserRole.STUDENT;
 import static com.nozomi.system_api.security.ApplicationUserRole.TRAINER;
 
 import java.io.IOException;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -46,12 +51,14 @@ import java.util.stream.Collectors;
 public class ApplicationUserServiceImpl implements ApplicationUserService {
 
     private final ApplicationUserRepository applicationUserRepository;
+    private final ApplicationUserAvatarRepository applicationUserAvatarRepository;
     private final UserRoleRepository userRoleRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtConfig jwtConfig;
     private final SecretKey secretKey;
     private final OTPGenerator otpGenerator;
     private final EmailService emailService;
+    private final FileDataHandler fileDataHandler;
 
 
     @Override
@@ -59,6 +66,8 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
         if ( applicationUserRepository.findByUsername(dto.getUsername()).isPresent()) throw new DuplicateEntryException(String.format("user with email (%s) is exists", dto.getUsername()));
         if ( applicationUserRepository.findByPhoneNumber(dto.getPhoneNumber()).isPresent()) throw new DuplicateEntryException(String.format("user with phone (%s) is exists", dto.getPhoneNumber()));
         applicationUserRepository.save(createApplicationUser(dto));
+
+        System.out.println(dto.getPassword()); // testing
 
     }
 
@@ -92,7 +101,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                         .fullName("Hasika Sandaruwan")
                         .phoneNumber("760000000")
                         .countryCode("+94")
-                        .createdDate(new Date())
+                        .createdDate(Instant.now())
                         .roles(selectedRoles)
                         .isAccountNonExpired(true)
                         .isAccountNonLocked(true)
@@ -226,16 +235,64 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
     @Override
     public ResponseApplicationUserDTO getApplicationUserByUsername(String username) {
         ApplicationUser applicationUser = applicationUserRepository.findByUsername(username).orElseThrow(() -> new EntryNotFoundException(String.format("username %s not found", username)));
+        Optional<ApplicationUserAvatar> applicationUserAvatar = applicationUserAvatarRepository.findApplicationUserAvatarByApplicationUserUserId(applicationUser.getUserId());
         return ResponseApplicationUserDTO.builder()
                 .username(applicationUser.getUsername())
                 .fullName(applicationUser.getFullName())
+                .avatarUrl(applicationUserAvatar.map(userAvatar -> fileDataHandler.byteArrayToString(userAvatar.getResourceUrl())).orElse(null))
                 .roles(applicationUser.getRoles().stream().map(userRole -> ResponseApplicationUserRole.builder().role(userRole.getRoleName()).build()).toList())
                 .build();
     }
 
+    @Override
+    public ResponseApplicationUserDTO getApplicationUserByUsername(OAuth2User oAuth2User) {
+
+        String username = oAuth2User.getAttribute("email");
+        String picture = oAuth2User.getAttribute("picture");
+
+        ApplicationUser applicationUser = applicationUserRepository.findByUsername(username).orElseThrow(() -> new EntryNotFoundException(String.format("username %s not found", username)));
+        return ResponseApplicationUserDTO.builder()
+                .username(applicationUser.getUsername())
+                .fullName(applicationUser.getFullName())
+                .avatarUrl(picture)
+                .roles(applicationUser.getRoles().stream().map(userRole -> ResponseApplicationUserRole.builder().role(userRole.getRoleName()).build()).toList())
+                .build();
+    }
+
+    @Override
+    public ApplicationUser processOAuthPostLogin(OAuth2User oAuth2User) {
+
+        String email = oAuth2User.getAttribute("email");
+        String name = oAuth2User.getAttribute("name");
+
+        Set<UserRole> userRoles = new HashSet<>();
+        userRoles.add(userRoleRepository.findByRoleName("STUDENT").orElseThrow(() -> new EntryNotFoundException("role %STUDENT not found")));
+
+
+        return applicationUserRepository.findByUsername(email)
+                .orElseGet(() -> {
+                    ApplicationUser newUser = ApplicationUser.builder()
+                            .userId(UUID.randomUUID().toString())
+                            .username(email)
+                            .password(passwordEncoder.encode(UUID.randomUUID().toString()))
+                            .fullName(name)
+                            .oauthUser(true)
+                            .createdDate(Instant.now())
+                            .roles(userRoles)
+                            .isAccountNonExpired(true)
+                            .isAccountNonLocked(true)
+                            .isCredentialsNonExpired(true)
+                            .isEnabled(true)
+                            .build();
+
+                    return applicationUserRepository.save(newUser);
+
+                });
+    }
+
 
     private ApplicationUser createApplicationUser(RequestApplicationUserDTO dto)  {
-        if (dto == null) throw new RuntimeException("something went wrong..");
+        if (dto == null) throw new BadRequestException("something went wrong..");
 
         Set<UserRole> userRoles = new HashSet<>();
 
@@ -246,9 +303,10 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                 .username(dto.getUsername().trim())
                 .password(passwordEncoder.encode(dto.getPassword()))
                 .fullName(dto.getFullName().trim())
+                .oauthUser(false)
                 .countryCode(dto.getCountryCode().trim())
                 .phoneNumber(dto.getPhoneNumber().trim().startsWith("0")?dto.getPhoneNumber().trim().replaceFirst("0",""):dto.getPhoneNumber().trim())
-                .createdDate(new Date())
+                .createdDate(Instant.now())
                 .roles(userRoles)
                 .isAccountNonExpired(true)
                 .isAccountNonLocked(true)

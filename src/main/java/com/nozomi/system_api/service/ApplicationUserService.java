@@ -6,9 +6,12 @@ import com.nozomi.system_api.dto.response.ResponseApplicationUserDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateApplicationUserDTO;
 import com.nozomi.system_api.entity.ApplicationUser;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.validation.annotation.Validated;
 
 import java.io.IOException;
 
+@Validated
 public interface ApplicationUserService extends UserDetailsService {
      void create(RequestApplicationUserDTO dto);
 
@@ -33,5 +36,9 @@ public interface ApplicationUserService extends UserDetailsService {
      void delete(String userId);
 
      ResponseApplicationUserDTO getApplicationUserByUsername(String username);
+
+     ResponseApplicationUserDTO getApplicationUserByUsername(OAuth2User oAuth2User);
+
+     ApplicationUser processOAuthPostLogin(OAuth2User oAuth2User);
 
 }
