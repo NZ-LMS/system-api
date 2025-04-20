@@ -3,6 +3,7 @@ package com.nozomi.system_api.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.Instant;
 import java.util.Date;
 import java.util.Set;
 
@@ -26,10 +27,10 @@ public class ApplicationUser {
     @Column(name = "full_name", length = 50, nullable = false)
     private String fullName;
 
-    @Column(name = "country_code", nullable = false)
+    @Column(name = "country_code")
     private String countryCode;
 
-    @Column(name = "phone_number", nullable = false)
+    @Column(name = "phone_number")
     private String phoneNumber;
 
     @Column(name = "otp", length = 4)
@@ -38,9 +39,11 @@ public class ApplicationUser {
     @Column(name = "password", length = 750, nullable = false)
     private String password;
 
-    @Temporal(TemporalType.TIMESTAMP)
+    @Column(name = "oauth_user",columnDefinition = "TINYINT", updatable = false)
+    private boolean oauthUser;
+
     @Column(name = "created_date", updatable = false)
-    private Date createdDate;
+    private Instant createdDate;
 
     @Column(name = "is_account_non_expired",columnDefinition = "TINYINT")
     private boolean isAccountNonExpired;
