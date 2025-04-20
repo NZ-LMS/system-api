@@ -4,6 +4,7 @@ import com.nozomi.system_api.dto.request.RequestApplicationUserDTO;
 import com.nozomi.system_api.dto.request.RequestApplicationUserPasswordResetDTO;
 import com.nozomi.system_api.service.impl.ApplicationUserServiceImpl;
 import com.nozomi.system_api.util.StandardResponseDTO;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +18,7 @@ public class ApplicationUserController {
     private final ApplicationUserServiceImpl applicationUserService;
 
     @PostMapping("/visitor/register")
-    public ResponseEntity<StandardResponseDTO> register(@RequestBody RequestApplicationUserDTO dto) {
+    public ResponseEntity<StandardResponseDTO> register(@Valid @RequestBody RequestApplicationUserDTO dto) {
         applicationUserService.create(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(
                 StandardResponseDTO.builder()
@@ -53,7 +54,7 @@ public class ApplicationUserController {
     }
 
     @PostMapping(path = {"/reset-password"})
-    public ResponseEntity<StandardResponseDTO> passwordReset(@RequestBody RequestApplicationUserPasswordResetDTO dto) {
+    public ResponseEntity<StandardResponseDTO> passwordReset(@Valid @RequestBody RequestApplicationUserPasswordResetDTO dto) {
         return ResponseEntity.ok(
                 StandardResponseDTO.builder()
                         .code(200)
