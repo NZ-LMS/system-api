@@ -33,4 +33,5 @@ public interface ApplicationUserRepository extends JpaRepository<ApplicationUser
     Set<UserRole> findRolesByUsername(String username);
 
 
+    Set<ApplicationUser> findApplicationUserByRoles(Set<UserRole> roles);
 }
