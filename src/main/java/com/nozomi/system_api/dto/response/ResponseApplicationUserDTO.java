@@ -10,6 +10,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ResponseApplicationUserDTO {
+
+    private String userId;
     private String username;
     private String fullName;
     private String avatarUrl;
