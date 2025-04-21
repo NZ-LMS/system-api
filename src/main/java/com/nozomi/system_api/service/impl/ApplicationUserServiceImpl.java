@@ -3,6 +3,7 @@ package com.nozomi.system_api.service.impl;
 import com.nozomi.system_api.dto.request.RequestApplicationUserByAdminDTO;
 import com.nozomi.system_api.dto.request.RequestApplicationUserDTO;
 import com.nozomi.system_api.dto.request.RequestApplicationUserPasswordResetDTO;
+import com.nozomi.system_api.dto.request.RequestUpdateApplicationUserDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserRoleDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateApplicationUserDTO;
@@ -74,10 +75,12 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
     }
 
     @Override
-    public void update(RequestApplicationUserDTO dto, String userId) {
+    public void update(RequestUpdateApplicationUserDTO dto, String userId) {
         ApplicationUser selectedUser = applicationUserRepository.findById(userId).orElseThrow(() -> new EntryNotFoundException("User not found"));
 
-        if (applicationUserRepository.findByUsername(dto.getUsername()).isPresent() && !selectedUser.getPhoneNumber().equals(dto.getPhoneNumber()))
+        Optional<ApplicationUser> applicationUser = applicationUserRepository.findByPhoneNumber(dto.getPhoneNumber());
+
+        if (applicationUser.isPresent() && !applicationUser.get().getUserId().equals(userId) )
             throw new DuplicateEntryException(String.format("user with phone (%s) is exists", dto.getPhoneNumber()));
 
 
@@ -230,8 +233,8 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
 
     @Override
     public void delete(String userId) {
-        applicationUserRepository.findById(userId).orElseThrow(() -> new EntryNotFoundException(String.format("username %s not found", userId)));
-        userRoleRepository.deleteById(userId);
+        ApplicationUser applicationUser = applicationUserRepository.findById(userId).orElseThrow(() -> new EntryNotFoundException(String.format("username %s not found", userId)));
+        applicationUserRepository.delete(applicationUser);
     }
 
     @Override
@@ -314,6 +317,12 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
         applicationUserRepository.save(createApplicationUser(dto));
     }
 
+    @Override
+    public List<ResponseApplicationUserDTO> findAllAdmins() {
+        UserRole userRole = userRoleRepository.findUserRoleByRoleName("ADMIN").orElseThrow(() -> new EntryNotFoundException("role ADMIN not found"));
+        return applicationUserRepository.findApplicationUserByRoles(Set.of(userRole)).stream().map(this::mapToResponseApplicationUserDTO).toList();
+    }
+
     private ApplicationUser createApplicationUserBase(String username, String password, String fullName, String countryCode, String phoneNumber, String role) {
         if (username == null || password == null || fullName == null || countryCode == null || phoneNumber == null || role == null) {
             throw new BadRequestException("Missing required user fields");
@@ -372,10 +381,12 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
 
     private ResponseApplicationUserDTO mapToResponseApplicationUserDTO(ApplicationUser applicationUser) {
         return ResponseApplicationUserDTO.builder()
+                .userId(applicationUser.getUserId())
                 .username(applicationUser.getUsername())
                 .fullName(applicationUser.getFullName())
                 .roles(applicationUser.getRoles().stream().map(
                         userRole -> ResponseApplicationUserRoleDTO.builder()
+                                .propertyId(userRole.getRoleId())
                                 .role(userRole.getRoleName())
                                 .build()).toList())
                 .build();

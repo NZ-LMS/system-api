@@ -3,6 +3,7 @@ package com.nozomi.system_api.service;
 import com.nozomi.system_api.dto.request.RequestApplicationUserByAdminDTO;
 import com.nozomi.system_api.dto.request.RequestApplicationUserDTO;
 import com.nozomi.system_api.dto.request.RequestApplicationUserPasswordResetDTO;
+import com.nozomi.system_api.dto.request.RequestUpdateApplicationUserDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserRoleDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateApplicationUserDTO;
@@ -18,7 +19,7 @@ import java.util.List;
 public interface ApplicationUserService extends UserDetailsService {
      void create(RequestApplicationUserDTO dto);
 
-     void update(RequestApplicationUserDTO dto, String userId);
+     void update(RequestUpdateApplicationUserDTO dto, String userId);
 
      void initializeAdmin() throws IOException;
 
@@ -47,5 +48,7 @@ public interface ApplicationUserService extends UserDetailsService {
      List<ResponseApplicationUserRoleDTO> findUserRoleByUsername(String username);
 
      void createUserByAdmin(RequestApplicationUserByAdminDTO dto);
+
+     List<ResponseApplicationUserDTO> findAllAdmins();
 
 }
