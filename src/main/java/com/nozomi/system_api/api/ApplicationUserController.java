@@ -85,4 +85,15 @@ public class ApplicationUserController {
                         .build()
         );
     }
+
+    @GetMapping("/visitor/role/{username}")
+    public ResponseEntity<StandardResponseDTO> getApplicationUserRoleByUsername(@PathVariable String username) {
+        return ResponseEntity.ok(
+                StandardResponseDTO.builder()
+                        .code(200)
+                        .message("Application user role found")
+                        .data(applicationUserService.findUserRoleByUsername(username))
+                        .build()
+        );
+    }
 }
