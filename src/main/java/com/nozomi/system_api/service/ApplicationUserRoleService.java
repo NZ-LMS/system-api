@@ -1,7 +1,7 @@
 package com.nozomi.system_api.service;
 
 import com.nozomi.system_api.dto.request.RequestApplicationRoleDTO;
-import com.nozomi.system_api.dto.response.ResponseApplicationUserRole;
+import com.nozomi.system_api.dto.response.ResponseApplicationUserRoleDTO;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
@@ -14,5 +14,5 @@ public interface ApplicationUserRoleService {
     void update(RequestApplicationRoleDTO requestApplicationRoleDTO, String roleId);
     void delete(String roleId);
 
-    List<ResponseApplicationUserRole> findAll();
+    List<ResponseApplicationUserRoleDTO> findAll();
 }

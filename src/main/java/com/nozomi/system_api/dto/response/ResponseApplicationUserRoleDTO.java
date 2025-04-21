@@ -7,7 +7,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ResponseApplicationUserRole {
+public class ResponseApplicationUserRoleDTO {
     private String propertyId;
     private String role;
 }

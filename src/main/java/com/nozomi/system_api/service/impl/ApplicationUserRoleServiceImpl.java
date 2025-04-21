@@ -1,7 +1,7 @@
 package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.dto.request.RequestApplicationRoleDTO;
-import com.nozomi.system_api.dto.response.ResponseApplicationUserRole;
+import com.nozomi.system_api.dto.response.ResponseApplicationUserRoleDTO;
 import com.nozomi.system_api.entity.UserRole;
 import com.nozomi.system_api.exception.DuplicateEntryException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 @Transactional
@@ -82,9 +81,9 @@ public class ApplicationUserRoleServiceImpl implements ApplicationUserRoleServic
     }
 
     @Override
-    public List<ResponseApplicationUserRole> findAll() {
+    public List<ResponseApplicationUserRoleDTO> findAll() {
         return userRoleRepository.findAll(Sort.by(Sort.Direction.ASC,"roleId")).stream().map(
-                userRole -> ResponseApplicationUserRole.builder()
+                userRole -> ResponseApplicationUserRoleDTO.builder()
                         .propertyId(userRole.getRoleId())
                         .role(userRole.getRoleName())
                         .build()
