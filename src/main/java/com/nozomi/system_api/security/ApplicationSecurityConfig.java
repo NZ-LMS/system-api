@@ -4,6 +4,7 @@ package com.nozomi.system_api.security;
 import com.nozomi.system_api.config.JwtConfig;
 import com.nozomi.system_api.jwt.JwtTokenVerifier;
 import com.nozomi.system_api.jwt.JwtUsernameAndPasswordAuthenticationFilter;
+import com.nozomi.system_api.security.oauth2.OAuth2Security;
 import com.nozomi.system_api.service.impl.ApplicationUserServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -22,6 +23,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import javax.crypto.SecretKey;
 import java.util.List;
@@ -38,6 +41,7 @@ public class ApplicationSecurityConfig extends WebSecurityConfiguration {
     private final ApplicationUserServiceImpl userService;
     private final SecretKey secretKey;
     private final JwtConfig jwtConfig;
+    private final OAuth2Security oAuth2Security;
 
     @Bean
     public SecurityFilterChain securityFilterChain(
@@ -62,8 +66,11 @@ public class ApplicationSecurityConfig extends WebSecurityConfiguration {
                         .requestMatchers("/api/v1/users/verify-reset/**").permitAll()
                         .requestMatchers("/api/v1/pending-instructors/register/request").permitAll()
                         .requestMatchers("/api/v1/test/**").permitAll()
+                        .requestMatchers("/login/oauth2/code/google/**").permitAll()
                         .anyRequest()
-                        .authenticated()
+                        .authenticated())
+                .oauth2Login(oauth2 -> oauth2
+                        .successHandler(oAuth2Security::oauth2SuccessHandler)
                 );
         return http.build();
     }
@@ -80,5 +87,9 @@ public class ApplicationSecurityConfig extends WebSecurityConfiguration {
         provider.setUserDetailsService(userService);
         return provider;
     }
+
+
+
+
 
 }
