@@ -1,5 +1,6 @@
 package com.nozomi.system_api.service.impl;
 
+import com.nozomi.system_api.dto.request.RequestApplicationUserByAdminDTO;
 import com.nozomi.system_api.dto.request.RequestApplicationUserDTO;
 import com.nozomi.system_api.dto.request.RequestApplicationUserPasswordResetDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserDTO;
@@ -41,6 +42,7 @@ import static com.nozomi.system_api.security.ApplicationUserRole.STUDENT;
 import static com.nozomi.system_api.security.ApplicationUserRole.TRAINER;
 
 import java.io.IOException;
+import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -304,30 +306,69 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
 
     }
 
+    @Override
+    public void createUserByAdmin(RequestApplicationUserByAdminDTO dto) {
+        if ( applicationUserRepository.findByUsername(dto.getUsername()).isPresent()) throw new DuplicateEntryException(String.format("user with email (%s) is exists", dto.getUsername()));
+        if ( applicationUserRepository.findByPhoneNumber(dto.getPhoneNumber()).isPresent()) throw new DuplicateEntryException(String.format("user with phone (%s) is exists", dto.getPhoneNumber()));
 
-    private ApplicationUser createApplicationUser(RequestApplicationUserDTO dto)  {
-        if (dto == null) throw new BadRequestException("something went wrong..");
+        applicationUserRepository.save(createApplicationUser(dto));
+    }
 
-        Set<UserRole> userRoles = new HashSet<>();
+    private ApplicationUser createApplicationUserBase(String username, String password, String fullName, String countryCode, String phoneNumber, String role) {
+        if (username == null || password == null || fullName == null || countryCode == null || phoneNumber == null || role == null) {
+            throw new BadRequestException("Missing required user fields");
+        }
 
-        userRoles.add(userRoleRepository.findByRoleName(dto.getRole()).orElseThrow(() -> new EntryNotFoundException(String.format("role %s not found", dto.getRole()))));
+        UserRole userRole = userRoleRepository.findByRoleName(role)
+                .orElseThrow(() -> new EntryNotFoundException(String.format("Role %s not found", role)));
 
         return ApplicationUser.builder()
                 .userId(UUID.randomUUID().toString())
-                .username(dto.getUsername().trim())
-                .password(passwordEncoder.encode(dto.getPassword()))
-                .fullName(dto.getFullName().trim())
+                .username(username.trim())
+                .password(passwordEncoder.encode(password))
+                .fullName(fullName.trim())
                 .oauthUser(false)
-                .countryCode(dto.getCountryCode().trim())
-                .phoneNumber(dto.getPhoneNumber().trim().startsWith("0")?dto.getPhoneNumber().trim().replaceFirst("0",""):dto.getPhoneNumber().trim())
+                .countryCode(countryCode.trim())
+                .phoneNumber(
+                        phoneNumber.trim().startsWith("0")
+                                ? phoneNumber.trim().replaceFirst("0", "")
+                                : phoneNumber.trim())
                 .createdDate(Instant.now())
-                .roles(userRoles)
+                .roles(Set.of(userRole))
                 .isAccountNonExpired(true)
                 .isAccountNonLocked(true)
                 .isCredentialsNonExpired(true)
-                .isEnabled(true).build();
-
+                .isEnabled(true)
+                .build();
     }
+
+    private ApplicationUser createApplicationUser(RequestApplicationUserDTO dto) {
+        if (dto == null) throw new BadRequestException("Invalid request data");
+        return createApplicationUserBase(
+                dto.getUsername(),
+                dto.getPassword(),
+                dto.getFullName(),
+                dto.getCountryCode(),
+                dto.getPhoneNumber(),
+                dto.getRole()
+        );
+    }
+
+    private ApplicationUser createApplicationUser(RequestApplicationUserByAdminDTO dto) {
+        if (dto == null) throw new BadRequestException("Invalid request data");
+        String generatedPassword = generatePassword();
+        System.out.println("generated user password: "+generatedPassword);
+        // You can email this password to the user here if needed.
+        return createApplicationUserBase(
+                dto.getUsername(),
+                generatedPassword,
+                dto.getFullName(),
+                dto.getCountryCode(),
+                dto.getPhoneNumber(),
+                dto.getRole()
+        );
+    }
+
 
     private ResponseApplicationUserDTO mapToResponseApplicationUserDTO(ApplicationUser applicationUser) {
         return ResponseApplicationUserDTO.builder()
@@ -338,6 +379,44 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                                 .role(userRole.getRoleName())
                                 .build()).toList())
                 .build();
+    }
+
+    private String generatePassword() {
+        int length = 12; // You can adjust this as needed
+        String upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        String lower = "abcdefghijklmnopqrstuvwxyz";
+        String digits = "0123456789";
+        String special = "@#$%&*!";
+
+        String combined = upper + lower + digits + special;
+        SecureRandom random = new SecureRandom();
+
+        StringBuilder password = new StringBuilder();
+
+        // Ensure at least one character from each category
+        password.append(upper.charAt(random.nextInt(upper.length())));
+        password.append(lower.charAt(random.nextInt(lower.length())));
+        password.append(digits.charAt(random.nextInt(digits.length())));
+        password.append(special.charAt(random.nextInt(special.length())));
+
+        // Fill remaining characters randomly
+        for (int i = 4; i < length; i++) {
+            password.append(combined.charAt(random.nextInt(combined.length())));
+        }
+
+        // Shuffle to avoid predictable order
+        return shuffleString(password.toString(), random);
+    }
+
+    private String shuffleString(String input, SecureRandom random) {
+        char[] characters = input.toCharArray();
+        for (int i = 0; i < characters.length; i++) {
+            int j = random.nextInt(characters.length);
+            char temp = characters[i];
+            characters[i] = characters[j];
+            characters[j] = temp;
+        }
+        return new String(characters);
     }
 
 }

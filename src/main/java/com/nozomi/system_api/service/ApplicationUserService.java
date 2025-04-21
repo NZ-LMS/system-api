@@ -1,5 +1,6 @@
 package com.nozomi.system_api.service;
 
+import com.nozomi.system_api.dto.request.RequestApplicationUserByAdminDTO;
 import com.nozomi.system_api.dto.request.RequestApplicationUserDTO;
 import com.nozomi.system_api.dto.request.RequestApplicationUserPasswordResetDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserDTO;
@@ -44,5 +45,7 @@ public interface ApplicationUserService extends UserDetailsService {
      ApplicationUser processOAuthPostLogin(OAuth2User oAuth2User);
 
      List<ResponseApplicationUserRoleDTO> findUserRoleByUsername(String username);
+
+     void createUserByAdmin(RequestApplicationUserByAdminDTO dto);
 
 }
