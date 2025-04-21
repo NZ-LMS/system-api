@@ -3,7 +3,7 @@ package com.nozomi.system_api.service.impl;
 import com.nozomi.system_api.dto.request.RequestApplicationUserDTO;
 import com.nozomi.system_api.dto.request.RequestApplicationUserPasswordResetDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserDTO;
-import com.nozomi.system_api.dto.response.ResponseApplicationUserRole;
+import com.nozomi.system_api.dto.response.ResponseApplicationUserRoleDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateApplicationUserDTO;
 import com.nozomi.system_api.entity.ApplicationUser;
 import com.nozomi.system_api.entity.ApplicationUserAvatar;
@@ -148,7 +148,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
         return ResponseApplicationUserDTO.builder()
                 .username(applicationUser.getUsername())
                 .fullName(applicationUser.getFullName())
-                .roles(applicationUser.getRoles().stream().map(userRole -> ResponseApplicationUserRole.builder().role(userRole.getRoleName()).build()).toList())
+                .roles(applicationUser.getRoles().stream().map(userRole -> ResponseApplicationUserRoleDTO.builder().role(userRole.getRoleName()).build()).toList())
                 .build();
     }
 
@@ -240,7 +240,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                 .username(applicationUser.getUsername())
                 .fullName(applicationUser.getFullName())
                 .avatarUrl(applicationUserAvatar.map(userAvatar -> fileDataHandler.byteArrayToString(userAvatar.getResourceUrl())).orElse(null))
-                .roles(applicationUser.getRoles().stream().map(userRole -> ResponseApplicationUserRole.builder().role(userRole.getRoleName()).build()).toList())
+                .roles(applicationUser.getRoles().stream().map(userRole -> ResponseApplicationUserRoleDTO.builder().role(userRole.getRoleName()).build()).toList())
                 .build();
     }
 
@@ -255,7 +255,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                 .username(applicationUser.getUsername())
                 .fullName(applicationUser.getFullName())
                 .avatarUrl(picture)
-                .roles(applicationUser.getRoles().stream().map(userRole -> ResponseApplicationUserRole.builder().role(userRole.getRoleName()).build()).toList())
+                .roles(applicationUser.getRoles().stream().map(userRole -> ResponseApplicationUserRoleDTO.builder().role(userRole.getRoleName()).build()).toList())
                 .build();
     }
 
@@ -290,6 +290,20 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                 });
     }
 
+    @Override
+    public List<ResponseApplicationUserRoleDTO> findUserRoleByUsername(String username) {
+        applicationUserRepository.findByUsername(username).orElseThrow(() -> new EntryNotFoundException("User not found"));
+
+        return applicationUserRepository.findRolesByUsername(username).stream().map(
+                role -> ResponseApplicationUserRoleDTO.builder()
+                .propertyId(role.getRoleId())
+                .role(role.getRoleName())
+                .build()
+        ).collect(Collectors.toList());
+
+
+    }
+
 
     private ApplicationUser createApplicationUser(RequestApplicationUserDTO dto)  {
         if (dto == null) throw new BadRequestException("something went wrong..");
@@ -320,7 +334,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                 .username(applicationUser.getUsername())
                 .fullName(applicationUser.getFullName())
                 .roles(applicationUser.getRoles().stream().map(
-                        userRole -> ResponseApplicationUserRole.builder()
+                        userRole -> ResponseApplicationUserRoleDTO.builder()
                                 .role(userRole.getRoleName())
                                 .build()).toList())
                 .build();

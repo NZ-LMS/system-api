@@ -3,6 +3,7 @@ package com.nozomi.system_api.service;
 import com.nozomi.system_api.dto.request.RequestApplicationUserDTO;
 import com.nozomi.system_api.dto.request.RequestApplicationUserPasswordResetDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserDTO;
+import com.nozomi.system_api.dto.response.ResponseApplicationUserRoleDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateApplicationUserDTO;
 import com.nozomi.system_api.entity.ApplicationUser;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -10,6 +11,7 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.validation.annotation.Validated;
 
 import java.io.IOException;
+import java.util.List;
 
 @Validated
 public interface ApplicationUserService extends UserDetailsService {
@@ -40,5 +42,7 @@ public interface ApplicationUserService extends UserDetailsService {
      ResponseApplicationUserDTO getApplicationUserByUsername(OAuth2User oAuth2User);
 
      ApplicationUser processOAuthPostLogin(OAuth2User oAuth2User);
+
+     List<ResponseApplicationUserRoleDTO> findUserRoleByUsername(String username);
 
 }
