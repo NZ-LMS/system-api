@@ -60,16 +60,17 @@ public class ApplicationUser {
     @OneToOne(mappedBy = "applicationUser", cascade = CascadeType.ALL, orphanRemoval = true)
     private ApplicationUserAvatar applicationUserAvatar;
 
-    @OneToOne(mappedBy = "applicationUser", cascade = CascadeType.ALL)
+    @OneToOne(mappedBy = "applicationUser", cascade = CascadeType.ALL, orphanRemoval = true)
     private Student student;
 
-    @OneToOne(mappedBy = "applicationUser", cascade = CascadeType.ALL)
+    @OneToOne(mappedBy = "applicationUser", cascade = CascadeType.ALL, orphanRemoval = true)
     private Instructor instructor;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name="user_has_user_role",
             joinColumns = @JoinColumn(name="user_id"),
-            inverseJoinColumns = @JoinColumn(name = "role_id"))
+            inverseJoinColumns = @JoinColumn(name = "role_id")
+    )
     private Set<UserRole> roles;
 
 
