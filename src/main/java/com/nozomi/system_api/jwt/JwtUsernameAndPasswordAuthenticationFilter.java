@@ -6,7 +6,6 @@ import com.nozomi.system_api.dto.request.RequestApplicationUserLoginDTO;
 import com.nozomi.system_api.entity.ApplicationUser;
 import com.nozomi.system_api.exception.InvalidLoginAccessException;
 import com.nozomi.system_api.security.SupportSpringApplicationUser;
-import com.nozomi.system_api.service.ApplicationUserService;
 import com.nozomi.system_api.service.impl.ApplicationUserServiceImpl;
 import com.nozomi.system_api.util.StandardResponseDTO;
 import io.jsonwebtoken.Jwts;
@@ -58,13 +57,18 @@ public class JwtUsernameAndPasswordAuthenticationFilter extends UsernamePassword
             ApplicationUser applicationUser = applicationUserService.findById(supportSpringApplicationUser.getUserId());
 
 
-            if (appType.equals("client") && applicationUser.getRoles().stream().noneMatch(r -> r.getRoleName().equals("STUDENT"))) {
+            if (appType.equals("client") && applicationUser.getRoles().stream().noneMatch(r -> r.getRoleName().equals("STUDENT") || r.getRoleName().equals("ADMIN") || r.getRoleName().equals("TRAINER"))) {
                 writeResponse(response,"Login Failed...Only STUDENT role users can access the client application",HttpStatus.FORBIDDEN,null);
                 return null;
             }
 
             if (appType.equals("admin") && applicationUser.getRoles().stream().noneMatch(r -> r.getRoleName().equals("ADMIN") || r.getRoleName().equals("TRAINER"))) {
                 writeResponse(response,"Login Failed...Only ADMIN,TEACHER role users can access the admin application",HttpStatus.FORBIDDEN,null);
+                return null;
+            }
+
+            if (applicationUser.isOauthUser()){
+                writeResponse(response,"Login Failed...Incorrect username or password",HttpStatus.FORBIDDEN,null);
                 return null;
             }
 
@@ -76,7 +80,7 @@ public class JwtUsernameAndPasswordAuthenticationFilter extends UsernamePassword
 
     @Override
     protected void successfulAuthentication(HttpServletRequest request, HttpServletResponse response, FilterChain chain, Authentication authResult) throws IOException, ServletException {
-        System.out.println(authResult.toString());
+
         String token = Jwts.builder()
                 .setSubject(authResult.getName())
                 .claim("authorities", authResult.getAuthorities())
