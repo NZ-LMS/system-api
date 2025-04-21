@@ -86,7 +86,7 @@ public class ApplicationUserController {
         );
     }
 
-    @GetMapping("/visitor/role/{username}")
+    @GetMapping("/role/{username}")
     public ResponseEntity<StandardResponseDTO> getApplicationUserRoleByUsername(@PathVariable String username) {
         return ResponseEntity.ok(
                 StandardResponseDTO.builder()
