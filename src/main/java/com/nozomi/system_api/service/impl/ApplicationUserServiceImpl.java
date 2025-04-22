@@ -406,6 +406,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                         userRole -> ResponseApplicationUserRoleDTO.builder()
                                 .propertyId(userRole.getRoleId())
                                 .role(userRole.getRoleName())
+                                .active(true)
                                 .build()).toList())
                 .build();
     }
