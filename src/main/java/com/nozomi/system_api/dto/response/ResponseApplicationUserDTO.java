@@ -15,5 +15,7 @@ public class ResponseApplicationUserDTO {
     private String username;
     private String fullName;
     private String avatarUrl;
+    private String phoneNumber;
+    private String phoneNumberWithCountryCode;
     private List<ResponseApplicationUserRoleDTO> roles;
 }
