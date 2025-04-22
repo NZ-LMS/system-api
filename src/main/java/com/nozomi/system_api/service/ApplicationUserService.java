@@ -51,4 +51,8 @@ public interface ApplicationUserService extends UserDetailsService {
 
      List<ResponseApplicationUserDTO> findAllAdmins();
 
+     void changeRoleForApplicationUser(String roleId, String userId, boolean active);
+
+
+
 }

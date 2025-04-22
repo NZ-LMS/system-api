@@ -323,6 +323,25 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
         return applicationUserRepository.findApplicationUserByRoles(Set.of(userRole)).stream().map(this::mapToResponseApplicationUserDTO).toList();
     }
 
+    @Override
+    public void changeRoleForApplicationUser(String roleId, String userId, boolean active) {
+        ApplicationUser user = applicationUserRepository.findById(userId)
+                .orElseThrow(() -> new EntryNotFoundException("User not found with id: " + userId));
+
+        UserRole role = userRoleRepository.findById(roleId)
+                .orElseThrow(() -> new EntryNotFoundException("Role not found with id: " + roleId));
+
+
+            if (active) {
+                user.getRoles().add(role);
+                applicationUserRepository.save(user);
+            }else {
+                user.getRoles().remove(role);
+                applicationUserRepository.save(user);
+            }
+
+    }
+
     private ApplicationUser createApplicationUserBase(String username, String password, String fullName, String countryCode, String phoneNumber, String role) {
         if (username == null || password == null || fullName == null || countryCode == null || phoneNumber == null || role == null) {
             throw new BadRequestException("Missing required user fields");
