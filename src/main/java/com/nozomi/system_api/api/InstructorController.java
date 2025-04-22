@@ -1,6 +1,7 @@
 package com.nozomi.system_api.api;
 
 import com.nozomi.system_api.dto.request.RequestInstructorDTO;
+import com.nozomi.system_api.service.ApplicationUserService;
 import com.nozomi.system_api.service.InstructorService;
 import com.nozomi.system_api.util.StandardResponseDTO;
 import jakarta.validation.Valid;
@@ -11,9 +12,10 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/test/instructors")
+@RequestMapping("/api/v1/instructors")
 public class InstructorController {
 
+    private final ApplicationUserService applicationUserService;
     private final InstructorService instructorService;
 
     @GetMapping
@@ -96,6 +98,21 @@ public class InstructorController {
                         StandardResponseDTO.builder()
                                 .code(200)
                                 .message("Instructor status changed")
+                                .data(null)
+                                .build()
+                );
+    }
+
+    @PostMapping("/role/assign")
+    public ResponseEntity<StandardResponseDTO> changeUserRoleOfInstructor(@RequestParam String roleId, @RequestParam String userId, @RequestParam boolean active) {
+
+        applicationUserService.changeRoleForApplicationUser(roleId, userId, active);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message(active?"Create New User Role to Instructor":"Remove User Role from Instructor")
                                 .data(null)
                                 .build()
                 );
