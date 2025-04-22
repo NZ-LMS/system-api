@@ -10,4 +10,5 @@ import lombok.*;
 public class ResponseApplicationUserRoleDTO {
     private String propertyId;
     private String role;
+    private boolean active;
 }
