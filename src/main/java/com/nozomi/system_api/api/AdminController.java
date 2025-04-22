@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/admin")
+@RequestMapping("/api/v1/test/admin")
 public class AdminController {
 
     private final ApplicationUserService applicationUserService;
@@ -73,5 +73,20 @@ public class AdminController {
                                 .build()
                 );
     }
+
+    @PostMapping("/role/assign")
+    public ResponseEntity<StandardResponseDTO> changeUserRoleOfApplicationUser(@RequestParam String roleId, @RequestParam String userId, @RequestParam boolean active) {
+        applicationUserService.changeRoleForApplicationUser(roleId, userId, active);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message(active?"Create New User Role to Application User":"Remove User Role from Application User")
+                                .data(null)
+                                .build()
+                );
+    }
+
 
 }
