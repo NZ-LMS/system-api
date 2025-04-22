@@ -32,8 +32,11 @@ public class ApplicationUserController {
     @PostMapping(path = {"/forgot-password-request-code"}, params = {"email"})
     public ResponseEntity<StandardResponseDTO> forgotPasswordSendVerificationCode(@RequestParam String email) {
         applicationUserService.forgotPasswordSendVerificationCode(email);
-        return ResponseEntity.status(HttpStatus.CREATED).body(
-                StandardResponseDTO.builder()
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(
+
+                        StandardResponseDTO.builder()
                         .code(201)
                         .message("Password reset verification code has been sent")
                         .data(null)
@@ -44,8 +47,11 @@ public class ApplicationUserController {
     @PostMapping(path = {"/verify-reset"}, params = {"otp", "email"})
     public ResponseEntity<StandardResponseDTO> resetPassword(@RequestParam String otp, @RequestParam String email) {
         boolean isVerified = applicationUserService.verifyReset(otp, email);
-        return ResponseEntity.status(isVerified ? HttpStatus.OK : HttpStatus.BAD_REQUEST).body(
-                StandardResponseDTO.builder()
+        return ResponseEntity
+                .status(isVerified ? HttpStatus.OK : HttpStatus.BAD_REQUEST)
+                .body(
+
+                        StandardResponseDTO.builder()
                         .code(isVerified ? 200 : 400)
                         .message(isVerified ? "Reset your password" : "Invalid OTP. Please enter the correct code to verify your email address.")
                         .data(isVerified)
@@ -96,4 +102,33 @@ public class ApplicationUserController {
                         .build()
         );
     }
+
+
+//    @PutMapping
+//    public ResponseEntity<StandardResponseDTO> updateApplicationUser(@Valid @RequestBody String username) {
+//
+//        applicationUserService.update(username);
+//        return ResponseEntity.ok(
+//                StandardResponseDTO.builder()
+//                        .code(200)
+//                        .message("Application user updated")
+//                        .data(null)
+//                        .build()
+//        );
+//    }
+
+//    @DeleteMapping("/{userId}")
+//    public ResponseEntity<StandardResponseDTO> deleteApplicationUser(String userId) {
+//        applicationUserService.delete(userId);
+//        return ResponseEntity
+//                .status(HttpStatus.NO_CONTENT)
+//                .body(
+//                        StandardResponseDTO.builder()
+//                                .code(204)
+//                                .message("Application user updated")
+//                                .data(null)
+//                                .build()
+//
+//        );
+//    }
 }
