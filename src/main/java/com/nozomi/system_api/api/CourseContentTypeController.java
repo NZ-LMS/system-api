@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/visitor/course-content-types")
+@RequestMapping("/api/v1/course-content-types")
 @RequiredArgsConstructor
 public class CourseContentTypeController {
 
