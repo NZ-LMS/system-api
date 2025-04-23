@@ -25,7 +25,7 @@ public class Instructor {
     @Column(name = "display_name", length = 100)
     private String displayName;
 
-    @Column(name = "dob", columnDefinition = "DATE", nullable = false)
+    @Column(name = "dob", columnDefinition = "DATE")
     private LocalDate dob;
 
     @Column(name = "nic", length = 20)
