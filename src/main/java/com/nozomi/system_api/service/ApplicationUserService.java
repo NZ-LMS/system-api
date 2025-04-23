@@ -49,7 +49,7 @@ public interface ApplicationUserService extends UserDetailsService {
 
      void createUserByAdmin(RequestApplicationUserByAdminDTO dto);
 
-     List<ResponseApplicationUserDTO> findAllAdmins();
+     List<ResponseApplicationUserDTO> findAllByRole(String role);
 
      void changeRoleForApplicationUser(String roleId, String userId, boolean active);
 
