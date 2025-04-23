@@ -25,4 +25,8 @@ public class ResponseInstructorDTO {
     private ResponseAddressDetailDTO address;
     private ResponseEmploymentDetailDTO employment;
     private ResponseAcademicAndProfessionalBackgroundDetailDTO academicAndProfessionalBackground;
+
+    private ResponseApplicationUserDTO applicationUser;
+
+
 }
