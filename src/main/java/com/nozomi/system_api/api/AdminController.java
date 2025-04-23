@@ -61,7 +61,7 @@ public class AdminController {
                 );
     }
 
-    @GetMapping
+    @GetMapping("/basic-info")
     public ResponseEntity<StandardResponseDTO> getAllSystemAdmins() {
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -69,7 +69,7 @@ public class AdminController {
                         StandardResponseDTO.builder()
                                 .code(201)
                                 .message("Admin users found")
-                                .data(applicationUserService.findAllAdmins())
+                                .data(applicationUserService.findAllByRole("ADMIN"))
                                 .build()
                 );
     }
