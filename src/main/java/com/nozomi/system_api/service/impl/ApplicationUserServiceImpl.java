@@ -7,18 +7,12 @@ import com.nozomi.system_api.dto.request.RequestUpdateApplicationUserDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserRoleDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateApplicationUserDTO;
-import com.nozomi.system_api.entity.ApplicationUser;
-import com.nozomi.system_api.entity.ApplicationUserAvatar;
-import com.nozomi.system_api.entity.Instructor;
-import com.nozomi.system_api.entity.UserRole;
+import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.exception.BadRequestException;
 import com.nozomi.system_api.exception.DuplicateEntryException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.config.JwtConfig;
-import com.nozomi.system_api.repository.ApplicationUserAvatarRepository;
-import com.nozomi.system_api.repository.ApplicationUserRepository;
-import com.nozomi.system_api.repository.InstructorRepository;
-import com.nozomi.system_api.repository.UserRoleRepository;
+import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.security.SupportSpringApplicationUser;
 import com.nozomi.system_api.service.ApplicationUserService;
 import com.nozomi.system_api.service.EmailService;
@@ -58,6 +52,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
     private final ApplicationUserRepository applicationUserRepository;
     private final ApplicationUserAvatarRepository applicationUserAvatarRepository;
     private final InstructorRepository instructorRepository;
+    private final StudentRepository studentRepository;
     private final UserRoleRepository userRoleRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtConfig jwtConfig;
@@ -320,8 +315,26 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
 
         ApplicationUser savedUser = applicationUserRepository.save(createApplicationUser(dto));
 
-//        if (dto.getRole().equals("STUDENT")) {}
-        if (dto.getRole().equals("TRAINER")) instructorRepository.save(Instructor.builder().propertyId(UUID.randomUUID().toString()).displayName(savedUser.getFullName()).applicationUser(savedUser).build());
+        if (dto.getRole().equals("STUDENT")) {
+            studentRepository.save(
+                    Student.builder()
+                            .propertyId(UUID.randomUUID().toString())
+                            .applicationUser(savedUser)
+                            .displayName(dto.getFullName())
+                            .activeState(true)
+                            .email(dto.getUsername())
+                            .build()
+            );
+        }
+        if (dto.getRole().equals("TRAINER")) {
+            instructorRepository.save(
+                    Instructor.builder()
+                            .propertyId(UUID.randomUUID().toString())
+                            .displayName(savedUser.getFullName())
+                            .applicationUser(savedUser)
+                            .build()
+            );
+        }
 //        if (dto.getRole().equals("ADMIN")) {}
     }
 
