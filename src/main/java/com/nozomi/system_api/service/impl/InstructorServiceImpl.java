@@ -59,7 +59,7 @@ public class InstructorServiceImpl implements InstructorService {
         Instructor instructor = instructorRepository.findById(instructorId)
                 .orElseThrow(() -> new EntryNotFoundException("Instructor not found: " + instructorId));
 
-        boolean newStatus = !Boolean.TRUE.equals(instructor.getEmploymentDetails().getActiveStatus());
+        boolean newStatus = !instructor.getEmploymentDetails().getActiveStatus();
         instructor.getEmploymentDetails().setActiveStatus(newStatus);
 
         instructorRepository.save(instructor);
@@ -144,12 +144,12 @@ public class InstructorServiceImpl implements InstructorService {
     }
 
     private ResponseEmploymentDetailDTO mapToResponseEmploymentDetailDTO(EmploymentDetails employmentDetails) {
-        if (employmentDetails == null) return null;
+
         return ResponseEmploymentDetailDTO.builder()
-                .activeStatus(employmentDetails.getActiveStatus())
-                .dateJoined(employmentDetails.getDateJoined())
-                .designation(employmentDetails.getDesignation())
-                .employmentType(employmentDetails.getEmploymentType())
+                .activeStatus(employmentDetails != null?employmentDetails.getActiveStatus():null)
+                .dateJoined(employmentDetails != null? employmentDetails.getDateJoined():null)
+                .designation(employmentDetails != null?employmentDetails.getDesignation():null)
+                .employmentType(employmentDetails != null?employmentDetails.getEmploymentType():null)
                 .build();
     }
 
