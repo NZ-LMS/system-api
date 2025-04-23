@@ -61,7 +61,7 @@ public class AdminController {
                 );
     }
 
-    @GetMapping("/basic-info")
+    @GetMapping
     public ResponseEntity<StandardResponseDTO> getAllSystemAdmins() {
         return ResponseEntity
                 .status(HttpStatus.OK)
