@@ -22,11 +22,11 @@ public class EmploymentDetails {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "employee_type", length = 20)
-    private EmploymentType employmentType; // e.g., Full-Time, Part-Time
+    private EmploymentType employmentType; // e.g., FULL_TIME, PART_TIME
 
     @Column(name = "designation", length = 20)
     private String designation;
 
     @Column(name = "active_status", length = 20, columnDefinition = "TINYINT")
-    private Boolean activeStatus;
+    private Boolean activeStatus = true;
 }
