@@ -1,0 +1,45 @@
+package com.nozomi.system_api.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
+
+@Entity
+@Table(name = "intake")
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Intake {
+
+    @Id
+    @Column(name = "property_id", nullable = false, unique = true)
+    private String propertyId;
+
+    @Column(name = "name", nullable = false)
+    private String name;
+
+    @Column(name = "intake_number", nullable = false)
+    private int intakeNumber;
+
+    @Column(name = "available_seats", nullable = false)
+    private int availableSeats;
+
+    @Column(name = "intake_start_date", nullable = false)
+    private LocalDate intakeStartDate;
+
+    @Column(name = "intake_end_date", nullable = false)
+    private LocalDate intakeEndDate;
+
+    @Column(name = "active_status", nullable = false)
+    private boolean activeStatus;
+
+    @OneToMany(mappedBy = "intake", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<Enrollment> enrollments = new HashSet<>();
+
+
+}
