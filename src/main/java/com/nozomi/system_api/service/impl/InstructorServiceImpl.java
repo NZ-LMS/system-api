@@ -2,10 +2,7 @@ package com.nozomi.system_api.service.impl;
 
 import com.amazonaws.services.cloudfront.model.EntityNotFoundException;
 import com.nozomi.system_api.dto.request.*;
-import com.nozomi.system_api.dto.response.ResponseAcademicAndProfessionalBackgroundDetailDTO;
-import com.nozomi.system_api.dto.response.ResponseAddressDetailDTO;
-import com.nozomi.system_api.dto.response.ResponseEmploymentDetailDTO;
-import com.nozomi.system_api.dto.response.ResponseInstructorDTO;
+import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginateResponseInstructorDTO;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.exception.EntryNotFoundException;
@@ -80,6 +77,7 @@ public class InstructorServiceImpl implements InstructorService {
     public PaginateResponseInstructorDTO findAll(String searchText, int pageNumber, int pageSize) {
         Page<Instructor> instructorPage = instructorRepository.searchInstructors(searchText,PageRequest.of(pageNumber,pageSize,Sort.by("displayName").ascending()));
 
+
         return PaginateResponseInstructorDTO.builder()
                 .count(instructorPage.getTotalElements())
                 .dataList(instructorPage.getContent().stream().map(this::mapToResponseInstructorDTO).collect(Collectors.toList()))
@@ -117,7 +115,11 @@ public class InstructorServiceImpl implements InstructorService {
     }
 
     private ResponseInstructorDTO mapToResponseInstructorDTO(Instructor instructor) {
+        ApplicationUser applicationUser = applicationUserRepository.findById(instructor.getApplicationUser().getUserId()).orElseThrow(() -> new EntryNotFoundException("Application user not found: " + instructor.getApplicationUser().getUserId()));
+
+
         return ResponseInstructorDTO.builder()
+                .applicationUser(mapToResponseApplicationUserDTO(applicationUser))
                 .propertyId(instructor.getPropertyId())
                 .displayName(instructor.getDisplayName())
                 .gender(instructor.getGender())
@@ -130,6 +132,7 @@ public class InstructorServiceImpl implements InstructorService {
     }
 
     private ResponseAddressDetailDTO mapToResponseAddressDetailDTO(Address address) {
+        if (address == null) return null;
         return ResponseAddressDetailDTO.builder()
                 .street(address.getStreet())
                 .city(address.getCity())
@@ -141,6 +144,7 @@ public class InstructorServiceImpl implements InstructorService {
     }
 
     private ResponseEmploymentDetailDTO mapToResponseEmploymentDetailDTO(EmploymentDetails employmentDetails) {
+        if (employmentDetails == null) return null;
         return ResponseEmploymentDetailDTO.builder()
                 .activeStatus(employmentDetails.getActiveStatus())
                 .dateJoined(employmentDetails.getDateJoined())
@@ -150,12 +154,31 @@ public class InstructorServiceImpl implements InstructorService {
     }
 
     private ResponseAcademicAndProfessionalBackgroundDetailDTO mapToResponseAcademicAndProfessionalBackgroundDetailDTO(AcademicAndProfessionalBackground academicAndProfessionalBackground){
+        if (academicAndProfessionalBackground == null) return null;
         return ResponseAcademicAndProfessionalBackgroundDetailDTO.builder()
                 .biography(academicAndProfessionalBackground.getBiography())
                 .highestQualification(academicAndProfessionalBackground.getHighestQualification())
                 .japaneseLanguageLevel(academicAndProfessionalBackground.getJapaneseLanguageLevel())
                 .specialization(academicAndProfessionalBackground.getSpecialization())
                 .teachingExperience(academicAndProfessionalBackground.getTeachingExperience())
+                .build();
+    }
+
+    private ResponseApplicationUserDTO mapToResponseApplicationUserDTO(ApplicationUser applicationUser) {
+
+
+        return ResponseApplicationUserDTO.builder()
+                .userId(applicationUser.getUserId())
+                .username(applicationUser.getUsername())
+                .fullName(applicationUser.getFullName())
+                .phoneNumber(applicationUser.getCountryCode())
+                .phoneNumberWithCountryCode(applicationUser.getPhoneNumber())
+                .roles(applicationUser.getRoles().stream().map(
+                        userRole -> ResponseApplicationUserRoleDTO.builder()
+                                .propertyId(userRole.getRoleId())
+                                .role(userRole.getRoleName())
+                                .active(true)
+                                .build()).toList())
                 .build();
     }
 

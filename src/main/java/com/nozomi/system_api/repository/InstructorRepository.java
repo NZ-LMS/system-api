@@ -10,12 +10,15 @@ import org.springframework.data.repository.query.Param;
 public interface InstructorRepository extends JpaRepository<Instructor, String> {
 
     @Query(
-            "SELECT i FROM Instructor i WHERE " +
-                    "LOWER(i.displayName) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
+            "SELECT i FROM Instructor i " +
+                    "JOIN i.applicationUser au " +
+                    "WHERE LOWER(i.displayName) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
                     "LOWER(i.employmentDetails.designation) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
                     "LOWER(i.academicAndProfessionalBackground.japaneseLanguageLevel) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
                     "LOWER(i.academicAndProfessionalBackground.specialization) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
-                    "LOWER(i.nic) LIKE LOWER(CONCAT('%', :searchText, '%'))"
+                    "LOWER(i.nic) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
+                    "LOWER(au.username) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
+                    "LOWER(au.fullName) LIKE LOWER(CONCAT('%', :searchText, '%'))"
     )
     Page<Instructor> searchInstructors(@Param("searchText") String searchText, Pageable pageable);
 }
