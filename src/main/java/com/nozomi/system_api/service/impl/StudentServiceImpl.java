@@ -1,0 +1,135 @@
+package com.nozomi.system_api.service.impl;
+
+import com.nozomi.system_api.dto.request.RequestStudentDTO;
+import com.nozomi.system_api.dto.response.ResponseApplicationUserDTO;
+import com.nozomi.system_api.dto.response.ResponseApplicationUserRoleDTO;
+import com.nozomi.system_api.dto.response.ResponseStudentDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginateStudentDTO;
+import com.nozomi.system_api.entity.ApplicationUser;
+import com.nozomi.system_api.entity.Student;
+import com.nozomi.system_api.exception.DuplicateEntryException;
+import com.nozomi.system_api.exception.EntryNotFoundException;
+import com.nozomi.system_api.repository.ApplicationUserRepository;
+import com.nozomi.system_api.repository.StudentRepository;
+import com.nozomi.system_api.service.StudentService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Service
+@Transactional
+@RequiredArgsConstructor
+public class StudentServiceImpl implements StudentService {
+
+    private final StudentRepository studentRepository;
+    private final ApplicationUserRepository applicationUserRepository;
+    private final ApplicationUserServiceImpl applicationUserService;
+
+    @Override
+    public void create(RequestStudentDTO studentDTO) {
+        if (studentRepository.findStudentByApplicationUserUserId(studentDTO.getUserId()).isPresent()) throw new DuplicateEntryException("Student already exists");
+        if (studentRepository.findStudentByNic(studentDTO.getNic()).isPresent()) throw new DuplicateEntryException(String.format("student with nic (%s) is exists", studentDTO.getNic()));
+        studentRepository.save(createStudent(studentDTO));
+    }
+
+    @Override
+    public void update(RequestStudentDTO studentDTO, String studentId) {
+        studentRepository.findById(studentId).orElseThrow(() -> new EntryNotFoundException(String.format("student with id (%s) not found", studentId)));
+    }
+
+    @Override
+    public void delete(String studentId) {
+        Student selectedStudent = studentRepository.findById(studentId).orElseThrow(() -> new EntryNotFoundException(String.format("Student %s not found", studentId)));
+        studentRepository.deleteById(studentId);
+//        applicationUserService.delete(selectedStudent.getPropertyId());
+    }
+
+    @Override
+    public void changeStatus(String studentId) {
+
+    }
+
+    @Override
+    public Long count(String searchText) {
+        return studentRepository.countStudents(searchText);
+    }
+
+    @Override
+    public int countStudentByActiveState(boolean active) {
+        return studentRepository.countStudentByActiveState(active);
+    }
+
+    @Override
+    public ResponseStudentDTO findById(String studentId) {
+
+        return convertToResponseStudentDTO(studentRepository.findById(studentId).orElseThrow(() -> new EntryNotFoundException(String.format("Student %s not found", studentId))));
+    }
+
+    @Override
+    public PaginateStudentDTO findByIntakeId(String intakeId, int pageNumber, int pageSize) {
+        return PaginateStudentDTO.builder()
+                .data(studentRepository.findStudentsByIntake(intakeId,PageRequest.of(pageNumber,pageSize)).stream().map(this::convertToResponseStudentDTO).toList())
+                .count(studentRepository.findStudentsCountByIntake(intakeId))
+                .build();
+    }
+
+    @Override
+    public PaginateStudentDTO findAll(String searchText, int pageNumber, int pageSize) {
+
+        return PaginateStudentDTO.builder()
+                .data(studentRepository.searchStudents(searchText, PageRequest.of(pageNumber,pageSize)).stream().map(this::convertToResponseStudentDTO).collect(Collectors.toList()))
+                .count(studentRepository.countStudents(searchText))
+                .build();
+    }
+
+
+    private Student createStudent(RequestStudentDTO studentDTO) {
+        return Student.builder()
+                .propertyId(UUID.randomUUID().toString())
+                .displayName(studentDTO.getDisplayName())
+                .nic(studentDTO.getNic())
+                .email(studentDTO.getEmail())
+                .dob(studentDTO.getDob())
+                .activeState(true)
+                .applicationUser(applicationUserService.findById(studentDTO.getUserId()))
+                .gender(studentDTO.getGender())
+                .build();
+    }
+
+    private ResponseStudentDTO convertToResponseStudentDTO(Student student) {
+        ApplicationUser applicationUser = applicationUserRepository.findById(student.getApplicationUser().getUserId()).orElseThrow(() -> new EntryNotFoundException("Application user not found: " + student.getApplicationUser().getUserId()));
+
+        return ResponseStudentDTO.builder()
+                .propertyId(student.getPropertyId())
+                .email(student.getEmail())
+                .displayName(student.getDisplayName())
+                .nic(student.getNic())
+                .gender(student.getGender())
+                .userId(student.getApplicationUser().getUserId())
+                .dob(student.getDob())
+                .applicationUser(mapToResponseApplicationUserDTO(applicationUser))
+                .build();
+    }
+
+    private ResponseApplicationUserDTO mapToResponseApplicationUserDTO(ApplicationUser applicationUser) {
+
+
+        return ResponseApplicationUserDTO.builder()
+                .userId(applicationUser.getUserId())
+                .username(applicationUser.getUsername())
+                .fullName(applicationUser.getFullName())
+                .phoneNumber(applicationUser.getCountryCode())
+                .phoneNumberWithCountryCode(applicationUser.getPhoneNumber())
+                .roles(applicationUser.getRoles().stream().map(
+                        userRole -> ResponseApplicationUserRoleDTO.builder()
+                                .propertyId(userRole.getRoleId())
+                                .role(userRole.getRoleName())
+                                .active(true)
+                                .build()).toList())
+                .build();
+    }
+}
