@@ -9,6 +9,7 @@ import com.nozomi.system_api.dto.response.ResponseApplicationUserRoleDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateApplicationUserDTO;
 import com.nozomi.system_api.entity.ApplicationUser;
 import com.nozomi.system_api.entity.ApplicationUserAvatar;
+import com.nozomi.system_api.entity.Instructor;
 import com.nozomi.system_api.entity.UserRole;
 import com.nozomi.system_api.exception.BadRequestException;
 import com.nozomi.system_api.exception.DuplicateEntryException;
@@ -16,6 +17,7 @@ import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.config.JwtConfig;
 import com.nozomi.system_api.repository.ApplicationUserAvatarRepository;
 import com.nozomi.system_api.repository.ApplicationUserRepository;
+import com.nozomi.system_api.repository.InstructorRepository;
 import com.nozomi.system_api.repository.UserRoleRepository;
 import com.nozomi.system_api.security.SupportSpringApplicationUser;
 import com.nozomi.system_api.service.ApplicationUserService;
@@ -55,6 +57,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
 
     private final ApplicationUserRepository applicationUserRepository;
     private final ApplicationUserAvatarRepository applicationUserAvatarRepository;
+    private final InstructorRepository instructorRepository;
     private final UserRoleRepository userRoleRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtConfig jwtConfig;
@@ -242,6 +245,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
         ApplicationUser applicationUser = applicationUserRepository.findByUsername(username).orElseThrow(() -> new EntryNotFoundException(String.format("username %s not found", username)));
         Optional<ApplicationUserAvatar> applicationUserAvatar = applicationUserAvatarRepository.findApplicationUserAvatarByApplicationUserUserId(applicationUser.getUserId());
         return ResponseApplicationUserDTO.builder()
+                .userId(applicationUser.getUserId())
                 .username(applicationUser.getUsername())
                 .fullName(applicationUser.getFullName())
                 .avatarUrl(applicationUserAvatar.map(userAvatar -> fileDataHandler.byteArrayToString(userAvatar.getResourceUrl())).orElse(null))
@@ -314,12 +318,16 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
         if ( applicationUserRepository.findByUsername(dto.getUsername()).isPresent()) throw new DuplicateEntryException(String.format("user with email (%s) is exists", dto.getUsername()));
         if ( applicationUserRepository.findByPhoneNumber(dto.getPhoneNumber()).isPresent()) throw new DuplicateEntryException(String.format("user with phone (%s) is exists", dto.getPhoneNumber()));
 
-        applicationUserRepository.save(createApplicationUser(dto));
+        ApplicationUser savedUser = applicationUserRepository.save(createApplicationUser(dto));
+
+//        if (dto.getRole().equals("STUDENT")) {}
+        if (dto.getRole().equals("TRAINER")) instructorRepository.save(Instructor.builder().propertyId(UUID.randomUUID().toString()).displayName(savedUser.getFullName()).applicationUser(savedUser).build());
+//        if (dto.getRole().equals("ADMIN")) {}
     }
 
     @Override
-    public List<ResponseApplicationUserDTO> findAllAdmins() {
-        UserRole userRole = userRoleRepository.findUserRoleByRoleName("ADMIN").orElseThrow(() -> new EntryNotFoundException("role ADMIN not found"));
+    public List<ResponseApplicationUserDTO> findAllByRole(String role) {
+        UserRole userRole = userRoleRepository.findUserRoleByRoleName(role).orElseThrow(() -> new EntryNotFoundException("role ADMIN not found"));
         return applicationUserRepository.findApplicationUserByRoles(Set.of(userRole)).stream().map(this::mapToResponseApplicationUserDTO).toList();
     }
 
@@ -396,6 +404,8 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
 
 
     private ResponseApplicationUserDTO mapToResponseApplicationUserDTO(ApplicationUser applicationUser) {
+
+
         return ResponseApplicationUserDTO.builder()
                 .userId(applicationUser.getUserId())
                 .username(applicationUser.getUsername())
