@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.Date;
 
 @AllArgsConstructor
@@ -13,14 +14,14 @@ import java.util.Date;
 @Builder
 @Entity
 @Table(name = "registration")
-public class Registration {
+public class Enrollment {
+
     @Id
     @Column(name = "property_id", length = 80, nullable = false)
     private String propertyId;
 
-    @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "created_date", nullable = false)
-    private Date createdDate;
+    private Instant createdDate;
 
     @Column(name = "active_state", columnDefinition = "TINYINT")
     private Boolean activeState;
@@ -44,4 +45,9 @@ public class Registration {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "course_id", referencedColumnName = "property_id", nullable = false)
     private Course course;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "intake_id", referencedColumnName = "property_id", nullable = false)
+    private Intake intake;
+
 }
