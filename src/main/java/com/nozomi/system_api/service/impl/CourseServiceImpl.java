@@ -196,10 +196,13 @@ public class CourseServiceImpl implements CourseService {
 
             if (courseHasPrerequisiteCourses != null) {
 
-                CoursePrerequisiteKey newKey = CoursePrerequisiteKey.builder()
-                        .courseId(coursePrerequisiteKey.getCourseId())
-                        .prerequisiteId(coursePrerequisiteKey.getPrerequisiteId())
-                        .build();
+                CoursePrerequisiteKey newKey = null;
+                if (coursePrerequisiteKey != null) {
+                    newKey = CoursePrerequisiteKey.builder()
+                            .courseId(coursePrerequisiteKey.getCourseId())
+                            .prerequisiteId(coursePrerequisiteKey.getPrerequisiteId())
+                            .build();
+                }
 
                 List<CoursePrerequisite> newCourseHasPrerequisiteCourseList = new ArrayList<>();
 
