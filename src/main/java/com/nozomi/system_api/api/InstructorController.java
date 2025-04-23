@@ -118,16 +118,4 @@ public class InstructorController {
                 );
     }
 
-    @GetMapping("/basic-info")
-    public ResponseEntity<StandardResponseDTO> getAllInstructorsBasic() {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(
-                        StandardResponseDTO.builder()
-                                .code(201)
-                                .message("Trainers found")
-                                .data(applicationUserService.findAllByRole("TRAINER"))
-                                .build()
-                );
-    }
 }
