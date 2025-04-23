@@ -332,6 +332,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                             .propertyId(UUID.randomUUID().toString())
                             .displayName(savedUser.getFullName())
                             .applicationUser(savedUser)
+                            .employmentDetails(EmploymentDetails.builder().activeStatus(true).build())
                             .build()
             );
         }
