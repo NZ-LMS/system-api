@@ -1,5 +1,6 @@
 package com.nozomi.system_api.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.nozomi.system_api.entity.enums.Gender;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -24,6 +25,7 @@ public class RequestInstructorDTO {
     @NotBlank(message = "email required")
     private String email;
 
+    @JsonFormat(pattern = "yyyy-MM-dd")
     @NotNull(message = "Date of birth is required")
     @Past(message = "Date of birth must be in the past")
     private LocalDate dob;
