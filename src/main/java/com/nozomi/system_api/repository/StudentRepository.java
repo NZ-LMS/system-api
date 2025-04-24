@@ -12,10 +12,12 @@ import java.util.Optional;
 public interface StudentRepository extends JpaRepository<Student, String> {
 
     @Query(
-            "SELECT s FROM Student s WHERE " +
+            "SELECT s FROM Student s " +
+                    "JOIN s.applicationUser au WHERE " +
                     "LOWER(s.displayName) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
                     "LOWER(s.email) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
-                    "LOWER(s.nic) LIKE LOWER(CONCAT('%', :searchText, '%'))"
+                    "LOWER(s.nic) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
+                    "LOWER(au.fullName) LIKE LOWER(CONCAT('%', :searchText, '%'))"
     )
     Page<Student> searchStudents(@Param("searchText") String searchText, Pageable pageable);
 
