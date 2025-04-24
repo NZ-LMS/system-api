@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Getter
@@ -37,6 +38,11 @@ public class RequestIntakeDTO {
 
     @NotBlank(message = "course required")
     private String courseId;
+
+    @NotNull(message = "Price is required")
+    @Min(value = 1, message = "price must be at least 1")
+    private BigDecimal price;
+
 
 
 }
