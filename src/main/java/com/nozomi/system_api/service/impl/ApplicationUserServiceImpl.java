@@ -66,9 +66,21 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
     public void create(RequestApplicationUserDTO dto) {
         if ( applicationUserRepository.findByUsername(dto.getUsername()).isPresent()) throw new DuplicateEntryException(String.format("user with email (%s) is exists", dto.getUsername()));
         if ( applicationUserRepository.findByPhoneNumber(dto.getPhoneNumber()).isPresent()) throw new DuplicateEntryException(String.format("user with phone (%s) is exists", dto.getPhoneNumber()));
-        applicationUserRepository.save(createApplicationUser(dto));
+        ApplicationUser savedUser = applicationUserRepository.save(createApplicationUser(dto));
 
-        System.out.println(dto.getPassword()); // testing
+        if (dto.getRole().equals("STUDENT")) {
+            studentRepository.save(
+                    Student.builder()
+                            .propertyId(UUID.randomUUID().toString())
+                            .applicationUser(savedUser)
+                            .displayName(dto.getFullName())
+                            .activeState(true)
+                            .email(dto.getUsername())
+                            .build()
+            );
+        }
+
+
 
     }
 
