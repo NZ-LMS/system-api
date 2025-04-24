@@ -3,6 +3,7 @@ package com.nozomi.system_api.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
@@ -37,6 +38,12 @@ public class Intake {
 
     @Column(name = "active_status", nullable = false)
     private boolean activeStatus;
+
+    @Column(name = "price", precision = 10, scale = 2)
+    private BigDecimal price;
+
+    @Column(name = "installment_enabled", nullable = false)
+    private boolean installmentEnabled;
 
     @OneToMany(mappedBy = "intake", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Enrollment> enrollments = new HashSet<>();
