@@ -13,5 +13,5 @@ import java.util.List;
 public class PaginateStudentDTO {
 
     private Long count;
-    private List<ResponseStudentDTO> data;
+    private List<ResponseStudentDTO> dataList;
 }
