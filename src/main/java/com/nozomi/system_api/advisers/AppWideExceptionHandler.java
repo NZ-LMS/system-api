@@ -10,6 +10,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestControllerAdvice
@@ -72,13 +73,27 @@ public class AppWideExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<StandardResponseDTO> handleFiledValidationException(MethodArgumentNotValidException exception) {
+    public ResponseEntity<StandardResponseDTO> handleValidationExceptions(MethodArgumentNotValidException exception) {
 
-        List<String> errors = exception.getBindingResult()
-                .getFieldErrors()
-                .stream()
-                .map(fieldError -> fieldError.getField() + ": " + fieldError.getDefaultMessage())
-                .toList();
+        List<String> errors = new ArrayList<>();
+
+        // Field-level errors (e.g., @NotNull, @Future)
+        errors.addAll(
+                exception.getBindingResult()
+                        .getFieldErrors()
+                        .stream()
+                        .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                        .toList()
+        );
+
+        // Class-level errors (e.g., @ValidIntakeDates)
+        errors.addAll(
+                exception.getBindingResult()
+                        .getGlobalErrors()
+                        .stream()
+                        .map(error -> error.getObjectName() + ": " + error.getDefaultMessage())
+                        .toList()
+        );
 
         return ResponseEntity.badRequest().body(
                 StandardResponseDTO.builder()
@@ -88,6 +103,7 @@ public class AppWideExceptionHandler {
                         .build()
         );
     }
+
 
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<StandardResponseDTO> handleConstraintViolationException(ConstraintViolationException exception) {
