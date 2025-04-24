@@ -1,0 +1,115 @@
+package com.nozomi.system_api.service.impl;
+
+import com.nozomi.system_api.dto.request.RequestIntakeDTO;
+import com.nozomi.system_api.dto.response.ResponseIntakeDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginateIntakeDTO;
+import com.nozomi.system_api.entity.Course;
+import com.nozomi.system_api.entity.Intake;
+import com.nozomi.system_api.exception.EntryNotFoundException;
+import com.nozomi.system_api.repository.CourseRepository;
+import com.nozomi.system_api.repository.IntakeRepository;
+import com.nozomi.system_api.service.IntakeService;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.*;
+import org.springframework.stereotype.Service;
+
+import java.util.UUID;
+
+@Service
+@Transactional
+@RequiredArgsConstructor
+public class IntakeServiceImpl implements IntakeService {
+
+    private final IntakeRepository intakeRepository;
+    private final CourseRepository courseRepository;
+
+    @Override
+    public void create(RequestIntakeDTO dto) {
+
+        Course course = courseRepository.findById(dto.getCourseId()).orElseThrow(() -> new EntryNotFoundException(String.format("Course with id %s not found", dto.getCourseId())));
+
+
+        Intake intake = Intake.builder()
+                .propertyId(UUID.randomUUID().toString())
+                .name(dto.getName())
+                .intakeNumber(generateIntakeNumber(dto.getCourseId()))
+                .availableSeats(dto.getAvailableSeats())
+                .intakeStartDate(dto.getIntakeStartDate())
+                .intakeEndDate(dto.getIntakeEndDate())
+                .activeStatus(true)
+                .course(course)
+                .build();
+
+        intakeRepository.save(intake);
+    }
+
+    @Override
+    public void update(RequestIntakeDTO dto, String intakeId) {
+        Intake selectedIntake = intakeRepository.findById(intakeId)
+                .orElseThrow(() -> new EntryNotFoundException("Intake not found"));
+
+        selectedIntake.setName(dto.getName());
+        selectedIntake.setAvailableSeats(dto.getAvailableSeats());
+        selectedIntake.setIntakeStartDate(dto.getIntakeStartDate());
+        selectedIntake.setIntakeEndDate(dto.getIntakeEndDate());
+
+        intakeRepository.save(selectedIntake);
+    }
+
+    @Override
+    public void delete(String intakeId) {
+        if (!intakeRepository.existsById(intakeId)) {
+            throw new EntryNotFoundException("Intake not found");
+        }
+        intakeRepository.deleteById(intakeId);
+    }
+
+    @Override
+    public void changeStatus(String intakeId) {
+        Intake intake = intakeRepository.findById(intakeId)
+                .orElseThrow(() -> new EntryNotFoundException("Intake not found"));
+
+        intake.setActiveStatus(!intake.isActiveStatus());
+        intakeRepository.save(intake);
+    }
+
+    @Override
+    public ResponseIntakeDTO findById(String intakeId) {
+        Intake intake = intakeRepository.findById(intakeId)
+                .orElseThrow(() -> new EntryNotFoundException("Intake not found"));
+
+        return mapToResponseIntakeDTO(intake);
+    }
+
+    @Override
+    public PaginateIntakeDTO findAll(int pageNumber, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNumber, pageSize, Sort.by("intakeStartDate").descending());
+        Page<Intake> page = intakeRepository.findAll(pageable);
+
+        return PaginateIntakeDTO.builder()
+                .count(page.getTotalElements())
+                .dataList(page.getContent().stream().map(this::mapToResponseIntakeDTO).toList())
+                .build();
+    }
+
+    private ResponseIntakeDTO mapToResponseIntakeDTO(Intake intake) {
+        return ResponseIntakeDTO.builder()
+                .propertyId(intake.getPropertyId())
+                .name(intake.getName())
+                .intakeNumber(intake.getIntakeNumber())
+                .availableSeats(intake.getAvailableSeats())
+                .intakeStartDate(intake.getIntakeStartDate())
+                .intakeEndDate(intake.getIntakeEndDate())
+                .activeStatus(intake.isActiveStatus())
+                .courseId(intake.getCourse().getPropertyId())
+                .courseName(intake.getCourse().getName())
+                .build();
+    }
+
+    private int generateIntakeNumber(String courseId) {
+        int last = intakeRepository.getLastIntakeNumber(courseId);
+        return last + 1;
+    }
+
+}
