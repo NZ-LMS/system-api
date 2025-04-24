@@ -14,6 +14,7 @@ import com.nozomi.system_api.service.CourseStageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -87,7 +88,7 @@ public class CourseStageServiceImpl implements CourseStageService {
                 .orElseThrow(() ->new EntryNotFoundException("Course content type not found"));
 
         Page<CourseStage> page = courseStageRepository.findAllByCourseAndCourseContentType(
-                course, courseContentType, PageRequest.of(pageNo, pageSize)
+                course, courseContentType, PageRequest.of(pageNo, pageSize, Sort.by("orderIndex").ascending())
         );
 
         return PaginateResponseCourseStageDTO.builder()
