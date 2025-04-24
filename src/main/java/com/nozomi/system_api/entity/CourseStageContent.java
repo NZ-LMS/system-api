@@ -3,6 +3,7 @@ package com.nozomi.system_api.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.Instant;
 import java.util.Date;
 
 @Setter
@@ -28,8 +29,7 @@ public class CourseStageContent {
     private Boolean activeStatus;
 
     @Column(name = "created_date")
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date createdDate;
+    private Instant createdDate;
 
     @Column(name = "order_index", nullable = false)
     private int orderIndex;
