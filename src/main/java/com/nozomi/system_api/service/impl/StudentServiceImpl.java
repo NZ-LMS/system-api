@@ -72,7 +72,7 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public PaginateStudentDTO findByIntakeId(String intakeId, int pageNumber, int pageSize) {
         return PaginateStudentDTO.builder()
-                .data(studentRepository.findStudentsByIntake(intakeId,PageRequest.of(pageNumber,pageSize)).stream().map(this::convertToResponseStudentDTO).toList())
+                .dataList(studentRepository.findStudentsByIntake(intakeId,PageRequest.of(pageNumber,pageSize)).stream().map(this::convertToResponseStudentDTO).toList())
                 .count(studentRepository.findStudentsCountByIntake(intakeId))
                 .build();
     }
@@ -81,7 +81,7 @@ public class StudentServiceImpl implements StudentService {
     public PaginateStudentDTO findAll(String searchText, int pageNumber, int pageSize) {
 
         return PaginateStudentDTO.builder()
-                .data(studentRepository.searchStudents(searchText, PageRequest.of(pageNumber,pageSize)).stream().map(this::convertToResponseStudentDTO).collect(Collectors.toList()))
+                .dataList(studentRepository.searchStudents(searchText, PageRequest.of(pageNumber,pageSize)).stream().map(this::convertToResponseStudentDTO).collect(Collectors.toList()))
                 .count(studentRepository.countStudents(searchText))
                 .build();
     }
