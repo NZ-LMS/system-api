@@ -4,6 +4,7 @@ package com.nozomi.system_api.dto.response;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Getter
@@ -26,6 +27,10 @@ public class ResponseIntakeDTO {
     private int availableSeats;
 
     private boolean activeStatus;
+
+    private BigDecimal price;
+
+    private boolean isInstalmentEnabled;
 
     private String courseId;
 
