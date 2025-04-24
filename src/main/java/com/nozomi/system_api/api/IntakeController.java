@@ -1,0 +1,94 @@
+package com.nozomi.system_api.api;
+
+import com.nozomi.system_api.dto.request.RequestIntakeDTO;
+import com.nozomi.system_api.dto.response.ResponseIntakeDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginateIntakeDTO;
+import com.nozomi.system_api.service.IntakeService;
+import com.nozomi.system_api.util.StandardResponseDTO;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1/test/intakes")
+@RequiredArgsConstructor
+public class IntakeController {
+
+    private final IntakeService intakeService;
+
+    @PostMapping
+    public ResponseEntity<StandardResponseDTO> createIntake(@Valid @RequestBody RequestIntakeDTO dto) {
+        intakeService.create(dto);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(StandardResponseDTO.builder()
+                        .code(201)
+                        .message("Intake created successfully")
+                        .data(null)
+                        .build());
+    }
+
+    @PutMapping("/{intakeId}")
+    public ResponseEntity<StandardResponseDTO> updateIntake(@Valid @RequestBody RequestIntakeDTO dto, @PathVariable String intakeId) {
+        intakeService.update(dto, intakeId);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(
+                        StandardResponseDTO.builder()
+                        .code(200)
+                        .message("Intake updated successfully")
+                        .data(null)
+                        .build());
+    }
+
+    @DeleteMapping("/{intakeId}")
+    public ResponseEntity<StandardResponseDTO> deleteIntake(@PathVariable String intakeId) {
+        intakeService.delete(intakeId);
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body(
+                        StandardResponseDTO.builder()
+                        .code(204)
+                        .message("Intake deleted successfully")
+                        .data(null)
+                        .build());
+    }
+
+    @PatchMapping("/change-status/{intakeId}")
+    public ResponseEntity<StandardResponseDTO> changeIntakeStatus(@PathVariable String intakeId) {
+        intakeService.changeStatus(intakeId);
+        return ResponseEntity
+                .ok(StandardResponseDTO.builder()
+                        .code(200)
+                        .message("Intake status changed successfully")
+                        .data(null)
+                        .build());
+    }
+
+    @GetMapping("/{intakeId}")
+    public ResponseEntity<StandardResponseDTO> getIntake(@PathVariable String intakeId) {
+        ResponseIntakeDTO intake = intakeService.findById(intakeId);
+        return ResponseEntity
+                .ok(StandardResponseDTO.builder()
+                        .code(200)
+                        .message("Intake retrieved successfully")
+                        .data(intake)
+                        .build());
+    }
+
+    @GetMapping
+    public ResponseEntity<StandardResponseDTO> getAllIntakes(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        PaginateIntakeDTO allIntakes = intakeService.findAll(page, size);
+        return ResponseEntity
+                .ok(StandardResponseDTO.builder()
+                        .code(200)
+                        .message("Intakes retrieved successfully")
+                        .data(allIntakes)
+                        .build());
+    }
+}
