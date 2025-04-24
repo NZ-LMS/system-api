@@ -14,6 +14,7 @@ public interface IntakeService {
     void update(RequestIntakeDTO intakeDTO, String instructorId);
     void delete(String intakeId);
     void changeStatus(String intakeId);
+    void changeinstalment(String intakeId);
 
     ResponseIntakeDTO findById(String intakeId);
     PaginateIntakeDTO findAll(int pageNumber, int pageSize);

@@ -39,6 +39,7 @@ public class IntakeServiceImpl implements IntakeService {
                 .intakeEndDate(dto.getIntakeEndDate())
                 .activeStatus(true)
                 .course(course)
+                .price(dto.getPrice())
                 .build();
 
         intakeRepository.save(intake);
@@ -75,6 +76,16 @@ public class IntakeServiceImpl implements IntakeService {
     }
 
     @Override
+    public void changeinstalment(String intakeId) {
+        Intake intake = intakeRepository.findById(intakeId)
+                .orElseThrow(() -> new EntryNotFoundException("Intake not found"));
+
+        intake.setActiveStatus(!intake.isInstallmentEnabled());
+        intakeRepository.save(intake);
+    }
+
+
+    @Override
     public ResponseIntakeDTO findById(String intakeId) {
         Intake intake = intakeRepository.findById(intakeId)
                 .orElseThrow(() -> new EntryNotFoundException("Intake not found"));
@@ -104,6 +115,8 @@ public class IntakeServiceImpl implements IntakeService {
                 .activeStatus(intake.isActiveStatus())
                 .courseId(intake.getCourse().getPropertyId())
                 .courseName(intake.getCourse().getName())
+                .isInstalmentEnabled(intake.isInstallmentEnabled())
+                .price(intake.getPrice())
                 .build();
     }
 
