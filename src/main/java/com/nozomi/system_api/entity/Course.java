@@ -33,7 +33,7 @@ public class Course {
     @Column(name = "duration", nullable = false)
     private int duration; // Duration in hours or weeks or months
 
-    @Column(name = "price", nullable = false, precision = 10, scale = 2)
+    @Column(name = "price", precision = 10, scale = 2)
     private BigDecimal price;
 
     @Column(name = "active_status", nullable = false, columnDefinition = "TINYINT")
@@ -57,6 +57,9 @@ public class Course {
 
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<CourseStage> courseStages = new HashSet<>();;
+
+    @OneToMany(mappedBy = "course", orphanRemoval = true, fetch = FetchType.EAGER)
+    private Set<Intake> intakes = new HashSet<>();
 
 
 }
