@@ -1,5 +1,6 @@
 package com.nozomi.system_api.entity;
 
+import com.nozomi.system_api.entity.enums.ProgramStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -31,12 +32,15 @@ public class CourseStageContent {
     @Column(name = "created_date")
     private Instant createdDate;
 
-
     @Column(name = "updated_date")
     private Instant updatedDate;
 
     @Column(name = "order_index", nullable = false)
     private int orderIndex;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private ProgramStatus status;
 
     @ManyToOne
     @JoinColumn(name = "course_stage_id", nullable = false)
