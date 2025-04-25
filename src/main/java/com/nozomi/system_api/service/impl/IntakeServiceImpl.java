@@ -94,9 +94,9 @@ public class IntakeServiceImpl implements IntakeService {
     }
 
     @Override
-    public PaginateIntakeDTO findAll(int pageNumber, int pageSize) {
+    public PaginateIntakeDTO findAll(String courseId, int pageNumber, int pageSize) {
         Pageable pageable = PageRequest.of(pageNumber, pageSize, Sort.by("intakeStartDate").descending());
-        Page<Intake> page = intakeRepository.findAll(pageable);
+        Page<Intake> page = intakeRepository.findAllByCourseId(courseId, pageable);
 
         return PaginateIntakeDTO.builder()
                 .count(page.getTotalElements())
