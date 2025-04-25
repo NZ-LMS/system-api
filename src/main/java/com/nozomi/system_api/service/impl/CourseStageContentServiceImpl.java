@@ -3,6 +3,7 @@ package com.nozomi.system_api.service.impl;
 import com.nozomi.system_api.dto.request.RequestCourseStageContentDTO;
 import com.nozomi.system_api.dto.request.RequestUpdateCourseStageContentDTO;
 import com.nozomi.system_api.dto.response.ResponseCourseStageContentDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginateCourseStageContentDTO;
 import com.nozomi.system_api.entity.CourseStage;
 import com.nozomi.system_api.entity.CourseStageContent;
 import com.nozomi.system_api.entity.enums.ProgramStatus;
@@ -11,6 +12,7 @@ import com.nozomi.system_api.repository.CourseStageContentRepository;
 import com.nozomi.system_api.repository.CourseStageRepository;
 import com.nozomi.system_api.service.CourseStageContentService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -91,19 +93,36 @@ public class CourseStageContentServiceImpl implements CourseStageContentService 
     }
 
     @Override
-    public List<ResponseCourseStageContentDTO> getById(String courseStageId, int page, int size) {
-        return courseStageContentRepository.findByCourseStagePropertyIdOrderByOrderIndexAsc(courseStageId, PageRequest.of(page, size,Sort.by("intakeStartDate").descending()))
-                .stream()
-                .map(content -> ResponseCourseStageContentDTO.builder()
-                        .propertyId(content.getPropertyId())
-                        .title(content.getTitle())
-                        .description(content.getDescription())
-                        .activeStatus(content.getActiveStatus())
-                        .createdDate(content.getCreatedDate())
-                        .orderIndex(content.getOrderIndex())
-                        .status(content.getStatus().toString())
-                        .build())
-                .collect(Collectors.toList());
+    public PaginateCourseStageContentDTO getById(String courseStageId, int page, int size) {
+
+        Page<CourseStageContent> intakePage = courseStageContentRepository.findByCourseStagePropertyIdOrderByOrderIndexAsc(courseStageId, PageRequest.of(page, size, Sort.by("orderIndex").ascending()));
+
+        return PaginateCourseStageContentDTO.builder()
+                .count(intakePage.getTotalElements())
+                .dataList(intakePage.getContent().stream().map(
+                        courseStageContent -> ResponseCourseStageContentDTO.builder()
+                        .propertyId(courseStageContent.getPropertyId())
+                        .title(courseStageContent.getTitle())
+                        .description(courseStageContent.getDescription())
+                        .activeStatus(courseStageContent.getActiveStatus())
+                        .createdDate(courseStageContent.getCreatedDate())
+                        .orderIndex(courseStageContent.getOrderIndex())
+                        .status(courseStageContent.getStatus().toString())
+                        .build()).toList())
+                .build();
+
+//        return courseStageContentRepository.findByCourseStagePropertyIdOrderByOrderIndexAsc(courseStageId, PageRequest.of(page, size,Sort.by("intakeStartDate").descending()))
+//                .stream()
+//                .map(content -> ResponseCourseStageContentDTO.builder()
+//                        .propertyId(content.getPropertyId())
+//                        .title(content.getTitle())
+//                        .description(content.getDescription())
+//                        .activeStatus(content.getActiveStatus())
+//                        .createdDate(content.getCreatedDate())
+//                        .orderIndex(content.getOrderIndex())
+//                        .status(content.getStatus().toString())
+//                        .build())
+//                .collect(Collectors.toList());
     }
 
     private int generateCourseStageContentNumber(String courseStageId) {
