@@ -1,9 +1,11 @@
 package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.dto.request.RequestCourseStageContentDTO;
+import com.nozomi.system_api.dto.request.RequestUpdateCourseStageContentDTO;
 import com.nozomi.system_api.dto.response.ResponseCourseStageContentDTO;
 import com.nozomi.system_api.entity.CourseStage;
 import com.nozomi.system_api.entity.CourseStageContent;
+import com.nozomi.system_api.entity.enums.ProgramStatus;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.CourseStageContentRepository;
 import com.nozomi.system_api.repository.CourseStageRepository;
@@ -42,18 +44,23 @@ public class CourseStageContentServiceImpl implements CourseStageContentService 
                 .createdDate(Instant.now())
                 .orderIndex(generateCourseStageContentNumber(courseStage.getPropertyId()))
                 .courseStage(courseStage)
+                .status(ProgramStatus.PENDING)
                 .build()
         );
     }
 
     @Override
-    public void update(RequestCourseStageContentDTO dto, String propertyId) {
+    public void update(RequestUpdateCourseStageContentDTO dto, String propertyId) {
         CourseStageContent content = courseStageContentRepository.findById(propertyId)
                 .orElseThrow(() -> new EntryNotFoundException("Content not found"));
 
         content.setTitle(dto.getTitle());
         content.setDescription(dto.getDescription());
         content.setUpdatedDate(Instant.now());
+        if (dto.getStatus() != null) {
+            content.setStatus(dto.getStatus());
+        }
+
         courseStageContentRepository.save(content);
     }
 
@@ -92,6 +99,7 @@ public class CourseStageContentServiceImpl implements CourseStageContentService 
                         .activeStatus(content.getActiveStatus())
                         .createdDate(content.getCreatedDate())
                         .orderIndex(content.getOrderIndex())
+                        .status(content.getStatus().toString())
                         .build())
                 .collect(Collectors.toList());
     }
