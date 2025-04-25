@@ -22,4 +22,6 @@ public class ResponseCourseStageContentDTO {
     private Instant createdDate;
 
     private int orderIndex;
+
+    private String status;
 }
