@@ -31,6 +31,10 @@ public class CourseStageContent {
     @Column(name = "created_date")
     private Instant createdDate;
 
+
+    @Column(name = "updated_date")
+    private Instant updatedDate;
+
     @Column(name = "order_index", nullable = false)
     private int orderIndex;
 
@@ -38,6 +42,4 @@ public class CourseStageContent {
     @JoinColumn(name = "course_stage_id", nullable = false)
     private CourseStage courseStage;
 
-    @OneToOne(mappedBy = "courseStageContent", cascade = CascadeType.ALL, orphanRemoval = true)
-    private CourseStageContentThumbnail courseStageContentThumbnail;
 }
