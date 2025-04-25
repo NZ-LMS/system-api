@@ -65,6 +65,7 @@ public class ApplicationSecurityConfig{
                         .requestMatchers("/api/v1/users/forgot-password-request-code/**").permitAll()
                         .requestMatchers("/api/v1/users/verify-reset/**").permitAll()
                         .requestMatchers("/api/v1/pending-instructors/register/request").permitAll()
+                        .requestMatchers("/api/v1/statuses/**").permitAll()
                         .requestMatchers("/api/v1/test/**").permitAll()
                         .requestMatchers("/login/oauth2/code/google/**").permitAll()
                         .anyRequest()
