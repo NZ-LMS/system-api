@@ -76,7 +76,7 @@ public class CourseStageContentController {
     }
 
     @GetMapping("/course-stage/{courseStageId}")
-    public ResponseEntity<StandardResponseDTO> getByCourseStageId(@PathVariable String courseStageId) {
+    public ResponseEntity<StandardResponseDTO> getByCourseStageId(@PathVariable String courseStageId, @RequestParam int page, @RequestParam int size) {
 
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -84,7 +84,7 @@ public class CourseStageContentController {
                         StandardResponseDTO.builder()
                                 .code(200)
                                 .message("Course Stage Content found")
-                                .data(courseStageContentService.getById(courseStageId))
+                                .data(courseStageContentService.getById(courseStageId, page, size))
                                 .build()
                 );
     }

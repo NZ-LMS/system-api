@@ -16,6 +16,6 @@ public interface CourseStageContentService {
     void delete(String courseStageId);
     void changeStatus(String courseStageId);
 
-    List<ResponseCourseStageContentDTO> getById(String courseStageId);
+    List<ResponseCourseStageContentDTO> getById(String courseStageId, int page, int size);
 
 }

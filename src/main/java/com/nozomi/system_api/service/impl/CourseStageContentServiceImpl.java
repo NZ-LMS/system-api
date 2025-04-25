@@ -11,6 +11,8 @@ import com.nozomi.system_api.repository.CourseStageContentRepository;
 import com.nozomi.system_api.repository.CourseStageRepository;
 import com.nozomi.system_api.service.CourseStageContentService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -89,8 +91,8 @@ public class CourseStageContentServiceImpl implements CourseStageContentService 
     }
 
     @Override
-    public List<ResponseCourseStageContentDTO> getById(String courseStageId) {
-        return courseStageContentRepository.findByCourseStagePropertyIdOrderByOrderIndexAsc(courseStageId)
+    public List<ResponseCourseStageContentDTO> getById(String courseStageId, int page, int size) {
+        return courseStageContentRepository.findByCourseStagePropertyIdOrderByOrderIndexAsc(courseStageId, PageRequest.of(page, size,Sort.by("intakeStartDate").descending()))
                 .stream()
                 .map(content -> ResponseCourseStageContentDTO.builder()
                         .propertyId(content.getPropertyId())
