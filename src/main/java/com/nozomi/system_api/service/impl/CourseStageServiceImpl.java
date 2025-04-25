@@ -111,7 +111,7 @@ public class CourseStageServiceImpl implements CourseStageService {
 
     private CourseStage createCourseStage(RequestCourseStageDTO requestCourseStageDTO){
         Course course = courseRepository.findById(requestCourseStageDTO.getCourseId())
-                .orElseThrow(() ->new RuntimeException("Course not found"));
+                .orElseThrow(() ->new EntryNotFoundException("Course not found"));
 
         CourseContentType courseContentType = courseContentTypeRepository.findById(requestCourseStageDTO.getCourseContentType())
                 .orElseThrow(() -> new EntryNotFoundException("Course content type not found"));
