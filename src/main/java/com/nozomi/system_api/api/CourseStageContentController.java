@@ -1,6 +1,7 @@
 package com.nozomi.system_api.api;
 
 import com.nozomi.system_api.dto.request.RequestCourseStageContentDTO;
+import com.nozomi.system_api.dto.request.RequestUpdateCourseStageContentDTO;
 import com.nozomi.system_api.dto.response.ResponseCourseStageContentDTO;
 import com.nozomi.system_api.service.CourseStageContentService;
 import com.nozomi.system_api.util.StandardResponseDTO;
@@ -33,7 +34,7 @@ public class CourseStageContentController {
     }
 
     @PutMapping("/{propertyId}")
-    public ResponseEntity<StandardResponseDTO> update(@RequestBody RequestCourseStageContentDTO dto, @PathVariable String propertyId) {
+    public ResponseEntity<StandardResponseDTO> update(@RequestBody RequestUpdateCourseStageContentDTO dto, @PathVariable String propertyId) {
         courseStageContentService.update(dto, propertyId);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
