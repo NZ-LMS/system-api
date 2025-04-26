@@ -26,7 +26,6 @@ public class InstructorServiceImpl implements InstructorService {
 
     @Override
     public void create(RequestInstructorDTO dto) {
-
         instructorRepository.save(createInstructor(dto));
     }
 
@@ -34,6 +33,7 @@ public class InstructorServiceImpl implements InstructorService {
     public void update(RequestInstructorDTO dto, String instructorId) {
         Instructor instructor = instructorRepository.findById(instructorId)
                 .orElseThrow(() -> new EntryNotFoundException("Instructor not found: " + instructorId));
+
 
         instructor.setDisplayName(dto.getDisplayName());
         instructor.setDob(dto.getDob());
@@ -70,6 +70,12 @@ public class InstructorServiceImpl implements InstructorService {
         Instructor instructor = instructorRepository.findById(instructorId)
                 .orElseThrow(() -> new EntryNotFoundException("Instructor not found: " + instructorId));
 
+        return mapToResponseInstructorDTO(instructor);
+    }
+
+    @Override
+    public ResponseInstructorDTO findByApplicationUserId(String userId) {
+        Instructor instructor = instructorRepository.findByApplicationUser(userId).orElseThrow(() -> new EntryNotFoundException("instructor not found"));
         return mapToResponseInstructorDTO(instructor);
     }
 
