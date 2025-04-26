@@ -52,5 +52,6 @@ public class Intake {
     @JoinColumn(name = "course_id", referencedColumnName = "property_id")
     private Course course;
 
-
+    @OneToMany(mappedBy = "intake", cascade = CascadeType.ALL)
+    private Set<InstructorIntakeAssignation> instructorIntakeAssignations;
 }
