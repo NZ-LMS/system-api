@@ -24,5 +24,5 @@ public interface InstructorRepository extends JpaRepository<Instructor, String> 
     )
     Page<Instructor> searchInstructors(@Param("searchText") String searchText, Pageable pageable);
 
-    Optional<Instructor> findByApplicationUser(String applicationUser);
+    Optional<Instructor> findByApplicationUserUserId(String userId);
 }
