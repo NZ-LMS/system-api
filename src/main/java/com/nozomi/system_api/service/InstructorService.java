@@ -2,6 +2,7 @@ package com.nozomi.system_api.service;
 
 import com.nozomi.system_api.dto.request.RequestInstructorDTO;
 import com.nozomi.system_api.dto.response.ResponseInstructorDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginateInstructorAssigmentDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateResponseInstructorDTO;
 import org.springframework.validation.annotation.Validated;
 

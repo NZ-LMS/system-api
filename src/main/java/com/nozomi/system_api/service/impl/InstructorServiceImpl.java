@@ -24,6 +24,7 @@ public class InstructorServiceImpl implements InstructorService {
     private final InstructorRepository instructorRepository;
     private final ApplicationUserRepository applicationUserRepository;
 
+
     @Override
     public void create(RequestInstructorDTO dto) {
         instructorRepository.save(createInstructor(dto));
@@ -134,6 +135,18 @@ public class InstructorServiceImpl implements InstructorService {
                 .employment(mapToResponseEmploymentDetailDTO(instructor.getEmploymentDetails()))
                 .academicAndProfessionalBackground(mapToResponseAcademicAndProfessionalBackgroundDetailDTO(instructor.getAcademicAndProfessionalBackground()))
                 .address(mapToResponseAddressDetailDTO(instructor.getAddress()))
+                .assignedIntakes(instructor.getInstructorIntakeAssignations().stream().map(
+                        this::mapToResponseInstructorIntakeDTO
+                        ).toList())
+                .build();
+    }
+
+    private ResponseInstructorIntakeDTO mapToResponseInstructorIntakeDTO(InstructorIntakeAssignation assignation) {
+        return ResponseInstructorIntakeDTO.builder()
+                .intakeId(assignation.getIntake().getPropertyId())
+                .intakeName(assignation.getIntake().getName())
+                .progress(assignation.getProgress())
+                .status(assignation.getStatus().toString())
                 .build();
     }
 
