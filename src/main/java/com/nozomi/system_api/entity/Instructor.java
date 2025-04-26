@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 @Entity
 @Getter
@@ -47,6 +48,9 @@ public class Instructor {
     @OneToOne(cascade = CascadeType.REMOVE)
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private ApplicationUser applicationUser;
+
+    @OneToMany(mappedBy = "instructor", cascade = CascadeType.ALL)
+    private Set<InstructorIntakeAssignation> instructorIntakeAssignations;
 
 
 
