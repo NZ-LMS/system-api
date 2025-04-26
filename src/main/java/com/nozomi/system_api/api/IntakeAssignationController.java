@@ -55,8 +55,9 @@ public class IntakeAssignationController {
         instructorIntakeAssignationService.delete(instructorId, intakeId);
 
         return ResponseEntity
-                .ok(StandardResponseDTO.builder()
-                        .code(200)
+                .status(HttpStatus.NO_CONTENT)
+                .body(StandardResponseDTO.builder()
+                        .code(204)
                         .message("Assignation deleted successfully")
                         .data(null)
                         .build());
