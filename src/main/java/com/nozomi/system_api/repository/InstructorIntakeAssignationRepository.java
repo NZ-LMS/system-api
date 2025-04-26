@@ -1,0 +1,21 @@
+package com.nozomi.system_api.repository;
+
+import com.nozomi.system_api.entity.InstructorIntakeAssignation;
+import com.nozomi.system_api.entity.InstructorIntakeAssignationKey;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface InstructorIntakeAssignationRepository extends JpaRepository<InstructorIntakeAssignation, InstructorIntakeAssignationKey> {
+
+    @Query(
+            "SELECT ia FROM InstructorIntakeAssignation ia WHERE ia.intake.name LIKE :searchText"
+    )
+    Page<InstructorIntakeAssignation> searchAssignation(@Param("searchText") String searchText, Pageable pageable);
+
+
+
+}
+
