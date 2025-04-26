@@ -4,6 +4,7 @@ import com.nozomi.system_api.entity.enums.Gender;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Getter
 @Setter
@@ -27,6 +28,8 @@ public class ResponseInstructorDTO {
     private ResponseAcademicAndProfessionalBackgroundDetailDTO academicAndProfessionalBackground;
 
     private ResponseApplicationUserDTO applicationUser;
+
+    private List<ResponseInstructorIntakeDTO> assignedIntakes;
 
 
 }
