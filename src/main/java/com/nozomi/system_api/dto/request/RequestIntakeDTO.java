@@ -43,6 +43,4 @@ public class RequestIntakeDTO {
     @Min(value = 1, message = "price must be at least 1")
     private BigDecimal price;
 
-
-
 }
