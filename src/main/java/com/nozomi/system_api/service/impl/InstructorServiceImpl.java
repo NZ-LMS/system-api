@@ -75,7 +75,7 @@ public class InstructorServiceImpl implements InstructorService {
 
     @Override
     public ResponseInstructorDTO findByApplicationUserId(String userId) {
-        Instructor instructor = instructorRepository.findByApplicationUser(userId).orElseThrow(() -> new EntryNotFoundException("instructor not found"));
+        Instructor instructor = instructorRepository.findByApplicationUserUserId(userId).orElseThrow(() -> new EntryNotFoundException("instructor not found"));
         return mapToResponseInstructorDTO(instructor);
     }
 
