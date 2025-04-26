@@ -46,6 +46,19 @@ public class InstructorController {
                 );
     }
 
+    @GetMapping("/by-user-id/{userId}")
+    public ResponseEntity<StandardResponseDTO> getInstructorByApplicationUserId(@PathVariable String userId) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Instructor found")
+                                .data(instructorService.findByApplicationUserId(userId))
+                                .build()
+                );
+    }
+
     @PostMapping
     public ResponseEntity<StandardResponseDTO> createInstructor(@Valid @RequestBody RequestInstructorDTO dto) {
         instructorService.create(dto);
