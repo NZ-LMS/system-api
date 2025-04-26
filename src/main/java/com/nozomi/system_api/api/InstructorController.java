@@ -12,16 +12,16 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/instructors")
+@RequestMapping("/api/v1/test/instructors")
 public class InstructorController {
 
     private final ApplicationUserService applicationUserService;
     private final InstructorService instructorService;
 
     @GetMapping
-    public ResponseEntity<StandardResponseDTO> getAllInstructors(@RequestParam String searchText,
-                                                                 @RequestParam int page,
-                                                                 @RequestParam int size) {
+    public ResponseEntity<StandardResponseDTO> getAllInstructors(@RequestParam(defaultValue = "") String searchText,
+                                                                 @RequestParam(defaultValue = "0") int page,
+                                                                 @RequestParam(defaultValue = "5") int size) {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(
