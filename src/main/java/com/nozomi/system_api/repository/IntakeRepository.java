@@ -22,12 +22,13 @@ public interface IntakeRepository extends JpaRepository<Intake, String> {
 
     @Query(
             "SELECT i FROM Intake i " +
-                    "JOIN i.instructorIntakeAssignations assignation " +
-                    "JOIN assignation.instructor instructor " +
-                    "WHERE (LOWER(i.course.propertyId) LIKE LOWER(CONCAT('%', :searchText, '%')) " +
-                    "OR LOWER(i.course.propertyId) LIKE LOWER(CONCAT('%', :searchText, '%'))) " +
+                    "LEFT JOIN i.instructorIntakeAssignations assignation " +
+                    "LEFT JOIN assignation.instructor instructor " +
+                    "WHERE LOWER(i.course.propertyId) LIKE LOWER(CONCAT('%', :searchText, '%')) " +
+                    "OR LOWER(i.propertyId) LIKE LOWER(CONCAT('%', :searchText, '%')) " +   // <-- added to search Intake ID too
                     "OR LOWER(instructor.propertyId) LIKE LOWER(CONCAT('%', :searchText, '%'))"
     )
     Page<Intake> findAllByCourseIdAndInstructorId(@Param("searchText") String searchText,
                                                   Pageable pageable);
+
 }
