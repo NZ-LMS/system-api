@@ -74,14 +74,14 @@ public class InstructorIntakeAssignationServiceImpl implements InstructorIntakeA
     public PaginateInstructorAssigmentDTO findAll(String searchText, int pageNumber, int pageSize) {
         Pageable pageable = PageRequest.of(pageNumber, pageSize);
 
-        Page<InstructorIntakeAssignation> page = instructorIntakeAssignationRepository.findAll(pageable);
+        Page<InstructorIntakeAssignation> page = instructorIntakeAssignationRepository.searchAssignation(searchText, pageable);
 
         List<ResponseInstructorIntakeAssignationDTO> dataList = page.stream().map(assignation ->
                 ResponseInstructorIntakeAssignationDTO.builder()
                         .propertyId(assignation.getInstructorIntakeAssignationKey().getInstructorId() + "-" +
                                 assignation.getInstructorIntakeAssignationKey().getIntakeId())
                         .instructorId(assignation.getInstructor().getPropertyId())
-//                        .instructorName(assignation.getInstructor().getName())
+                        .instructorName(assignation.getInstructor().getDisplayName())
                         .intakeId(assignation.getIntake().getPropertyId())
                         .intakeName(assignation.getIntake().getName())
                         .programStatus(assignation.getStatus().name())
