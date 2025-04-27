@@ -10,6 +10,7 @@ public interface InstructorIntakeAssignationService {
     void create(RequestInstructorIntakeAssignationDTO dto);
     void update(RequestInstructorIntakeAssignationDTO dto, String instructorId,String intakeId);
     void delete(String instructorId,String intakeId);
+    void changeStatus(String instructorId,String intakeId);
 
     PaginateInstructorAssigmentDTO findAll(String searchText, int pageNumber, int pageSize);
 

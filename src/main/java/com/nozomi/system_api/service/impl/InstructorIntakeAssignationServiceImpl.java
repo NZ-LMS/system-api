@@ -40,8 +40,7 @@ public class InstructorIntakeAssignationServiceImpl implements InstructorIntakeA
                 .instructorIntakeAssignationKey(key)
                 .instructor(instructor)
                 .intake(intake)
-                .status(ProgramStatus.PENDING)
-                .progress(0)
+                .activeStatus(true)
                 .build();
 
         instructorIntakeAssignationRepository.save(assignation);
@@ -55,9 +54,6 @@ public class InstructorIntakeAssignationServiceImpl implements InstructorIntakeA
         InstructorIntakeAssignation assignation = instructorIntakeAssignationRepository.findById(key)
                 .orElseThrow(() -> new EntryNotFoundException("Assignation not found"));
 
-        assignation.setStatus(dto.getProgramStatus());
-//        assignation.setProgress(50);
-
         instructorIntakeAssignationRepository.save(assignation);
     }
 
@@ -68,6 +64,18 @@ public class InstructorIntakeAssignationServiceImpl implements InstructorIntakeA
                 .orElseThrow(() -> new EntryNotFoundException("Assignation not found"));
 
         instructorIntakeAssignationRepository.deleteById(key);
+    }
+
+    @Override
+    public void changeStatus(String instructorId, String intakeId) {
+        InstructorIntakeAssignationKey key = InstructorIntakeAssignationKey.builder().instructorId(instructorId).intakeId(intakeId).build();
+        InstructorIntakeAssignation assignation = instructorIntakeAssignationRepository.findById(key)
+                .orElseThrow(() -> new EntryNotFoundException("Assignation not found"));
+
+        assignation.setActiveStatus(!assignation.getActiveStatus());
+        instructorIntakeAssignationRepository.save(assignation);
+
+
     }
 
     @Override
@@ -84,8 +92,6 @@ public class InstructorIntakeAssignationServiceImpl implements InstructorIntakeA
                         .instructorName(assignation.getInstructor().getDisplayName())
                         .intakeId(assignation.getIntake().getPropertyId())
                         .intakeName(assignation.getIntake().getName())
-                        .programStatus(assignation.getStatus().name())
-                        .progress(assignation.getProgress())
                         .build()
         ).toList();
 
