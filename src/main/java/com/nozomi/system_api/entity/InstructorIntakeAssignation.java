@@ -27,11 +27,8 @@ public class InstructorIntakeAssignation {
     @JoinColumn(name = "intake_id", referencedColumnName = "property_id")
     private Intake intake;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "program_status", nullable = false)
-    private ProgramStatus status;
+    @Column(name = "active_status", nullable = false, columnDefinition = "TINYINT")
+    private Boolean activeStatus;
 
-    @Column(name = "progress", nullable = false)
-    private int progress; //In percentage
 
 }
