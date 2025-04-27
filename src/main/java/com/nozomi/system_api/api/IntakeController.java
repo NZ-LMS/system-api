@@ -80,8 +80,8 @@ public class IntakeController {
 
     @GetMapping
     public ResponseEntity<StandardResponseDTO> getAllIntakes(
-            @RequestParam(defaultValue = "") String courseId,
-            @RequestParam(defaultValue = "") String instructorId,
+            @RequestParam(required = false) String courseId,
+            @RequestParam(required = false) String instructorId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
