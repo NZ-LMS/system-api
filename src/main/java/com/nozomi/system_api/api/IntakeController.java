@@ -84,12 +84,11 @@ public class IntakeController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        PaginateIntakeDTO allIntakes = intakeService.findAll(searchText,page, size);
         return ResponseEntity
                 .ok(StandardResponseDTO.builder()
                         .code(200)
                         .message("Intakes retrieved successfully")
-                        .data(allIntakes)
+                        .data(intakeService.findAll(searchText,page, size))
                         .build());
     }
 }
