@@ -2,11 +2,15 @@ package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.dto.request.RequestIntakeDTO;
 import com.nozomi.system_api.dto.response.ResponseIntakeDTO;
+import com.nozomi.system_api.dto.response.ResponseIntakeHasInstructorDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateIntakeDTO;
 import com.nozomi.system_api.entity.Course;
+import com.nozomi.system_api.entity.Instructor;
 import com.nozomi.system_api.entity.Intake;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.CourseRepository;
+import com.nozomi.system_api.repository.InstructorIntakeAssignationRepository;
+import com.nozomi.system_api.repository.InstructorRepository;
 import com.nozomi.system_api.repository.IntakeRepository;
 import com.nozomi.system_api.service.IntakeService;
 import jakarta.transaction.Transactional;
@@ -14,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -23,6 +28,7 @@ public class IntakeServiceImpl implements IntakeService {
 
     private final IntakeRepository intakeRepository;
     private final CourseRepository courseRepository;
+    private final InstructorIntakeAssignationRepository instructorIntakeAssignationRepository;
 
     @Override
     public void create(RequestIntakeDTO dto) {
@@ -105,6 +111,20 @@ public class IntakeServiceImpl implements IntakeService {
     }
 
     private ResponseIntakeDTO mapToResponseIntakeDTO(Intake intake) {
+
+        List<ResponseIntakeHasInstructorDTO> instructors = instructorIntakeAssignationRepository
+                .findAllByIntakePropertyId(intake.getPropertyId())
+                .stream()
+                .map(assignation -> {
+                    Instructor instructor = assignation.getInstructor();
+                    return ResponseIntakeHasInstructorDTO.builder()
+                            .instructorId(instructor.getPropertyId())
+                            .instructorName(instructor.getDisplayName())
+                            .email(instructor.getEmail())
+                            .build();
+                })
+                .toList();
+
         return ResponseIntakeDTO.builder()
                 .propertyId(intake.getPropertyId())
                 .name(intake.getName())
@@ -117,8 +137,10 @@ public class IntakeServiceImpl implements IntakeService {
                 .courseName(intake.getCourse().getName())
                 .isInstalmentEnabled(intake.isInstallmentEnabled())
                 .price(intake.getPrice())
+                .instructors(instructors)
                 .build();
     }
+
 
     private int generateIntakeNumber(String courseId) {
         int last = intakeRepository.getLastIntakeNumber(courseId);
