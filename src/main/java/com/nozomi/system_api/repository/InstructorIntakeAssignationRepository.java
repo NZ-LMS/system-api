@@ -8,6 +8,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
+import java.util.Set;
+
 public interface InstructorIntakeAssignationRepository extends JpaRepository<InstructorIntakeAssignation, InstructorIntakeAssignationKey> {
 
     @Query(
@@ -18,6 +21,8 @@ public interface InstructorIntakeAssignationRepository extends JpaRepository<Ins
     )
     Page<InstructorIntakeAssignation> searchAssignation(@Param("searchText") String searchText, Pageable pageable);
 
+
+    List<InstructorIntakeAssignation> findAllByIntakePropertyId(String intakeId);
 
 
 }
