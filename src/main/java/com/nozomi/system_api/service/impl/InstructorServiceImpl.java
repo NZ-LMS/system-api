@@ -145,8 +145,6 @@ public class InstructorServiceImpl implements InstructorService {
         return ResponseInstructorIntakeDTO.builder()
                 .intakeId(assignation.getIntake().getPropertyId())
                 .intakeName(assignation.getIntake().getName())
-                .progress(assignation.getProgress())
-                .status(assignation.getStatus().toString())
                 .build();
     }
 
