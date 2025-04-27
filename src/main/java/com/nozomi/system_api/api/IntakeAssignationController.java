@@ -76,4 +76,20 @@ public class IntakeAssignationController {
                         .data(instructorIntakeAssignationService.findAll(searchText, pageNumber, pageSize))
                         .build());
     }
+
+    @PatchMapping("/{instructorId}/{intakeId}")
+    public ResponseEntity<StandardResponseDTO> changeAssignationStatus(
+            @PathVariable String instructorId,
+            @PathVariable String intakeId) {
+
+        instructorIntakeAssignationService.changeStatus(instructorId, intakeId);
+
+        return ResponseEntity
+                .ok(StandardResponseDTO.builder()
+                        .code(200)
+                        .message("Assignations status changed")
+                        .data(null)
+                        .build()
+                );
+    }
 }
