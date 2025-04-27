@@ -13,9 +13,21 @@ public interface IntakeRepository extends JpaRepository<Intake, String> {
     @Query("SELECT COALESCE(MAX(i.intakeNumber), 0) FROM Intake i WHERE i.course.propertyId = :courseId")
     int getLastIntakeNumber(@Param("courseId") String courseId);
 
+//    @Query(
+//            "SELECT i FROM Intake i " +
+//                    "WHERE LOWER(i.course.propertyId) LIKE LOWER(CONCAT('%', :courseId, '%')) OR " +
+//                    "LOWER(i.course.propertyId) LIKE LOWER(CONCAT('%', :courseId, '%'))"
+//    )
+//    Page<Intake> findAllByCourseId(@Param("courseId") String courseId, Pageable pageable);
+
     @Query(
             "SELECT i FROM Intake i " +
-                    "WHERE LOWER(i.course.propertyId) LIKE LOWER(CONCAT('%', :courseId, '%'))"
+                    "JOIN i.instructorIntakeAssignations assignation " +
+                    "JOIN assignation.instructor instructor " +
+                    "WHERE (LOWER(i.course.propertyId) LIKE LOWER(CONCAT('%', :searchText, '%')) " +
+                    "OR LOWER(i.course.propertyId) LIKE LOWER(CONCAT('%', :searchText, '%'))) " +
+                    "OR LOWER(instructor.propertyId) LIKE LOWER(CONCAT('%', :searchText, '%'))"
     )
-    Page<Intake> findAllByCourseId(@Param("courseId") String courseId, Pageable pageable);
+    Page<Intake> findAllByCourseIdAndInstructorId(@Param("searchText") String searchText,
+                                                  Pageable pageable);
 }
