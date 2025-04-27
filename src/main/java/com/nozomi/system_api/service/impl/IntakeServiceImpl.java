@@ -102,7 +102,11 @@ public class IntakeServiceImpl implements IntakeService {
     @Override
     public PaginateIntakeDTO findAll(String courseId, String instructorId, int pageNumber, int pageSize) {
         Pageable pageable = PageRequest.of(pageNumber, pageSize, Sort.by("intakeStartDate").descending());
-        Page<Intake> page = intakeRepository.findAllByCourseIdAndInstructorId(courseId, instructorId, pageable);
+        Page<Intake> page = intakeRepository.findAllByCourseIdAndInstructorId(
+                (courseId != null && !courseId.isBlank()) ? courseId : null,
+                (instructorId != null && !instructorId.isBlank()) ? instructorId : null,
+                pageable
+        );
 
         return PaginateIntakeDTO.builder()
                 .count(page.getTotalElements())
