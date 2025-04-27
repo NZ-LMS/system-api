@@ -1,11 +1,11 @@
 package com.nozomi.system_api.dto.response;
 
 
-import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 @Getter
 @Setter
@@ -35,4 +35,9 @@ public class ResponseIntakeDTO {
     private String courseId;
 
     private String courseName;
+
+    private List<ResponseIntakeHasInstructorDTO> instructors;
+
+
+
 }
