@@ -17,6 +17,6 @@ public interface IntakeService {
     void changeinstalment(String intakeId);
 
     ResponseIntakeDTO findById(String intakeId);
-    PaginateIntakeDTO findAll(String courseId, int pageNumber, int pageSize);
+    PaginateIntakeDTO findAll(String searchText, int pageNumber, int pageSize);
 
 }
