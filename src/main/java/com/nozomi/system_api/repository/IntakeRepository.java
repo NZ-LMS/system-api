@@ -23,11 +23,25 @@ public interface IntakeRepository extends JpaRepository<Intake, String> {
 //    Page<Intake> findAllByCourseIdAndInstructorId(@Param("courseId") String courseId, @Param("instructorId") String instructorId, Pageable pageable);
 
 
+//    @Query(
+//            "SELECT i FROM Intake i " +
+//                    "LEFT JOIN i.instructorIntakeAssignations assignation " +
+//                    "LEFT JOIN assignation.instructor instructor " +
+//                    "WHERE (:courseId IS NULL OR LOWER(i.course.propertyId) LIKE LOWER(CONCAT('%', :courseId, '%'))) " +
+//                    "AND (:instructorId IS NULL OR LOWER(instructor.propertyId) LIKE LOWER(CONCAT('%', :instructorId, '%')))"
+//    )
+//    Page<Intake> findAllByCourseIdAndInstructorId(
+//            @Param("courseId") String courseId,
+//            @Param("instructorId") String instructorId,
+//            Pageable pageable
+//    );
+
     @Query(
             "SELECT i FROM Intake i " +
                     "LEFT JOIN i.instructorIntakeAssignations assignation " +
                     "LEFT JOIN assignation.instructor instructor " +
-                    "WHERE (:courseId IS NULL OR LOWER(i.course.propertyId) LIKE LOWER(CONCAT('%', :courseId, '%'))) " +
+                    "WHERE " +
+                    "(:courseId IS NULL OR LOWER(i.course.propertyId) LIKE LOWER(CONCAT('%', :courseId, '%'))) " +
                     "AND (:instructorId IS NULL OR LOWER(instructor.propertyId) LIKE LOWER(CONCAT('%', :instructorId, '%')))"
     )
     Page<Intake> findAllByCourseIdAndInstructorId(
@@ -35,5 +49,6 @@ public interface IntakeRepository extends JpaRepository<Intake, String> {
             @Param("instructorId") String instructorId,
             Pageable pageable
     );
+
 
 }
