@@ -80,7 +80,8 @@ public class IntakeController {
 
     @GetMapping
     public ResponseEntity<StandardResponseDTO> getAllIntakes(
-            @RequestParam(defaultValue = "") String searchText,
+            @RequestParam(defaultValue = "") String courseId,
+            @RequestParam(defaultValue = "") String instructorId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
@@ -88,7 +89,7 @@ public class IntakeController {
                 .ok(StandardResponseDTO.builder()
                         .code(200)
                         .message("Intakes retrieved successfully")
-                        .data(intakeService.findAll(searchText,page, size))
+                        .data(intakeService.findAll(courseId, instructorId, page, size))
                         .build());
     }
 }
