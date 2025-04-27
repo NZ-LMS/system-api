@@ -11,7 +11,10 @@ import org.springframework.data.repository.query.Param;
 public interface InstructorIntakeAssignationRepository extends JpaRepository<InstructorIntakeAssignation, InstructorIntakeAssignationKey> {
 
     @Query(
-            "SELECT ia FROM InstructorIntakeAssignation ia WHERE ia.intake.name LIKE :searchText"
+            "SELECT ia FROM InstructorIntakeAssignation ia " +
+                    "WHERE ia.intake.name LIKE :searchText " +
+                    "OR ia.intake.propertyId LIKE :searchText " +
+                    "OR ia.instructor.propertyId Like :searchText"
     )
     Page<InstructorIntakeAssignation> searchAssignation(@Param("searchText") String searchText, Pageable pageable);
 
