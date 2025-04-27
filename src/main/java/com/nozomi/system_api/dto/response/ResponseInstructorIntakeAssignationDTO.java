@@ -15,6 +15,5 @@ public class ResponseInstructorIntakeAssignationDTO {
     private String instructorName;
     private String intakeId;
     private String intakeName;
-    private String programStatus;
-    private int progress;
+    private boolean activeStatus;
 }
