@@ -80,11 +80,11 @@ public class IntakeController {
 
     @GetMapping
     public ResponseEntity<StandardResponseDTO> getAllIntakes(
-            @RequestParam(defaultValue = "") String courseId,
+            @RequestParam(defaultValue = "") String searchText,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        PaginateIntakeDTO allIntakes = intakeService.findAll(courseId,page, size);
+        PaginateIntakeDTO allIntakes = intakeService.findAll(searchText,page, size);
         return ResponseEntity
                 .ok(StandardResponseDTO.builder()
                         .code(200)
