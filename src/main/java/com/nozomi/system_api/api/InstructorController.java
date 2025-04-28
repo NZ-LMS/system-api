@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/test/instructors")
+@RequestMapping("/api/v1/instructors")
 public class InstructorController {
 
     private final ApplicationUserService applicationUserService;
@@ -29,6 +29,21 @@ public class InstructorController {
                                 .code(200)
                                 .message("Instructors found")
                                 .data(instructorService.findAll(searchText, page, size))
+                                .build()
+                );
+    }
+
+    @GetMapping("/visitors/view")
+    public ResponseEntity<StandardResponseDTO> getAllInstructorsFilteredDetails(@RequestParam(defaultValue = "") String searchText,
+                                                                                @RequestParam(defaultValue = "0") int page,
+                                                                                @RequestParam(defaultValue = "5") int size) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Instructors found")
+                                .data(instructorService.findAllInstructorsForClient(searchText, page, size))
                                 .build()
                 );
     }
