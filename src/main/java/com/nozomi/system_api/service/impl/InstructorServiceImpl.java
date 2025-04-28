@@ -3,6 +3,7 @@ package com.nozomi.system_api.service.impl;
 import com.amazonaws.services.cloudfront.model.EntityNotFoundException;
 import com.nozomi.system_api.dto.request.*;
 import com.nozomi.system_api.dto.response.*;
+import com.nozomi.system_api.dto.response.paginate.PaginateClientViewInstructorDetailDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateResponseInstructorDTO;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.exception.EntryNotFoundException;
@@ -89,6 +90,25 @@ public class InstructorServiceImpl implements InstructorService {
                 .count(instructorPage.getTotalElements())
                 .dataList(instructorPage.getContent().stream().map(this::mapToResponseInstructorDTO).collect(Collectors.toList()))
                 .build();
+    }
+
+    @Override
+    public PaginateClientViewInstructorDetailDTO findAllInstructorsForClient(String searchText, int pageNumber, int pageSize) {
+        Page<Instructor> instructorPage = instructorRepository.searchInstructors(searchText,PageRequest.of(pageNumber,pageSize,Sort.by("displayName").ascending()));
+
+        return PaginateClientViewInstructorDetailDTO.builder()
+                .count(instructorPage.getTotalElements())
+                .dataList(instructorPage.getContent().stream().map(
+                        instructor -> ResponseClientViewInstructorDetailDTO.builder()
+                                .propertyId(instructor.getPropertyId())
+                                .instructorName(instructor.getDisplayName())
+                                .experience(instructor.getAcademicAndProfessionalBackground().getTeachingExperience())
+                                .highestQualification(instructor.getAcademicAndProfessionalBackground().getHighestQualification())
+                                .bio(instructor.getAcademicAndProfessionalBackground().getBiography())
+                                .build()
+                ).toList())
+                .build();
+
     }
 
     private Address mapToAddress(RequestAddressDetailDTO dto) {
