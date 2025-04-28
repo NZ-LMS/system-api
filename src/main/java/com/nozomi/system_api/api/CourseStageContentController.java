@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/test/course-stage-contents")
+@RequestMapping("/api/v1/course-stage-contents")
 @RequiredArgsConstructor
 public class CourseStageContentController {
 
