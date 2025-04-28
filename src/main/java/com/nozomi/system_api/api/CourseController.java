@@ -11,13 +11,13 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/test/courses")
+@RequestMapping("/api/v1/courses")
 public class CourseController {
 
     private final CourseService courseService;
 
     @GetMapping
-    public ResponseEntity<StandardResponseDTO> getAllCourses(@RequestParam String searchText) {
+    public ResponseEntity<StandardResponseDTO> getAllCourses(@RequestParam(defaultValue = "") String searchText) {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(
