@@ -25,5 +25,7 @@ public class ResponseCourseDTO {
     private String courseLevel;
     private String courseThumbnail;
     private List<ResponsePrerequisitesCourseDTO> prerequisites;
+    private List<ResponseIntakeDTO> intakes;
+    private ResponseIntakeDTO latestIntake;
 //    private List<ResponseCourseStageDTO> courseStages;
 }
