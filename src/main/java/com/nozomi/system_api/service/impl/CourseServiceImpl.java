@@ -3,15 +3,13 @@ package com.nozomi.system_api.service.impl;
 import com.nozomi.system_api.dto.request.RequestCourseDTO;
 import com.nozomi.system_api.dto.response.ResponseCourseDTO;
 import com.nozomi.system_api.dto.response.ResponseIntakeDTO;
+import com.nozomi.system_api.dto.response.ResponseIntakeHasInstructorDTO;
 import com.nozomi.system_api.dto.response.ResponsePrerequisitesCourseDTO;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.exception.BadRequestException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.exception.InternalServerException;
-import com.nozomi.system_api.repository.CoursePrerequisiteRepository;
-import com.nozomi.system_api.repository.CourseRepository;
-import com.nozomi.system_api.repository.CourseThumbnailRepository;
-import com.nozomi.system_api.repository.IntakeRepository;
+import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.CourseService;
 import com.nozomi.system_api.service.FileService;
 import com.nozomi.system_api.util.FileDataHandler;
@@ -40,6 +38,7 @@ public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository courseRepository;
     private final IntakeRepository intakeRepository;
+    private final InstructorIntakeAssignationRepository instructorIntakeAssignationRepository;
     private final CourseThumbnailRepository courseThumbnailRepository;
     private final CoursePrerequisiteRepository coursePrerequisiteRepository;
     private final FileService fileService;
@@ -342,6 +341,19 @@ public class CourseServiceImpl implements CourseService {
 
             Intake latestIntake = intakeRepository.findTopByOrderByIntakeStartDateDesc();
 
+            List<ResponseIntakeHasInstructorDTO> instructors = instructorIntakeAssignationRepository
+                    .findAllByIntakePropertyId(latestIntake.getPropertyId())
+                    .stream()
+                    .map(assignation -> {
+                        Instructor instructor = assignation.getInstructor();
+                        return ResponseIntakeHasInstructorDTO.builder()
+                                .instructorId(instructor.getPropertyId())
+                                .instructorName(instructor.getDisplayName())
+                                .email(instructor.getEmail())
+                                .build();
+                    })
+                    .toList();
+
             return ResponseCourseDTO.builder()
                     .propertyId(course.getPropertyId())
                     .name(course.getName())
@@ -376,6 +388,7 @@ public class CourseServiceImpl implements CourseService {
                             .courseName(latestIntake.getCourse().getName())
                             .isInstalmentEnabled(latestIntake.isInstallmentEnabled())
                             .price(latestIntake.getPrice())
+                            .instructors(instructors)
                             .build())
                     .build();
         } catch (SQLException e) {
