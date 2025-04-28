@@ -2,23 +2,23 @@ package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.dto.request.RequestCourseDTO;
 import com.nozomi.system_api.dto.response.ResponseCourseDTO;
+import com.nozomi.system_api.dto.response.ResponseIntakeDTO;
 import com.nozomi.system_api.dto.response.ResponsePrerequisitesCourseDTO;
-import com.nozomi.system_api.entity.Course;
-import com.nozomi.system_api.entity.CoursePrerequisite;
-import com.nozomi.system_api.entity.CoursePrerequisiteKey;
-import com.nozomi.system_api.entity.CourseThumbnail;
+import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.exception.BadRequestException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.exception.InternalServerException;
 import com.nozomi.system_api.repository.CoursePrerequisiteRepository;
 import com.nozomi.system_api.repository.CourseRepository;
 import com.nozomi.system_api.repository.CourseThumbnailRepository;
+import com.nozomi.system_api.repository.IntakeRepository;
 import com.nozomi.system_api.service.CourseService;
 import com.nozomi.system_api.service.FileService;
 import com.nozomi.system_api.util.FileDataHandler;
 import com.nozomi.system_api.util.UploadedResourceBinaryDataDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -39,6 +39,7 @@ import java.util.stream.Collectors;
 public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository courseRepository;
+    private final IntakeRepository intakeRepository;
     private final CourseThumbnailRepository courseThumbnailRepository;
     private final CoursePrerequisiteRepository coursePrerequisiteRepository;
     private final FileService fileService;
@@ -323,6 +324,23 @@ public class CourseServiceImpl implements CourseService {
                             .build()
             ).toList();
 
+            List<ResponseIntakeDTO> responseIntakeDTOS = intakeRepository.findAllByCoursePropertyId(course.getPropertyId()).stream().map(
+                    intake -> ResponseIntakeDTO.builder()
+                            .propertyId(intake.getPropertyId())
+                            .name(intake.getName())
+                            .intakeNumber(intake.getIntakeNumber())
+                            .availableSeats(intake.getAvailableSeats())
+                            .intakeStartDate(intake.getIntakeStartDate())
+                            .intakeEndDate(intake.getIntakeEndDate())
+                            .activeStatus(intake.isActiveStatus())
+                            .courseId(intake.getCourse().getPropertyId())
+                            .courseName(intake.getCourse().getName())
+                            .isInstalmentEnabled(intake.isInstallmentEnabled())
+                            .price(intake.getPrice())
+                            .build()
+            ).toList();
+
+            Intake latestIntake = intakeRepository.findTopByOrderByIntakeStartDateDesc();
 
             return ResponseCourseDTO.builder()
                     .propertyId(course.getPropertyId())
@@ -345,6 +363,20 @@ public class CourseServiceImpl implements CourseService {
 //                            .updatedDate(courseStage.getUpdatedDate())
 //                            .orderIndex(courseStage.getOrderIndex())
 //                            .build()).collect(Collectors.toList()))
+                    .intakes(responseIntakeDTOS)
+                    .latestIntake(ResponseIntakeDTO.builder()
+                            .propertyId(latestIntake.getPropertyId())
+                            .name(latestIntake.getName())
+                            .intakeNumber(latestIntake.getIntakeNumber())
+                            .availableSeats(latestIntake.getAvailableSeats())
+                            .intakeStartDate(latestIntake.getIntakeStartDate())
+                            .intakeEndDate(latestIntake.getIntakeEndDate())
+                            .activeStatus(latestIntake.isActiveStatus())
+                            .courseId(latestIntake.getCourse().getPropertyId())
+                            .courseName(latestIntake.getCourse().getName())
+                            .isInstalmentEnabled(latestIntake.isInstallmentEnabled())
+                            .price(latestIntake.getPrice())
+                            .build())
                     .build();
         } catch (SQLException e) {
             throw new InternalServerException("Error while converting course to DTO: " + e.getMessage());
