@@ -9,6 +9,7 @@ import com.nozomi.system_api.service.impl.ApplicationUserServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -66,6 +67,7 @@ public class ApplicationSecurityConfig{
                         .requestMatchers("/api/v1/users/verify-reset/**").permitAll()
                         .requestMatchers("/api/v1/pending-instructors/register/request").permitAll()
                         .requestMatchers("/api/v1/statuses/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/courses").permitAll()
                         .requestMatchers("/api/v1/test/**").permitAll()
                         .requestMatchers("/login/oauth2/code/google/**").permitAll()
                         .anyRequest()
