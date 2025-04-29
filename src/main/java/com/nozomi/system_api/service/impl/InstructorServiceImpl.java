@@ -107,9 +107,9 @@ public class InstructorServiceImpl implements InstructorService {
                         instructor -> ResponseClientViewInstructorDetailDTO.builder()
                                 .propertyId(instructor.getPropertyId())
                                 .instructorName(instructor.getDisplayName())
-                                .experience(instructor.getAcademicAndProfessionalBackground().getTeachingExperience())
-                                .highestQualification(instructor.getAcademicAndProfessionalBackground().getHighestQualification())
-                                .bio(instructor.getAcademicAndProfessionalBackground().getBiography())
+                                .experience(instructor.getAcademicAndProfessionalBackground() != null ? instructor.getAcademicAndProfessionalBackground().getTeachingExperience() : 0)
+                                .highestQualification(instructor.getAcademicAndProfessionalBackground() != null ? instructor.getAcademicAndProfessionalBackground().getHighestQualification() : "No-Content")
+                                .bio(instructor.getAcademicAndProfessionalBackground() != null ? instructor.getAcademicAndProfessionalBackground().getBiography() : "No-Content")
                                 .build()
                 ).toList())
                 .build();
