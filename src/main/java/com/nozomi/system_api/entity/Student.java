@@ -44,6 +44,9 @@ public class Student {
     @Column(name = "gender", length = 45)
     private Gender gender;
 
+    @Column(name = "address", columnDefinition = "TEXT")
+    private String address;
+
     @OneToMany(mappedBy = "student", fetch = FetchType.LAZY)
     private Set<Enrollment> enrollmentHashSet= new HashSet<>();
 
