@@ -18,6 +18,7 @@ public class ResponseStudentDTO {
     private String nic;
     private String email;
     private Gender gender;
+    private String address;
     private boolean activeStatus;
     private ResponseApplicationUserDTO applicationUser;
 
