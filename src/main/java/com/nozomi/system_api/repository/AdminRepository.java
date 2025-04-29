@@ -12,4 +12,7 @@ public interface AdminRepository extends JpaRepository<Admin, String> {
 
     Optional<Admin> findAdminByApplicationUser_PhoneNumber(String applicationUserPhoneNumber);
 
+    Optional<Admin> findAdminByApplicationUser_UserId(String applicationUserUserId);
+
+
 }
