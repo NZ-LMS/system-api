@@ -13,7 +13,7 @@ import java.util.Date;
 @Setter
 @Builder
 @Entity
-@Table(name = "registration")
+@Table(name = "enrollment")
 public class Enrollment {
 
     @Id

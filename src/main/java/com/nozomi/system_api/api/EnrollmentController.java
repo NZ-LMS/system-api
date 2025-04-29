@@ -1,0 +1,56 @@
+package com.nozomi.system_api.api;
+
+import com.nozomi.system_api.dto.request.RequestEnrollmentDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginatedEnrollmentDTO;
+import com.nozomi.system_api.entity.Enrollment;
+import com.nozomi.system_api.service.EnrollmentService;
+import com.nozomi.system_api.util.StandardResponseDTO;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/test/enrollment")
+@RequiredArgsConstructor
+public class EnrollmentController {
+    private final EnrollmentService enrollmentService;
+
+    @PostMapping
+    public ResponseEntity<StandardResponseDTO> createEnrollment(
+            @RequestBody RequestEnrollmentDTO dto,
+            @RequestParam String studentId,
+            @RequestParam String intakeId
+    ){
+        enrollmentService.createEnrollment(dto,studentId,intakeId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(201,"Enrollment Create Successfully",null),
+                HttpStatus.CREATED
+        );
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<StandardResponseDTO> getAllEnrollments(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "1") int size
+    ){
+        PaginatedEnrollmentDTO allEnrollments = enrollmentService.getAllEnrollments(page, size);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(200,"All Enrollments Data",allEnrollments),
+                HttpStatus.OK
+        );
+    }
+
+    @PatchMapping("/{enrollmentId}")
+    public ResponseEntity<StandardResponseDTO> changeActiveStatus(
+            @PathVariable String enrollmentId
+    ){
+        enrollmentService.changeActiveStatus(enrollmentId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(201,"Status Updated",null),
+                HttpStatus.CREATED
+        );
+    }
+}
