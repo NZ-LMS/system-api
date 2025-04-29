@@ -83,8 +83,8 @@ public class StudentController {
                 );
     }
 
-    @PutMapping
-    public ResponseEntity<StandardResponseDTO> updateStudent(@Valid @RequestBody RequestStudentDTO dto, String studentId) {
+    @PutMapping("/{studentId}")
+    public ResponseEntity<StandardResponseDTO> updateStudent(@Valid @RequestBody RequestStudentDTO dto, @PathVariable String studentId) {
         studentService.update(dto,studentId);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
