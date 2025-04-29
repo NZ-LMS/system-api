@@ -1,11 +1,15 @@
 package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.dto.request.RequestCourseStageDTO;
+import com.nozomi.system_api.dto.response.ResponseClientCourseStageDTO;
+import com.nozomi.system_api.dto.response.ResponseClientCourseStageLessonDTO;
+import com.nozomi.system_api.dto.response.ResponseClientCourseStageTypeDTO;
 import com.nozomi.system_api.dto.response.ResponseCourseStageDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateResponseCourseStageDTO;
 import com.nozomi.system_api.entity.Course;
 import com.nozomi.system_api.entity.CourseContentType;
 import com.nozomi.system_api.entity.CourseStage;
+import com.nozomi.system_api.entity.CourseStageContent;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.CourseRepository;
 import com.nozomi.system_api.repository.CourseContentTypeRepository;
@@ -19,8 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -77,6 +80,60 @@ public class CourseStageServiceImpl implements CourseStageService {
         courseStageRepository.saveAll(updatedStageList);
 
 
+    }
+
+    @Override
+    public List<ResponseClientCourseStageTypeDTO> getAllStagesWithData(String courseId) {
+        if (courseId.isEmpty()) throw new EntryNotFoundException("Course id not found");
+
+        List<CourseContentType> allTypes = courseContentTypeRepository.findAll();
+
+        List<ResponseClientCourseStageTypeDTO> responseClientCourseStageTypeDTOS = new ArrayList<>();
+
+        for (CourseContentType s:allTypes){
+            List<CourseStage> allData
+                    = courseStageRepository.findAllByCoursePropertyIdAndCourseContentTypePropertyIdAndActiveStatusOrderByOrderIndexAsc(courseId,s.getPropertyId(),true);
+
+                responseClientCourseStageTypeDTOS.add(
+                        ResponseClientCourseStageTypeDTO.builder()
+                                .contentType(s.getType())
+                                .stages(convertToResponseCourseStageDTO(allData))
+                                .build()
+                );
+        }
+        return responseClientCourseStageTypeDTOS;
+    }
+
+    private List<ResponseClientCourseStageDTO> convertToResponseCourseStageDTO(List<CourseStage> allData){
+        List<ResponseClientCourseStageDTO> list = new ArrayList<>();
+        for (CourseStage s:allData){
+            list.add(
+                    ResponseClientCourseStageDTO.builder()
+                            .title(s.getTitle())
+                            .description(s.getDescription())
+                            .orderIndex(s.getOrderIndex())
+                            .lessons(convertToResponseCourseStageLesson(s.getContentHashSet()))
+                            .build()
+            );
+        }
+        return list;
+    }
+
+    private List<ResponseClientCourseStageLessonDTO> convertToResponseCourseStageLesson(Set<CourseStageContent> contentHashSet){
+        List<ResponseClientCourseStageLessonDTO> list = new ArrayList<>();
+        for (CourseStageContent c:contentHashSet){
+            if (c.getActiveStatus()){
+                list.add(
+                        ResponseClientCourseStageLessonDTO.builder()
+                                .title(c.getTitle())
+                                .description(c.getDescription())
+                                .orderIndex(c.getOrderIndex())
+                                .build()
+                );
+            }
+        }
+        list.sort(Comparator.comparing(ResponseClientCourseStageLessonDTO::getOrderIndex));
+        return list;
     }
 
     @Override
