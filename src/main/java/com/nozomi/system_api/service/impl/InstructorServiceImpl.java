@@ -68,6 +68,11 @@ public class InstructorServiceImpl implements InstructorService {
     }
 
     @Override
+    public Long totalInstructorCount() {
+        return instructorRepository.count();
+    }
+
+    @Override
     public ResponseInstructorDTO findById(String instructorId) {
         Instructor instructor = instructorRepository.findById(instructorId)
                 .orElseThrow(() -> new EntryNotFoundException("Instructor not found: " + instructorId));
