@@ -25,10 +25,9 @@ public class RequestLessonAssignmentDTO {
 
     private int passValue;
 
-    private boolean backwardAvailable;
+    private Boolean backwardAvailable;
 
-    private boolean halfMarksForMultipleAnswers;
+    private Boolean halfMarksForMultipleAnswers;
 
-    @NotNull(message = "status type must not be empty")
-    private LessonAssignmentStatusTypes statusType; // UPCOMING, PENDING, ACTIVATED, CLOSED
+    private Boolean finalAssignment;
 }

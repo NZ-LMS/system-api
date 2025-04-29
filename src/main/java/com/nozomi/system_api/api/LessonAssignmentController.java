@@ -29,6 +29,22 @@ public class LessonAssignmentController {
         );
     }
 
+    @PutMapping("/{assignmentId}")
+    public ResponseEntity<StandardResponseDTO> updateAssignment(
+            @RequestBody RequestLessonAssignmentDTO dto,
+            @PathVariable String assignmentId
+    ){
+        lessonAssignmentService.updateAssignment(dto,assignmentId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        201,
+                        "Assignment Updated Successfully",
+                        null
+                ),
+                HttpStatus.CREATED
+        );
+    }
+
     @PatchMapping
     public ResponseEntity<StandardResponseDTO> changeStatus(
             @Valid @RequestParam LessonAssignmentStatusTypes statusType,

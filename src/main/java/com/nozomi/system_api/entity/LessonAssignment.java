@@ -31,10 +31,13 @@ public class LessonAssignment {
     private int passValue;
 
     @Column(name = "backward_available",nullable = false, columnDefinition = "TINYINT")
-    private boolean backwardAvailable;
+    private Boolean backwardAvailable;
 
     @Column(name = "half_marks_for_multiple_aswers", columnDefinition = "TINYINT")
-    private boolean halfMarksForMultipleAnswers;
+    private Boolean halfMarksForMultipleAnswers;
+
+    @Column(name = "is_final_assignment", columnDefinition = "TINYINT")
+    private Boolean finalAssignment;
 
     @Column(name = "order_index",nullable = false, columnDefinition = "BIGINT")
     private long orderIndex;
