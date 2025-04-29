@@ -1,7 +1,9 @@
 package com.nozomi.system_api.api;
 
+import com.nozomi.system_api.dto.request.RequestAdminDTO;
 import com.nozomi.system_api.dto.request.RequestApplicationUserByAdminDTO;
 import com.nozomi.system_api.dto.request.RequestUpdateApplicationUserDTO;
+import com.nozomi.system_api.service.AdminService;
 import com.nozomi.system_api.service.ApplicationUserService;
 import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
@@ -11,10 +13,11 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/admin")
+@RequestMapping("/api/v1/test/admin")
 public class AdminController {
 
     private final ApplicationUserService applicationUserService;
+    private final AdminService adminService;
 
     @PostMapping("/create/user")
     public ResponseEntity<StandardResponseDTO> createUserByAdmin(@RequestBody RequestApplicationUserByAdminDTO dto) {
@@ -73,6 +76,35 @@ public class AdminController {
                                 .build()
                 );
     }
+
+    @PutMapping("/{adminId}")
+    public ResponseEntity<StandardResponseDTO> updateSystemAdmin(@RequestBody RequestAdminDTO dto, @PathVariable String adminId){
+        adminService.update(dto,adminId);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(201)
+                                .message("Admin user updated")
+                                .data(null)
+                                .build()
+                );
+    }
+
+    @PatchMapping("/change-admin-user-status/{adminId}")
+    public ResponseEntity<StandardResponseDTO> changeSystemAdminStatus(@PathVariable String adminId){
+        adminService.changeStatus(adminId);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(201)
+                                .message("Admin user updated")
+                                .data(null)
+                                .build()
+                );
+    }
+
 
     @PostMapping("/role/assign")
     public ResponseEntity<StandardResponseDTO> changeUserRoleOfApplicationUser(@RequestParam String roleId, @RequestParam String userId, @RequestParam boolean active) {
