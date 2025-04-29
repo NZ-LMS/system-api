@@ -21,11 +21,17 @@ public class IntakeInstallment {
     @Column(name = "installment_number", nullable = false)
     private int installmentNumber;
 
-    @Column(name = "due_date", nullable = false)
-    private LocalDate dueDate;
+    @Column(name = "start_date", nullable = false)
+    private LocalDate startDate;
+
+    @Column(name = "end_date", nullable = false)
+    private LocalDate endDate;
 
     @Column(name = "amount", precision = 10, scale = 2, nullable = false)
     private BigDecimal amount;
+
+    @Column(name = "status", columnDefinition = "TINYINT")
+    private boolean status;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "intake_id", referencedColumnName = "property_id", nullable = false)
