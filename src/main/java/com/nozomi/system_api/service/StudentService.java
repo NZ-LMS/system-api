@@ -15,10 +15,11 @@ public interface StudentService {
     void changeStatus(String studentId);
 
     Long count(String searchText);
-    int countStudentByActiveState(boolean active);
+    long countStudentByActiveState(boolean active);
     ResponseStudentDTO findById(String studentId);
     PaginateStudentDTO findByIntakeId(String intakeId,int pageNumber, int pageSize);
     PaginateStudentDTO findAll(String searchText, int pageNumber, int pageSize);
+
 
 
 }

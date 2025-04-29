@@ -17,6 +17,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -38,7 +39,26 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public void update(RequestStudentDTO studentDTO, String studentId) {
-        studentRepository.findById(studentId).orElseThrow(() -> new EntryNotFoundException(String.format("student with id (%s) not found", studentId)));
+        Student selectedStudent = studentRepository.findById(studentId).orElseThrow(() -> new EntryNotFoundException(String.format("student with id (%s) not found", studentId)));
+        Optional<Student> studentByNic = studentRepository.findStudentByNic(studentDTO.getNic());
+        Optional<Student> adminByApplicationUserPhoneNumber = studentRepository.findStudentByApplicationUser_PhoneNumber(studentDTO.getPhoneNumber());
+
+
+        if (studentByNic.isPresent() && (selectedStudent.getNic() != null && !selectedStudent.getNic().equals(studentDTO.getNic()))) throw new DuplicateEntryException(String.format("student with nic (%s) is exists", studentDTO.getNic()));
+
+        if (adminByApplicationUserPhoneNumber.isPresent() && (selectedStudent.getApplicationUser().getPhoneNumber() != null && !selectedStudent.getApplicationUser().getPhoneNumber().equals(studentDTO.getPhoneNumber())))
+            throw new DuplicateEntryException(String.format("Admin with phone (%s) is exists", studentDTO.getPhoneNumber()));
+
+        selectedStudent.getApplicationUser().setPhoneNumber(studentDTO.getPhoneNumber());
+        selectedStudent.getApplicationUser().setCountryCode(studentDTO.getCountryCode());
+        selectedStudent.getApplicationUser().setFullName(studentDTO.getFullName());
+        selectedStudent.setNic(studentDTO.getNic());
+        selectedStudent.setDob(studentDTO.getDob());
+        selectedStudent.setDisplayName(studentDTO.getDisplayName());
+        selectedStudent.setGender(studentDTO.getGender());
+        selectedStudent.setAddress(studentDTO.getAddress());
+
+
     }
 
     @Override
@@ -50,7 +70,10 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public void changeStatus(String studentId) {
+        Student selectedStudent = studentRepository.findById(studentId).orElseThrow(() -> new EntryNotFoundException(String.format("Student %s not found", studentId)));
 
+        selectedStudent.setActiveState(!selectedStudent.getActiveState());
+        studentRepository.save(selectedStudent);
     }
 
     @Override
@@ -59,7 +82,7 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
-    public int countStudentByActiveState(boolean active) {
+    public long countStudentByActiveState(boolean active) {
         return studentRepository.countStudentByActiveState(active);
     }
 
@@ -111,6 +134,7 @@ public class StudentServiceImpl implements StudentService {
                 .gender(student.getGender())
                 .userId(student.getApplicationUser().getUserId())
                 .dob(student.getDob())
+                .address(student.getAddress())
                 .applicationUser(mapToResponseApplicationUserDTO(applicationUser))
                 .build();
     }
@@ -132,4 +156,6 @@ public class StudentServiceImpl implements StudentService {
                                 .build()).toList())
                 .build();
     }
+
+
 }
