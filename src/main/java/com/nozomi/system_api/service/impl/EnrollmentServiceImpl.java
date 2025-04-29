@@ -66,7 +66,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 .map(this::convertToResponseEnrollmentDTO)
                 .collect(Collectors.toList());
         return PaginatedEnrollmentDTO.builder()
-                .count(all.getTotalElements())
+                .count(enrollmentRepo.findAllCount())
                 .dataList(allEnrollments)
                 .build();
     }

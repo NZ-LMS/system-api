@@ -6,6 +6,7 @@ import lombok.*;
 
 import java.time.Instant;
 import java.util.Date;
+import java.util.List;
 
 @Setter
 @Getter
@@ -45,5 +46,8 @@ public class CourseStageContent {
     @ManyToOne
     @JoinColumn(name = "course_stage_id", nullable = false)
     private CourseStage courseStage;
+
+    @OneToMany(mappedBy = "lesson", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<LessonAssignment> lessonAssignments;
 
 }
