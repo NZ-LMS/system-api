@@ -4,10 +4,7 @@ import com.nozomi.system_api.entity.enums.CourseLevel;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDate;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -33,9 +30,6 @@ public class Course {
     @Column(name = "duration", nullable = false)
     private int duration; // Duration in hours or weeks or months
 
-    @Column(name = "price", precision = 10, scale = 2)
-    private BigDecimal price;
-
     @Column(name = "active_status", nullable = false, columnDefinition = "TINYINT")
     private Boolean activeStatus;
 
@@ -47,6 +41,9 @@ public class Course {
 
     @Column(name = "updated_at")
     private Instant updatedAt;
+
+    @Column(name = "assigment_count")
+    private int assigmentCount;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "course_level", nullable = false)
