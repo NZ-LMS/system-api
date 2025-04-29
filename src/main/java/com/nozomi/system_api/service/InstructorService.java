@@ -15,6 +15,7 @@ public interface InstructorService {
     void delete(String instructorId);
     void changeStatus(String instructorId);
 
+    Long totalInstructorCount();
     ResponseInstructorDTO findById(String instructorId);
     ResponseInstructorDTO findByApplicationUserId(String userId);
     PaginateResponseInstructorDTO findAll(String searchText, int pageNumber, int pageSize);
