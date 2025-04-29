@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/admin")
+@RequestMapping("/api/v1/test/admin")
 public class AdminController {
 
     private final ApplicationUserService applicationUserService;
@@ -73,6 +73,19 @@ public class AdminController {
                                 .code(201)
                                 .message("Admin users found")
                                 .data(applicationUserService.findAllByRole("ADMIN"))
+                                .build()
+                );
+    }
+
+    @GetMapping("/{userId}")
+    public ResponseEntity<StandardResponseDTO> getSystemAdminByAdmin(@PathVariable String userId) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(201)
+                                .message("Admin user found")
+                                .data(adminService.getByApplicationUserId(userId))
                                 .build()
                 );
     }
