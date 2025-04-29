@@ -8,6 +8,7 @@ import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.core.client.config.ClientOverrideConfiguration;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 
 import java.time.Duration;
 
@@ -49,6 +50,15 @@ public class S3Config {
                 .region(Region.of(region))
                 .credentialsProvider(credentialsProvider())
                 .overrideConfiguration(clientOverrideConfiguration)
+                .build();
+    }
+
+    @Bean
+    public S3Presigner s3Presigner() {
+        Region awsRegion = Region.of(region);
+        return S3Presigner.builder()
+                .region(awsRegion)
+                .credentialsProvider(credentialsProvider())
                 .build();
     }
 

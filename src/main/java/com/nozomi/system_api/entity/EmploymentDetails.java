@@ -29,4 +29,6 @@ public class EmploymentDetails {
 
     @Column(name = "active_status", length = 20, columnDefinition = "TINYINT")
     private Boolean activeStatus = true;
+
+
 }

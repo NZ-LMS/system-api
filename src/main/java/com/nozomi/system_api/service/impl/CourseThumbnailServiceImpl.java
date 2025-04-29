@@ -54,7 +54,9 @@ public class CourseThumbnailServiceImpl implements CourseThumbnailService {
     }
 
     @Override
-    public void delete(String courseId) {}
+    public void delete(String courseId) {
+
+    }
 
     @Override
     public ResponseCourseThumbnailDTO findByCourseId(String courseId) {return null;}
@@ -81,7 +83,7 @@ public class CourseThumbnailServiceImpl implements CourseThumbnailService {
                 create(file, courseId);
             }
         }catch (SQLException e){
-            throw new InternalServerException("Error while create an image");
+            throw new InternalServerException("Error while update an image");
         }
 
 

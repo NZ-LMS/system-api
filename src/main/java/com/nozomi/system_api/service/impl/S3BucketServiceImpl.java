@@ -2,18 +2,22 @@ package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.exception.AmazonS3ServiceException;
 import com.nozomi.system_api.service.S3BucketService;
+import com.nozomi.system_api.util.ResourceNameGenerator;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.*;
+import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 
 @Service
 @RequiredArgsConstructor
 public class S3BucketServiceImpl implements S3BucketService {
 
     private final S3Client s3Client;
+    private final ResourceNameGenerator resourceNameGenerator;
+    private final S3Presigner s3Presigner;
 
     private static final Logger logger = LoggerFactory.getLogger(S3BucketServiceImpl.class);
 
@@ -35,6 +39,11 @@ public class S3BucketServiceImpl implements S3BucketService {
 
         }
 
+    }
+
+    @Override
+    public String generatePresignedUrl(String fileName, String contentType, String bucketName) {
+      return "";
     }
 
 

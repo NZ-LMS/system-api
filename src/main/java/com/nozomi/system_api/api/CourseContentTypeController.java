@@ -1,7 +1,6 @@
 package com.nozomi.system_api.api;
 
 import com.nozomi.system_api.dto.response.ResponseCourseContentTypeDTO;
-import com.nozomi.system_api.entity.CourseContentType;
 import com.nozomi.system_api.service.CourseContentTypeService;
 import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
