@@ -77,6 +77,19 @@ public class AdminController {
                 );
     }
 
+    @GetMapping("/{userId}")
+    public ResponseEntity<StandardResponseDTO> getSystemAdminByAdmin(@PathVariable String userId) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(201)
+                                .message("Admin user found")
+                                .data(adminService.getByApplicationUserId(userId))
+                                .build()
+                );
+    }
+
     @PutMapping("/{adminId}")
     public ResponseEntity<StandardResponseDTO> updateSystemAdmin(@RequestBody RequestAdminDTO dto, @PathVariable String adminId){
         adminService.update(dto,adminId);

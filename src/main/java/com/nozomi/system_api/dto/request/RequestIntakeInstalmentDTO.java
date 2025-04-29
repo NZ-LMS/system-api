@@ -12,6 +12,8 @@ import java.time.LocalDate;
 @NoArgsConstructor
 public class RequestIntakeInstalmentDTO {
 
+    private String installmentId;
+
     private int installmentNumber;
 
     private LocalDate startDate;
@@ -20,6 +22,5 @@ public class RequestIntakeInstalmentDTO {
 
     private BigDecimal amount;
 
-    private String intakeId;
 
 }
