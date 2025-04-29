@@ -16,9 +16,17 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class RequestStudentDTO {
 
-    @NotBlank(message = "User id is required")
+    @NotBlank(message = "userId required")
     private String userId;
 
+    @NotBlank(message = "phoneNumber required")
+    private String phoneNumber;
+
+    @NotBlank(message = "country code required")
+    private String countryCode;
+
+    @NotBlank(message = "fullName required")
+    private String fullName;
     @NotBlank(message = "Display name is required")
     private String displayName;
 
@@ -34,5 +42,8 @@ public class RequestStudentDTO {
 
     @NotNull(message = "Gender is required")
     private Gender gender;
+
+    @NotNull(message = "Address is required")
+    private String address;
     
 }
