@@ -66,6 +66,9 @@ public class ApplicationUser {
     @OneToOne(mappedBy = "applicationUser", cascade = CascadeType.ALL, orphanRemoval = true)
     private Instructor instructor;
 
+    @OneToOne(mappedBy = "applicationUser", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Admin admin;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name="user_has_user_role",
             joinColumns = @JoinColumn(name="user_id"),
