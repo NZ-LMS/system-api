@@ -52,6 +52,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
     private final ApplicationUserRepository applicationUserRepository;
     private final ApplicationUserAvatarRepository applicationUserAvatarRepository;
     private final InstructorRepository instructorRepository;
+    private final AdminRepository adminRepository;
     private final StudentRepository studentRepository;
     private final UserRoleRepository userRoleRepository;
     private final PasswordEncoder passwordEncoder;
@@ -332,9 +333,9 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                     Student.builder()
                             .propertyId(UUID.randomUUID().toString())
                             .applicationUser(savedUser)
-                            .displayName(dto.getFullName())
+                            .displayName(savedUser.getFullName())
                             .activeState(true)
-                            .email(dto.getUsername())
+                            .email(savedUser.getUsername())
                             .build()
             );
         }
@@ -344,6 +345,19 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                             .propertyId(UUID.randomUUID().toString())
                             .displayName(savedUser.getFullName())
                             .applicationUser(savedUser)
+                            .email(savedUser.getUsername())
+                            .employmentDetails(EmploymentDetails.builder().activeStatus(true).build())
+                            .build()
+            );
+        }
+
+        if (dto.getRole().equals("ADMIN")) {
+            adminRepository.save(
+                    Admin.builder()
+                            .propertyId(UUID.randomUUID().toString())
+                            .displayName(savedUser.getFullName())
+                            .applicationUser(savedUser)
+                            .email(savedUser.getUsername())
                             .employmentDetails(EmploymentDetails.builder().activeStatus(true).build())
                             .build()
             );
