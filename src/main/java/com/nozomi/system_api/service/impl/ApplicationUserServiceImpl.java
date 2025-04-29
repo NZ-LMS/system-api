@@ -109,7 +109,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
         Set<UserRole> selectedRoles = new HashSet<>();
         selectedRoles.add(userRoleRepository.findByRoleName("ADMIN").orElseThrow(() -> new EntryNotFoundException("admin role not found")));
 
-        applicationUserRepository.save(
+        ApplicationUser savedUser = applicationUserRepository.save(
                 ApplicationUser.builder()
                         .userId(UUID.randomUUID().toString())
                         .username("hasikasandaruwan@nozomi.com")
@@ -124,6 +124,18 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                         .isCredentialsNonExpired(true)
                         .isEnabled(true).build()
         );
+
+        adminRepository.save(
+                Admin.builder()
+                        .propertyId(UUID.randomUUID().toString())
+                        .displayName(savedUser.getFullName())
+                        .applicationUser(savedUser)
+                        .email(savedUser.getUsername())
+                        .employmentDetails(EmploymentDetails.builder().activeStatus(true).build())
+                        .build()
+        );
+
+
     }
 
     @Override
