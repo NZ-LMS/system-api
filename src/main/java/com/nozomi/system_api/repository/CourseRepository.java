@@ -17,4 +17,5 @@ public interface CourseRepository extends JpaRepository<Course, String> {
     int countCourses(@Param("searchText") String searchText);
 
 
+
 }
