@@ -1,0 +1,27 @@
+package com.nozomi.system_api.repository;
+
+import com.nozomi.system_api.entity.CourseStage;
+import com.nozomi.system_api.entity.CourseStageContent;
+import com.nozomi.system_api.entity.LessonAssignment;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface LessonAssignmentRepository extends JpaRepository<LessonAssignment, String> {
+
+    @Query(value = "SELECT COUNT(property_id) FROM lesson_assignment WHERE lesson_id = ?1",nativeQuery = true)
+    Long findAllCount(String lessonId);
+
+
+    @Query("SELECT COALESCE(MAX(cs.orderIndex), 0) FROM LessonAssignment cs WHERE cs.lesson.propertyId = :lessonId")
+    int getLastLessonAssignmentNumber(@Param("lessonId") String lessonId);
+    Page<LessonAssignment> findByLessonPropertyIdOrderByOrderIndexAsc(String lessonId, Pageable pageable);
+
+    List<LessonAssignment> findByLessonAndOrderIndexGreaterThanOrderByOrderIndex(CourseStageContent courseStageContent, int orderIndexIsGreaterThan);
+}

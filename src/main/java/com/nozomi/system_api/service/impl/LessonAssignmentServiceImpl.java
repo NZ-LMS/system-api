@@ -1,0 +1,133 @@
+package com.nozomi.system_api.service.impl;
+
+import com.nozomi.system_api.dto.request.RequestLessonAssignmentDTO;
+import com.nozomi.system_api.dto.response.*;
+import com.nozomi.system_api.dto.response.paginate.PaginatedLessonAssignmentDTO;
+import com.nozomi.system_api.entity.*;
+import com.nozomi.system_api.entity.enums.LessonAssignmentStatusTypes;
+import com.nozomi.system_api.exception.DuplicateEntryException;
+import com.nozomi.system_api.exception.EntryNotFoundException;
+import com.nozomi.system_api.repository.*;
+import com.nozomi.system_api.service.LessonAssignmentService;
+import com.nozomi.system_api.util.FileDataHandler;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class LessonAssignmentServiceImpl implements LessonAssignmentService {
+    private final LessonAssignmentRepository lessonAssignmentRepo;
+    private final CourseStageContentRepository courseStageContentRepository;
+    private final AssignmentQuestionRepository assignmentQuestionRepository;
+    private final AssignmentSubQuestionRepository assignmentSubQuestionRepository;
+    private final AssignmentQuestionImageRepository assignmentQuestionImageRepository;
+    private final AssignmentQuestionAudioRepository assignmentQuestionAudioRepository;
+    private final AssignmentQuestionAnswerRepository assignmentQuestionAnswerRepository;
+    private final FileDataHandler fileDataHandler;
+
+    @Override
+    public void createAssignment(RequestLessonAssignmentDTO dto, String lessonId) {
+        if (dto == null) throw new EntryNotFoundException("Assignment Data Not Found");
+
+        Optional<CourseStageContent> selectedLesson = courseStageContentRepository.findById(lessonId);
+        if (selectedLesson.isEmpty()) throw new EntryNotFoundException("Lesson Data Not Found");
+
+        LessonAssignment newAssignment = LessonAssignment.builder()
+                .propertyId(UUID.randomUUID().toString())
+                .title(dto.getTitle())
+                .description(dto.getDescription())
+                .time(dto.getTime())
+                .passValue(dto.getPassValue())
+                .backwardAvailable(dto.isBackwardAvailable())
+                .halfMarksForMultipleAnswers(dto.isHalfMarksForMultipleAnswers())
+                .orderIndex(generateLessonAssignmentNumber(lessonId))
+                .statusType(dto.getStatusType())
+                .lesson(selectedLesson.get())
+                .build();
+
+        lessonAssignmentRepo.save(newAssignment);
+    }
+
+    @Override
+    public void changeStatus(LessonAssignmentStatusTypes statusType, String assignmentId) {
+        if (statusType == null) throw new EntryNotFoundException("StatusType Not Found");
+        if (assignmentId.isEmpty()) throw new EntryNotFoundException("Assignment Id not found");
+
+        Optional<LessonAssignment> selectedAssignment = lessonAssignmentRepo.findById(assignmentId);
+        if (selectedAssignment.isEmpty()) throw new EntryNotFoundException("Assignment Data Not Found");
+
+        LessonAssignment lessonAssignment = selectedAssignment.get();
+        if (statusType == lessonAssignment.getStatusType())
+            throw new DuplicateEntryException(String.format("Already Changed To %s", lessonAssignment.getStatusType()));
+        lessonAssignment.setStatusType(statusType);
+
+        lessonAssignmentRepo.save(lessonAssignment);
+    }
+
+    @Override
+    public void deleteAssignment(String assignmentId) {
+        if (assignmentId.isEmpty()) throw new EntryNotFoundException("Assignment Id Not Found");
+
+        Optional<LessonAssignment> selectedAssignment = lessonAssignmentRepo.findById(assignmentId);
+        if (selectedAssignment.isEmpty()) throw new EntryNotFoundException("Assignment Not Found");
+
+        long orderIndex = selectedAssignment.get().getOrderIndex();
+        CourseStageContent courseStageContent = selectedAssignment.get().getLesson();
+
+        lessonAssignmentRepo.deleteById(assignmentId);
+
+        List<LessonAssignment> updatedLessonAssignmentList = lessonAssignmentRepo.findByLessonAndOrderIndexGreaterThanOrderByOrderIndex(courseStageContent, Math.toIntExact(orderIndex)).stream().peek(lessonAssignment -> lessonAssignment.setOrderIndex(lessonAssignment.getOrderIndex() - 1)).toList();
+
+        lessonAssignmentRepo.saveAll(updatedLessonAssignmentList);
+    }
+
+    @Override
+    public PaginatedLessonAssignmentDTO getAllByLessonId(String lessonId, int page, int size) {
+        if (size < 1) throw new EntryNotFoundException("Page Size Must Not Be Less Than 1");
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<LessonAssignment> allAssignments = lessonAssignmentRepo.findByLessonPropertyIdOrderByOrderIndexAsc(lessonId,pageable);
+
+        return PaginatedLessonAssignmentDTO.builder()
+                .count(lessonAssignmentRepo.findAllCount(lessonId))
+                .dataList(
+                        convertToLessonAssignment(allAssignments)
+                )
+                .build();
+    }
+
+    private List<ResponseLessonAssignmentDTO> convertToLessonAssignment(Page<LessonAssignment> allAssignments) {
+        List<ResponseLessonAssignmentDTO> finalList = new ArrayList<>();
+        for (LessonAssignment l : allAssignments) {
+            ResponseLessonAssignmentDTO assignment = ResponseLessonAssignmentDTO.builder()
+                    .propertyId(l.getPropertyId())
+                    .title(l.getTitle())
+                    .description(l.getDescription())
+                    .time(l.getTime())
+                    .passValue(l.getPassValue())
+                    .backwardAvailable(l.isBackwardAvailable())
+                    .halfMarksForMultipleAnswers(l.isHalfMarksForMultipleAnswers())
+                    .orderIndex(l.getOrderIndex())
+                    .statusType(l.getStatusType())
+                    .build();
+
+            finalList.add(assignment);
+        }
+        return finalList;
+    }
+
+    private int generateLessonAssignmentNumber(String lessonId) {
+        int last = lessonAssignmentRepo.getLastLessonAssignmentNumber(lessonId);
+        return last + 1;
+    }
+
+}
