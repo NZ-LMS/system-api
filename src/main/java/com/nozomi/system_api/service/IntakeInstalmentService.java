@@ -8,8 +8,8 @@ import java.util.List;
 
 public interface IntakeInstalmentService {
 
-    void create (RequestIntakeInstalmentDTO requestIntakeInstalmentDTO);
-    void update (RequestIntakeInstalmentDTO requestIntakeInstalmentDTO, String installmentId);
+    void create (List<RequestIntakeInstalmentDTO> requestIntakeInstalmentDTOS, String intakeId);
+    void update (List<RequestIntakeInstalmentDTO> dtos, String intakeId);
     void delete (String installmentId);
     void changeStatus(String installmentId);
 

@@ -1,3 +1,4 @@
+
 package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.dto.request.RequestIntakeInstalmentDTO;
@@ -14,7 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -27,44 +27,69 @@ public class IntakeInstalmentServiceImpl implements IntakeInstalmentService {
     private final IntakeRepository intakeRepo;
 
     @Override
-    public void create(RequestIntakeInstalmentDTO dto) {
-        Intake intake = intakeRepo.findById(dto.getIntakeId())
-                .orElseThrow(() -> new EntryNotFoundException("Intake not found"));
-
-        if (!intake.isInstallmentEnabled()) throw new BadRequestException("Intake not allow for installment options");
-
-        BigDecimal existingTotal = installmentRepo.getTotalAmountByIntakeId(dto.getIntakeId());
-        BigDecimal newTotal = existingTotal.add(dto.getAmount());
-
-        if (newTotal.compareTo(intake.getPrice()) > 0) throw new BadRequestException("Total installment amount exceeds the intake price!");
+    public void create(List<RequestIntakeInstalmentDTO> dtos, String intakeId) {
 
 
-        IntakeInstallment installment = mapToIntakeInstallment(dto, intake);
-        installmentRepo.save(installment);
+        if (dtos == null || dtos.isEmpty()) {
+            throw new BadRequestException("No installment data provided.");
+        }
+
+        Intake intake = intakeRepo.findById(intakeId)
+                .orElseThrow(() -> new EntryNotFoundException("Intake with ID [" + intakeId + "] not found."));
+
+        if (!intake.isInstallmentEnabled()) {
+            throw new BadRequestException("Installments are not enabled for this intake.");
+        }
+
+        BigDecimal totalInstallmentAmount = dtos.stream()
+                .map(RequestIntakeInstalmentDTO::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        validateTotalAmountDoesNotExceedIntakePrice(totalInstallmentAmount, intake.getPrice());
+
+        List<IntakeInstallment> installments = dtos.stream()
+                .map(dto -> mapToIntakeInstallment(dto, intake))
+                .toList();
+
+        installmentRepo.saveAll(installments);
+
     }
 
     @Override
-    public void update(RequestIntakeInstalmentDTO dto, String installmentId) {
+    public void update(List<RequestIntakeInstalmentDTO> dtos, String intakeId) {
+        if (dtos == null || dtos.isEmpty()) {
+            throw new BadRequestException("No installment data provided.");
+        }
 
-        Intake intake = intakeRepo.findById(dto.getIntakeId())
-                .orElseThrow(() -> new EntryNotFoundException("Intake not found"));
+        Intake intake = intakeRepo.findById(intakeId)
+                .orElseThrow(() -> new EntryNotFoundException("Intake with ID [" + intakeId + "] not found."));
 
-        IntakeInstallment installment = installmentRepo.findById(installmentId)
-                .orElseThrow(() -> new EntryNotFoundException("Installment not found"));
+        if (!intake.isInstallmentEnabled()) {
+            throw new BadRequestException("Installments are not enabled for this intake.");
+        }
 
-        BigDecimal existingTotal = installmentRepo.getTotalAmountByIntakeId(dto.getIntakeId());
-        BigDecimal valueAfterSub = existingTotal.subtract(installment.getAmount());
+        // Validate total does not exceed intake price
+        BigDecimal totalInstallmentAmount = dtos.stream()
+                .map(RequestIntakeInstalmentDTO::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        if (valueAfterSub.add(dto.getAmount()).compareTo(intake.getPrice()) > 0)  throw new BadRequestException("Total installment amount exceeds the intake price!");
+        validateTotalAmountDoesNotExceedIntakePrice(totalInstallmentAmount, intake.getPrice());
 
+        List<IntakeInstallment> updatedInstallments = dtos.stream().map(dto -> {
+            IntakeInstallment existing = installmentRepo.findById(dto.getInstallmentId())
+                    .orElseThrow(() -> new EntryNotFoundException("Installment with ID [" + dto.getInstallmentId() + "] not found."));
 
-        installment.setInstallmentNumber(dto.getInstallmentNumber());
-        installment.setStartDate(dto.getStartDate());
-        installment.setEndDate(dto.getEndDate());
-        installment.setAmount(dto.getAmount());
+            existing.setInstallmentNumber(dto.getInstallmentNumber());
+            existing.setStartDate(dto.getStartDate());
+            existing.setEndDate(dto.getEndDate());
+            existing.setAmount(dto.getAmount());
+            // You can update status too if needed, but usually we leave it unchanged unless explicitly updated
+            return existing;
+        }).toList();
 
-        installmentRepo.save(installment);
+        installmentRepo.saveAll(updatedInstallments);
     }
+
 
     @Override
     public void delete(String installmentId) {
@@ -133,6 +158,12 @@ public class IntakeInstalmentServiceImpl implements IntakeInstalmentService {
                 .status(installment.isStatus())
                 .intakeId(installment.getIntake().getPropertyId())
                 .build();
+    }
+
+    private void validateTotalAmountDoesNotExceedIntakePrice(BigDecimal total, BigDecimal price) {
+        if (total.compareTo(price) > 0) {
+            throw new BadRequestException("Total installment amount (" + total + ") exceeds the intake price (" + price + ").");
+        }
     }
 }
 
