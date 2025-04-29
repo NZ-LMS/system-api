@@ -343,18 +343,22 @@ public class CourseServiceImpl implements CourseService {
 
             Intake latestIntake = intakeRepository.findTopByOrderByIntakeStartDateDesc();
 
-            List<ResponseIntakeHasInstructorDTO> instructors = instructorIntakeAssignationRepository
-                    .findAllByIntakePropertyId(latestIntake.getPropertyId())
-                    .stream()
-                    .map(assignation -> {
-                        Instructor instructor = assignation.getInstructor();
-                        return ResponseIntakeHasInstructorDTO.builder()
-                                .instructorId(instructor.getPropertyId())
-                                .instructorName(instructor.getDisplayName())
-                                .email(instructor.getEmail())
-                                .build();
-                    })
-                    .toList();
+            List<ResponseIntakeHasInstructorDTO> instructors = null;
+
+            if (latestIntake != null) {
+                instructors = instructorIntakeAssignationRepository
+                        .findAllByIntakePropertyId(latestIntake.getPropertyId())
+                        .stream()
+                        .map(assignation -> {
+                            Instructor instructor = assignation.getInstructor();
+                            return ResponseIntakeHasInstructorDTO.builder()
+                                    .instructorId(instructor.getPropertyId())
+                                    .instructorName(instructor.getDisplayName())
+                                    .email(instructor.getEmail())
+                                    .build();
+                        })
+                        .toList();
+            }
 
             return ResponseCourseDTO.builder()
                     .propertyId(course.getPropertyId())
@@ -378,7 +382,8 @@ public class CourseServiceImpl implements CourseService {
 //                            .orderIndex(courseStage.getOrderIndex())
 //                            .build()).collect(Collectors.toList()))
                     .intakes(responseIntakeDTOS)
-                    .latestIntake(ResponseIntakeDTO.builder()
+                    .latestIntake(
+                            latestIntake != null ? ResponseIntakeDTO.builder()
                             .propertyId(latestIntake.getPropertyId())
                             .name(latestIntake.getName())
                             .intakeNumber(latestIntake.getIntakeNumber())
@@ -391,7 +396,7 @@ public class CourseServiceImpl implements CourseService {
                             .isInstalmentEnabled(latestIntake.isInstallmentEnabled())
                             .price(latestIntake.getPrice())
                             .instructors(instructors)
-                            .build())
+                            .build():null)
                     .stagesCount(courseStageRepository.countCourseStagesByCourseId(course.getPropertyId()))
                     .lessonsCount(courseStageContentRepository.countCourseStagesContentByCourseId(course.getPropertyId()))
                     .assignmentCount(course.getAssigmentCount())
