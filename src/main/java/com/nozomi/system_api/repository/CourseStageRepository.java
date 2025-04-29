@@ -6,6 +6,8 @@ import com.nozomi.system_api.entity.CourseStage;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,4 +19,11 @@ public interface CourseStageRepository extends JpaRepository<CourseStage, String
     long countCourseStageByCourseAndCourseContentType(Course course, CourseContentType courseContentType);
 
     List<CourseStage> findByCourseAndCourseContentTypeAndOrderIndexGreaterThanOrderByOrderIndex(Course course, CourseContentType courseContentType, int orderIndexIsGreaterThan);
+
+    @Query("SELECT COUNT(cs) FROM CourseStage cs WHERE cs.course.propertyId = :courseId")
+    long countCourseStagesByCourseId(@Param("courseId") String courseId);
+
+    @Query("SELECT COUNT(cs) FROM CourseStage cs WHERE cs.course = :courseId")
+    long countCourseStagesContentByCourseId(@Param("courseId") String courseId);
+
 }

@@ -122,7 +122,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 .name(course.getName())
                 .description(course.getDescription())
                 .duration(course.getDuration())
-                .price(course.getPrice())
+                .assignmentCount(course.getAssigmentCount())
                 .activeStatus(course.getActiveStatus())
                 .introVideoUrl(course.getIntroVideoUrl())
                 .createdAt(course.getCreatedAt())
