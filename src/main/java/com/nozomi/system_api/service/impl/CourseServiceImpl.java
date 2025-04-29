@@ -37,6 +37,8 @@ import java.util.stream.Collectors;
 public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository courseRepository;
+    private final CourseStageRepository courseStageRepository;
+    private final CourseStageContentRepository courseStageContentRepository;
     private final IntakeRepository intakeRepository;
     private final InstructorIntakeAssignationRepository instructorIntakeAssignationRepository;
     private final CourseThumbnailRepository courseThumbnailRepository;
@@ -179,7 +181,7 @@ public class CourseServiceImpl implements CourseService {
             selectedCourse.setName(requestCourseDTO.getName());
             selectedCourse.setDescription(requestCourseDTO.getDescription());
             selectedCourse.setDuration(requestCourseDTO.getDuration());
-            selectedCourse.setPrice(requestCourseDTO.getPrice());
+            selectedCourse.setAssigmentCount(requestCourseDTO.getAssigmentCount());
             selectedCourse.setIntroVideoUrl(requestCourseDTO.getIntroVideoUrl());
             selectedCourse.setUpdatedAt(Instant.now());
             selectedCourse.setCourseLevel(requestCourseDTO.getCourseLevel());
@@ -304,7 +306,7 @@ public class CourseServiceImpl implements CourseService {
                     .name(dto.getName())
                     .description(dto.getDescription())
                     .duration(dto.getDuration())
-                    .price(dto.getPrice())
+                    .assigmentCount(dto.getAssigmentCount())
                     .activeStatus(true)
                     .introVideoUrl(dto.getIntroVideoUrl())
                     .createdAt(Instant.now())
@@ -359,7 +361,7 @@ public class CourseServiceImpl implements CourseService {
                     .name(course.getName())
                     .description(course.getDescription())
                     .duration(course.getDuration())
-                    .price(course.getPrice())
+                    .assignmentCount(course.getAssigmentCount())
                     .activeStatus(course.getActiveStatus())
                     .introVideoUrl(course.getIntroVideoUrl())
                     .createdAt(course.getCreatedAt())
@@ -390,6 +392,9 @@ public class CourseServiceImpl implements CourseService {
                             .price(latestIntake.getPrice())
                             .instructors(instructors)
                             .build())
+                    .stagesCount(courseStageRepository.countCourseStagesByCourseId(course.getPropertyId()))
+                    .lessonsCount(courseStageContentRepository.countCourseStagesContentByCourseId(course.getPropertyId()))
+                    .assignmentCount(course.getAssigmentCount())
                     .build();
         } catch (SQLException e) {
             throw new InternalServerException("Error while converting course to DTO: " + e.getMessage());
