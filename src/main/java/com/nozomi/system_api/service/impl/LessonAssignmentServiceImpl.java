@@ -28,7 +28,7 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
     private final CourseStageContentRepository courseStageContentRepository;
 
     @Override
-    public void createAssignment(RequestLessonAssignmentDTO dto, String lessonId) {
+    public String createAssignment(RequestLessonAssignmentDTO dto, String lessonId) {
         if (dto == null) throw new EntryNotFoundException("Assignment Data Not Found");
 
         Optional<CourseStageContent> selectedLesson = courseStageContentRepository.findById(lessonId);
@@ -48,7 +48,8 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
                 .lesson(selectedLesson.get())
                 .build();
 
-        lessonAssignmentRepo.save(newAssignment);
+        LessonAssignment savedAssignment = lessonAssignmentRepo.save(newAssignment);
+        return savedAssignment.getPropertyId();
     }
 
     @Override
