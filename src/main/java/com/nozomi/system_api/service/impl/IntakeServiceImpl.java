@@ -43,6 +43,7 @@ public class IntakeServiceImpl implements IntakeService {
                 .availableSeats(dto.getAvailableSeats())
                 .intakeStartDate(dto.getIntakeStartDate())
                 .intakeEndDate(dto.getIntakeEndDate())
+                .installmentEnabled(false)
                 .activeStatus(true)
                 .course(course)
                 .price(dto.getPrice())

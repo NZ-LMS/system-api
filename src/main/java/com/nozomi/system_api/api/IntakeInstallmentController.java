@@ -44,9 +44,9 @@ public class IntakeInstallmentController {
                         .build());
     }
 
-    @DeleteMapping("/{installmentId}")
-    public ResponseEntity<StandardResponseDTO> deleteInstallment(@PathVariable String installmentId) {
-        installmentService.delete(installmentId);
+    @DeleteMapping("/{intakeId}")
+    public ResponseEntity<StandardResponseDTO> deleteInstallment(@PathVariable String intakeId) {
+        installmentService.delete(intakeId);
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)
                 .body(StandardResponseDTO.builder()

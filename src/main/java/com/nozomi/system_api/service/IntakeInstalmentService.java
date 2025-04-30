@@ -10,7 +10,7 @@ public interface IntakeInstalmentService {
 
     void create (List<RequestIntakeInstalmentDTO> requestIntakeInstalmentDTOS, String intakeId);
     void update (List<RequestIntakeInstalmentDTO> dtos, String intakeId);
-    void delete (String installmentId);
+    void delete (String intakeId);
     void changeStatus(String installmentId);
 
 
