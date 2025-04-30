@@ -22,9 +22,9 @@ public class LessonAssignmentController {
             @Valid @RequestBody RequestLessonAssignmentDTO dto,
             @PathVariable String lessonId
     ) {
-        lessonAssignmentService.createAssignment(dto,lessonId);
+        String assignmentId = lessonAssignmentService.createAssignment(dto, lessonId);
         return new ResponseEntity<>(
-                new StandardResponseDTO(201,"Assignment Create Successfully",null),
+                new StandardResponseDTO(201,"Assignment Create Successfully",assignmentId),
                 HttpStatus.CREATED
         );
     }

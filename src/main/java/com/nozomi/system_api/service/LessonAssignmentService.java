@@ -6,7 +6,7 @@ import com.nozomi.system_api.dto.response.paginate.PaginatedLessonAssignmentDTO;
 import com.nozomi.system_api.entity.enums.LessonAssignmentStatusTypes;
 
 public interface LessonAssignmentService {
-    void createAssignment(RequestLessonAssignmentDTO dto, String lessonId);
+    String createAssignment(RequestLessonAssignmentDTO dto, String lessonId);
     void updateAssignment(RequestLessonAssignmentDTO dto, String assignmentId);
     void changeStatus(LessonAssignmentStatusTypes statusType, String assignmentId);
     void deleteAssignment(String assignmentId);
