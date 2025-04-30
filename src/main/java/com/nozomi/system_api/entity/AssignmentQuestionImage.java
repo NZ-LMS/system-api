@@ -1,5 +1,6 @@
 package com.nozomi.system_api.entity;
 
+import com.nozomi.system_api.util.AssignmentQuestionImageListener;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -10,6 +11,7 @@ import lombok.*;
 @Entity
 @Builder
 @Table(name = "assignment_question_image")
+@EntityListeners(AssignmentQuestionImageListener.class)
 public class AssignmentQuestionImage {
     @Id
     @Column(name = "property_id")
