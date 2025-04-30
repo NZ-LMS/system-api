@@ -18,11 +18,11 @@ public class AssignmentQuestion {
     @Column(name = "property_id")
     private String propertyId;
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "assignment_question_image_id")
     private AssignmentQuestionImage assignmentQuestionImage;
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "assignment_question_audio_id")
     private AssignmentQuestionRecording assignmentQuestionRecording;
 
