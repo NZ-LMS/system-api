@@ -23,7 +23,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AssignmentQuestionImageServiceImpl implements AssignmentQuestionImageService {
     private final AssignmentQuestionImageRepository assignmentQuestionImageRepository;
-    private final AssignmentQuestionAudioRepository assignmentQuestionAudioRepository;
     private final AssignmentQuestionRepository assignmentQuestionRepository;
     private final FileServiceImpl fileService;
     private final FileDataHandler fileDataHandler;
