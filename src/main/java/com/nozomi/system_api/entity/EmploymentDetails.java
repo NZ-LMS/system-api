@@ -7,7 +7,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import lombok.*;
 
-import java.time.LocalDate;
+import java.time.Instant;
 
 @Getter
 @Setter
@@ -18,7 +18,7 @@ import java.time.LocalDate;
 public class EmploymentDetails {
 
     @Column(name = "date_joined", length = 20)
-    private LocalDate dateJoined;
+    private Instant dateJoined;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "employee_type", length = 20)
