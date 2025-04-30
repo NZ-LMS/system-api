@@ -171,6 +171,7 @@ public class AssignmentQuestionServiceImpl implements AssignmentQuestionService 
                     ResponseAssignmentSubQuestionDTO.builder()
                             .propertyId(s.getPropertyId())
                             .question(s.getQuestion())
+                            .orderIndex(s.getOrderIndex())
                             .answers(convertToQuestionAnswersDto(s.getAssignmentQuestionAnswers()))
                             .build()
             );
