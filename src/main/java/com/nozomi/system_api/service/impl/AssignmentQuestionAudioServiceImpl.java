@@ -15,7 +15,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.sql.rowset.serial.SerialBlob;
+import java.sql.SQLException;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,7 +35,7 @@ public class AssignmentQuestionAudioServiceImpl implements AssignmentQuestionAud
     private String bucket;
 
     @Override
-    public void uploadImage(MultipartFile audio,String questionId) {
+    public void uploadAudio(MultipartFile audio,String questionId) {
         if ((audio == null || audio.isEmpty()) && (audio == null)) {
             throw new EntryNotFoundException("Image must be provided");
         }
@@ -61,5 +64,27 @@ public class AssignmentQuestionAudioServiceImpl implements AssignmentQuestionAud
 
         assignmentQuestionRepository.save(finalQuestion);
 
+    }
+
+    @Override
+    public void updateAudio(MultipartFile audio, String audioId) throws SQLException {
+        if (audio.isEmpty()) throw new EntryNotFoundException("Audio not found");
+        if (audioId.isEmpty()) throw new EntryNotFoundException("Audio id not found");
+
+        Optional<AssignmentQuestionRecording> selectedAudioData = assignmentQuestionAudioRepository.findById(audioId);
+        if (selectedAudioData.isEmpty()) throw new EntryNotFoundException("Audio data not found and please check your question id");
+
+        fileService.delete(
+                fileDataHandler.blobToString(new SerialBlob(selectedAudioData.get().getFileName())),
+                bucket,
+                fileDataHandler.blobToString(new SerialBlob(selectedAudioData.get().getDirectory()))
+        );
+        UploadedResourceBinaryDataDTO uploadedResourceBinaryDataDTO = fileService.create(audio, bucket, "assignments/question-audios");
+
+        selectedAudioData.get().setCreatedDate(LocalDateTime.now().toString());
+        selectedAudioData.get().setHash(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getHash()));
+        selectedAudioData.get().setFileName(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getFilename()));
+        selectedAudioData.get().setDirectory(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getResourceUrl()));
+        selectedAudioData.get().setResourceUrl(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getResourceUrl()));
     }
 }
