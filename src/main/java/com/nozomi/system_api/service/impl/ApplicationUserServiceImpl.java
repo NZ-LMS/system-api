@@ -358,7 +358,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                             .displayName(savedUser.getFullName())
                             .applicationUser(savedUser)
                             .email(savedUser.getUsername())
-                            .employmentDetails(EmploymentDetails.builder().activeStatus(true).build())
+                            .employmentDetails(EmploymentDetails.builder().activeStatus(true).dateJoined(Instant.now()).build())
                             .build()
             );
         }
