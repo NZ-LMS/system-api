@@ -105,6 +105,26 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
     }
 
     @Override
+    public ResponseLessonAssignmentDTO findById(String assignmentId) {
+        if (assignmentId.isEmpty()) throw new EntryNotFoundException("Assignment id not found");
+
+        Optional<LessonAssignment> selectedAssignment = lessonAssignmentRepo.findById(assignmentId);
+        if (selectedAssignment.isEmpty()) throw new EntryNotFoundException("Assignment data not found");
+
+        return ResponseLessonAssignmentDTO.builder()
+                .propertyId(selectedAssignment.get().getPropertyId())
+                .title(selectedAssignment.get().getTitle())
+                .description(selectedAssignment.get().getDescription())
+                .time(selectedAssignment.get().getTime())
+                .passValue(selectedAssignment.get().getPassValue())
+                .backwardAvailable(selectedAssignment.get().getBackwardAvailable())
+                .halfMarksForMultipleAnswers(selectedAssignment.get().getHalfMarksForMultipleAnswers())
+                .orderIndex(selectedAssignment.get().getOrderIndex())
+                .statusType(selectedAssignment.get().getStatusType())
+                .build();
+    }
+
+    @Override
     public PaginatedLessonAssignmentDTO getAllByLessonId(String lessonId, int page, int size) {
         if (size < 1) throw new EntryNotFoundException("Page Size Must Not Be Less Than 1");
 
