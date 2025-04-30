@@ -16,4 +16,7 @@ public interface IntakeInstalmentRepository extends JpaRepository<IntakeInstallm
     @Query("SELECT COALESCE(SUM(ii.amount), 0) FROM IntakeInstallment ii WHERE ii.intake.propertyId = :intakeId")
     BigDecimal getTotalAmountByIntakeId(@Param("intakeId") String intakeId);
 
+    boolean existsByIntake_PropertyId(String intakePropertyId);
+
+    void deleteAllByIntake_PropertyId(String intakePropertyId);
 }
