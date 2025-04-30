@@ -34,6 +34,6 @@ public class IntakeInstallment {
     private boolean status;
 
     @ManyToOne(fetch = FetchType.LAZY,cascade = CascadeType.REMOVE)
-    @JoinColumn(name = "intake_id", referencedColumnName = "property_id", nullable = false)
+    @JoinColumn(name = "intake_id", referencedColumnName = "property_id", nullable = true)
     private Intake intake;
 }
