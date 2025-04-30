@@ -6,6 +6,7 @@ import com.nozomi.system_api.dto.response.ResponseIntakeInstallmentDTO;
 import com.nozomi.system_api.entity.Intake;
 import com.nozomi.system_api.entity.IntakeInstallment;
 import com.nozomi.system_api.exception.BadRequestException;
+import com.nozomi.system_api.exception.DuplicateEntryException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.IntakeInstalmentRepository;
 import com.nozomi.system_api.repository.IntakeRepository;
@@ -30,16 +31,12 @@ public class IntakeInstalmentServiceImpl implements IntakeInstalmentService {
     public void create(List<RequestIntakeInstalmentDTO> dtos, String intakeId) {
 
 
-        if (dtos == null || dtos.isEmpty()) {
-            throw new BadRequestException("No installment data provided.");
-        }
+        if (dtos == null || dtos.isEmpty()) throw new BadRequestException("No installment data provided.");
+
+        if (installmentRepo.existsByIntake_PropertyId(intakeId)) throw new DuplicateEntryException("Intake installments already exists.");
 
         Intake intake = intakeRepo.findById(intakeId)
                 .orElseThrow(() -> new EntryNotFoundException("Intake with ID [" + intakeId + "] not found."));
-
-        if (!intake.isInstallmentEnabled()) {
-            throw new BadRequestException("Installments are not enabled for this intake.");
-        }
 
         BigDecimal totalInstallmentAmount = dtos.stream()
                 .map(RequestIntakeInstalmentDTO::getAmount)
@@ -83,7 +80,6 @@ public class IntakeInstalmentServiceImpl implements IntakeInstalmentService {
             existing.setStartDate(dto.getStartDate());
             existing.setEndDate(dto.getEndDate());
             existing.setAmount(dto.getAmount());
-            // You can update status too if needed, but usually we leave it unchanged unless explicitly updated
             return existing;
         }).toList();
 
@@ -92,10 +88,10 @@ public class IntakeInstalmentServiceImpl implements IntakeInstalmentService {
 
 
     @Override
-    public void delete(String installmentId) {
-        if (!installmentRepo.existsById(installmentId)) throw new EntryNotFoundException("Installment not found");
+    public void delete(String intakeId) {
+        if (!installmentRepo.existsByIntake_PropertyId(intakeId)) throw new EntryNotFoundException("Installment not found");
 
-        installmentRepo.deleteById(installmentId);
+        installmentRepo.deleteAllByIntake_PropertyId(intakeId);
     }
 
     @Override
