@@ -3,9 +3,7 @@ package com.nozomi.system_api.service.impl;
 import com.nozomi.system_api.dto.request.RequestAssignmentAnswersDTO;
 import com.nozomi.system_api.dto.request.RequestAssignmentQuestionDTO;
 import com.nozomi.system_api.dto.request.RequestAssignmentSubQuestionDTO;
-import com.nozomi.system_api.dto.response.ResponseAssignmentQuestionAudioDTO;
-import com.nozomi.system_api.dto.response.ResponseAssignmentQuestionDTO;
-import com.nozomi.system_api.dto.response.ResponseAssignmentQuestionImageDTO;
+import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginatedAssignmentQuestionDTO;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.exception.EntryNotFoundException;
@@ -121,6 +119,7 @@ public class AssignmentQuestionServiceImpl implements AssignmentQuestionService 
                             )
                             .paragraph(s.getParagraph())
                             .orderIndex(s.getOrderIndex())
+                            .subQuestions(convertToSubQuestionDto(s.getAssignmentSubQuestions()))
                             .build()
             );
         }
@@ -128,6 +127,69 @@ public class AssignmentQuestionServiceImpl implements AssignmentQuestionService 
                 .count(assignmentQuestionRepository.findAllCount(assignmentId))
                 .dataLiat(finalAssignmentQuestions)
                 .build();
+    }
+
+    @Override
+    public ResponseAssignmentQuestionDTO findById(String questionId) {
+        if (questionId.isEmpty()) throw new EntryNotFoundException("Question id not found");
+
+        Optional<AssignmentQuestion> selectedQuestion = assignmentQuestionRepository.findById(questionId);
+        if (selectedQuestion.isEmpty()) throw new EntryNotFoundException("Question data not found");
+
+        return ResponseAssignmentQuestionDTO.builder()
+                .propertyId(selectedQuestion.get().getPropertyId())
+                .assignmentQuestionImage(
+                        selectedQuestion.get().getAssignmentQuestionImage() != null ? convertToImageDto(selectedQuestion.get().getAssignmentQuestionImage()) : null
+                )
+                .assignmentQuestionRecording(
+                        selectedQuestion.get().getAssignmentQuestionRecording() != null ? convertToAudioDto(selectedQuestion.get().getAssignmentQuestionRecording()) : null
+                )
+                .paragraph(selectedQuestion.get().getParagraph())
+                .orderIndex(selectedQuestion.get().getOrderIndex())
+                .subQuestions(convertToSubQuestionDto(selectedQuestion.get().getAssignmentSubQuestions()))
+                .build();
+    }
+
+    private ResponseAssignmentQuestionAudioDTO convertToAudioDto(AssignmentQuestionRecording assignmentQuestionRecording) {
+        return ResponseAssignmentQuestionAudioDTO.builder()
+                .propertyId(assignmentQuestionRecording.getPropertyId())
+                .resourceUrl(fileDataHandler.byteArrayToString(assignmentQuestionRecording.getResourceUrl()))
+                .build();
+    }
+
+    private ResponseAssignmentQuestionImageDTO convertToImageDto(AssignmentQuestionImage assignmentQuestionImage) {
+        return ResponseAssignmentQuestionImageDTO.builder()
+                .propertyId(assignmentQuestionImage.getPropertyId())
+                .resourceUrl(fileDataHandler.byteArrayToString(assignmentQuestionImage.getResourceUrl()))
+                .build();
+    }
+
+    private List<ResponseAssignmentSubQuestionDTO> convertToSubQuestionDto(List<AssignmentSubQuestion> assignmentSubQuestions) {
+        List<ResponseAssignmentSubQuestionDTO> list = new ArrayList<>();
+        for (AssignmentSubQuestion s:assignmentSubQuestions){
+            list.add(
+                    ResponseAssignmentSubQuestionDTO.builder()
+                            .propertyId(s.getPropertyId())
+                            .question(s.getQuestion())
+                            .answers(convertToQuestionAnswersDto(s.getAssignmentQuestionAnswers()))
+                            .build()
+            );
+        }
+        return list;
+    }
+
+    private List<ResponseAssignmentQuestionAnswerDTO> convertToQuestionAnswersDto(List<AssignmentQuestionAnswer> assignmentQuestionAnswers) {
+        List<ResponseAssignmentQuestionAnswerDTO> list = new ArrayList<>();
+        for (AssignmentQuestionAnswer n:assignmentQuestionAnswers){
+            list.add(
+                    ResponseAssignmentQuestionAnswerDTO.builder()
+                            .propertyId(n.getPropertyId())
+                            .answer(n.getAnswer())
+                            .isCorrect(n.isCorrect())
+                            .build()
+            );
+        }
+        return list;
     }
 
     @Override

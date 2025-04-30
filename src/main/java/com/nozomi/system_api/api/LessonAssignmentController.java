@@ -1,6 +1,7 @@
 package com.nozomi.system_api.api;
 
 import com.nozomi.system_api.dto.request.RequestLessonAssignmentDTO;
+import com.nozomi.system_api.dto.response.ResponseLessonAssignmentDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginatedLessonAssignmentDTO;
 import com.nozomi.system_api.entity.enums.LessonAssignmentStatusTypes;
 import com.nozomi.system_api.service.LessonAssignmentService;
@@ -84,6 +85,21 @@ public class LessonAssignmentController {
                         200,
                         "All Assignments Data",
                         allData
+                ),
+                HttpStatus.OK
+        );
+    }
+
+    @GetMapping("/{assignmentId}")
+    public ResponseEntity<StandardResponseDTO> findByAssignmentId(
+            @PathVariable String assignmentId
+    ){
+        ResponseLessonAssignmentDTO data = lessonAssignmentService.findById(assignmentId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200,
+                        data.getTitle() + " Assignment data found",
+                        data
                 ),
                 HttpStatus.OK
         );

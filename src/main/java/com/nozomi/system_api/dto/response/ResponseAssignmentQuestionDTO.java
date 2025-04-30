@@ -15,4 +15,5 @@ public class ResponseAssignmentQuestionDTO {
     private ResponseAssignmentQuestionAudioDTO assignmentQuestionRecording;
     private String paragraph;
     private long orderIndex;
+    private List<ResponseAssignmentSubQuestionDTO> subQuestions;
 }
