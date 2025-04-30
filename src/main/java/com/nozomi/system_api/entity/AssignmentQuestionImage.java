@@ -1,6 +1,6 @@
 package com.nozomi.system_api.entity;
 
-import com.nozomi.system_api.util.AssignmentQuestionImageListener;
+import com.nozomi.system_api.util.listener.AssignmentQuestionImageListener;
 import jakarta.persistence.*;
 import lombok.*;
 

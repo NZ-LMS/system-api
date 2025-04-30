@@ -1,6 +1,6 @@
 package com.nozomi.system_api.entity;
 
-import com.nozomi.system_api.util.AssignmentQuestionAudioListener;
+import com.nozomi.system_api.util.listener.AssignmentQuestionAudioListener;
 import jakarta.persistence.*;
 import lombok.*;
 
