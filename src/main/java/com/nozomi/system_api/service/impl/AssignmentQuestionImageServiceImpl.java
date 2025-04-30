@@ -15,7 +15,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.sql.rowset.serial.SerialBlob;
+import java.sql.SQLException;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -60,5 +63,27 @@ public class AssignmentQuestionImageServiceImpl implements AssignmentQuestionIma
         finalQuestion.setAssignmentQuestionImage(assignmentQuestionImage);
 
         assignmentQuestionRepository.save(finalQuestion);
+    }
+
+    @Override
+    public void updateImage(MultipartFile audio, String imageId) throws SQLException {
+        if (audio.isEmpty()) throw new EntryNotFoundException("Image not found");
+        if (imageId.isEmpty()) throw new EntryNotFoundException("Image id not found");
+
+        Optional<AssignmentQuestionImage> selectedImageData = assignmentQuestionImageRepository.findById(imageId);
+        if (selectedImageData.isEmpty()) throw new EntryNotFoundException("Image data not found and please check your question id");
+
+        fileService.delete(
+                fileDataHandler.blobToString(new SerialBlob(selectedImageData.get().getFileName())),
+                bucket,
+                fileDataHandler.blobToString(new SerialBlob(selectedImageData.get().getDirectory()))
+        );
+        UploadedResourceBinaryDataDTO uploadedResourceBinaryDataDTO = fileService.create(audio, bucket, "assignments/question-images");
+
+        selectedImageData.get().setCreatedDate(LocalDateTime.now().toString());
+        selectedImageData.get().setHash(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getHash()));
+        selectedImageData.get().setFileName(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getFilename()));
+        selectedImageData.get().setDirectory(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getResourceUrl()));
+        selectedImageData.get().setResourceUrl(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getResourceUrl()));
     }
 }

@@ -232,6 +232,7 @@ public class AssignmentQuestionServiceImpl implements AssignmentQuestionService 
                             .propertyId(UUID.randomUUID().toString())
                             .question(subQuestionDTO.getQuestion())
                             .assignmentQuestion(assignmentQuestion)
+                            .orderIndex(generateAssignmentSubQuestionNumber(assignmentQuestion.getPropertyId()))
                             .build()
             );
             if (subQuestionDTO.getAnswers() != null && !subQuestionDTO.getAnswers().isEmpty()) {
@@ -252,6 +253,10 @@ public class AssignmentQuestionServiceImpl implements AssignmentQuestionService 
 
     private long generateAssignmentQuestionNumber(String assignmentId) {
         long last = assignmentQuestionRepository.getLastAssignmentQuestionNumber(assignmentId);
+        return last + 1;
+    }
+    private long generateAssignmentSubQuestionNumber(String questionId) {
+        long last = assignmentSubQuestionRepository.getLastSubQuestionNumber(questionId);
         return last + 1;
     }
 }
