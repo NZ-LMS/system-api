@@ -1,6 +1,7 @@
 package com.nozomi.system_api.api;
 
 import com.nozomi.system_api.dto.request.RequestCourseStageDTO;
+import com.nozomi.system_api.dto.response.ResponseClientCourseStageTypeDTO;
 import com.nozomi.system_api.service.CourseStageService;
 import com.nozomi.system_api.util.StandardResponseDTO;
 import jakarta.validation.Valid;
@@ -8,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -64,6 +67,21 @@ public class CourseStageController {
                         .message("CourseStages retrieved successfully")
                         .data(courseStageService.findAllByCourseAndStageContentType(courseId, courseContentTypeId, page, size))
                         .build());
+    }
+
+    @GetMapping("/{courseId}")
+    public ResponseEntity<StandardResponseDTO> getAllStagesAndDataByCourseId(
+            @PathVariable String courseId
+    ){
+        List<ResponseClientCourseStageTypeDTO> allData = courseStageService.getAllStagesWithData(courseId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200,
+                        "All Stages With Data",
+                        allData
+                ),
+                HttpStatus.OK
+        );
     }
 
 }
