@@ -80,7 +80,7 @@ public class AssignmentQuestionImageServiceImpl implements AssignmentQuestionIma
         );
         UploadedResourceBinaryDataDTO uploadedResourceBinaryDataDTO = fileService.create(audio, bucket, "assignments/question-images");
 
-        selectedImageData.get().setCreatedDate(LocalDateTime.now().toString());
+        selectedImageData.get().setCreatedDate(Instant.now().toString());
         selectedImageData.get().setHash(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getHash()));
         selectedImageData.get().setFileName(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getFilename()));
         selectedImageData.get().setDirectory(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getResourceUrl()));
