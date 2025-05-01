@@ -21,5 +21,6 @@ public class ResponseLessonAssignmentDTO {
     private boolean backwardAvailable;
     private boolean halfMarksForMultipleAnswers;
     private long orderIndex;
+    private Boolean finalAssignment;
     private LessonAssignmentStatusTypes statusType;
 }

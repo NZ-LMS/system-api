@@ -120,6 +120,7 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
                 .backwardAvailable(selectedAssignment.get().getBackwardAvailable())
                 .halfMarksForMultipleAnswers(selectedAssignment.get().getHalfMarksForMultipleAnswers())
                 .orderIndex(selectedAssignment.get().getOrderIndex())
+                .finalAssignment(selectedAssignment.get().getFinalAssignment())
                 .statusType(selectedAssignment.get().getStatusType())
                 .build();
     }
@@ -152,6 +153,7 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
                     .backwardAvailable(l.getBackwardAvailable())
                     .halfMarksForMultipleAnswers(l.getHalfMarksForMultipleAnswers())
                     .orderIndex(l.getOrderIndex())
+                    .finalAssignment(l.getFinalAssignment())
                     .statusType(l.getStatusType())
                     .build();
 
