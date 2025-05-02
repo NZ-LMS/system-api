@@ -37,6 +37,7 @@ public class AssignmentQuestion {
     private LessonAssignment lessonAssignment;
 
     @OneToMany(mappedBy = "assignmentQuestion",fetch = FetchType.LAZY,cascade = CascadeType.ALL,orphanRemoval = true)
+    @OrderBy("orderIndex ASC")
     private List<AssignmentSubQuestion> assignmentSubQuestions;
 
 }
