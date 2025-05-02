@@ -62,6 +62,7 @@ public class ApplicationSecurityConfig{
                         .requestMatchers("/api/v1/users/visitor/**").permitAll()
                         .requestMatchers("/api/v1/roles/visitor/**").permitAll()
                         .requestMatchers("/api/v1/course-content-types").permitAll()
+                        .requestMatchers("/api/v1/course-stages/all-stages/**").permitAll()
                         .requestMatchers("/api/v1/users/forgot-password-request-code/**").permitAll()
                         .requestMatchers("/api/v1/users/verify-reset/**").permitAll()
                         .requestMatchers("/api/v1/pending-instructors/register/request").permitAll()

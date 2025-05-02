@@ -77,6 +77,7 @@ public class AssignmentQuestionServiceImpl implements AssignmentQuestionService 
             subQuestion.setPropertyId(UUID.randomUUID().toString());
             subQuestion.setQuestion(subDto.getQuestion());
             subQuestion.setAssignmentQuestion(question);
+            subQuestion.setOrderIndex(generateAssignmentSubQuestionNumber(questionId));
 
 
             List<AssignmentQuestionAnswer> answers = new ArrayList<>();
