@@ -69,7 +69,7 @@ public class CourseStageController {
                         .build());
     }
 
-    @GetMapping("/{courseId}")
+    @GetMapping("/all-stages/{courseId}")
     public ResponseEntity<StandardResponseDTO> getAllStagesAndDataByCourseId(
             @PathVariable String courseId
     ){
