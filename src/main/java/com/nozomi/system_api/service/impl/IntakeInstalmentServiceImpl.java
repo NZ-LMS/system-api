@@ -48,6 +48,9 @@ public class IntakeInstalmentServiceImpl implements IntakeInstalmentService {
                 .map(dto -> mapToIntakeInstallment(dto, intake))
                 .toList();
 
+        intake.setInstallmentEnabled(true);
+        intakeRepo.save(intake);
+
         installmentRepo.saveAll(installments);
 
     }
@@ -89,9 +92,13 @@ public class IntakeInstalmentServiceImpl implements IntakeInstalmentService {
 
     @Override
     public void delete(String intakeId) {
+        Intake intake = intakeRepo.findById(intakeId).orElseThrow(() -> new EntryNotFoundException("Intake with ID [" + intakeId + "] not found."));
+
         if (!installmentRepo.existsByIntake_PropertyId(intakeId)) throw new EntryNotFoundException("Installment not found");
 
         installmentRepo.deleteAllByIntake_PropertyId(intakeId);
+        intake.setInstallmentEnabled(false);
+        intakeRepo.save(intake);
     }
 
     @Override
