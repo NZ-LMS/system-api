@@ -81,7 +81,7 @@ public class AssignmentQuestionAudioServiceImpl implements AssignmentQuestionAud
         );
         UploadedResourceBinaryDataDTO uploadedResourceBinaryDataDTO = fileService.create(audio, bucket, "assignments/question-audios");
 
-        selectedAudioData.get().setCreatedDate(LocalDateTime.now().toString());
+        selectedAudioData.get().setCreatedDate(Instant.now().toString());
         selectedAudioData.get().setHash(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getHash()));
         selectedAudioData.get().setFileName(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getFilename()));
         selectedAudioData.get().setDirectory(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getResourceUrl()));

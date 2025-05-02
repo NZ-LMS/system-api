@@ -42,7 +42,7 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
                 .passValue(dto.getPassValue())
                 .backwardAvailable(dto.getBackwardAvailable())
                 .halfMarksForMultipleAnswers(dto.getHalfMarksForMultipleAnswers())
-                .finalAssignment(dto.getFinalAssignment())
+                .finalAssignment(Boolean.TRUE.equals(dto.getFinalAssignment()))
                 .orderIndex(generateLessonAssignmentNumber(lessonId))
                 .statusType(LessonAssignmentStatusTypes.UPCOMING)
                 .lesson(selectedLesson.get())
