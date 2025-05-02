@@ -126,7 +126,7 @@ public class IntakeInstalmentServiceImpl implements IntakeInstalmentService {
 
     @Override
     public List<ResponseIntakeInstallmentDTO> findInstallmentsByIntake(String intakeId) {
-        return installmentRepo.findByIntake_PropertyId(intakeId).stream()
+        return installmentRepo.findByIntake_PropertyIdOrderByInstallmentNumberAsc(intakeId).stream()
                 .map(IntakeInstalmentServiceImpl::mapToResponseIntakeInstallmentDTO)
                 .toList();
     }

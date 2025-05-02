@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public interface IntakeInstalmentRepository extends JpaRepository<IntakeInstallment, String> {
-    List<IntakeInstallment> findByIntake_PropertyId(String intakeId);
+    List<IntakeInstallment> findByIntake_PropertyIdOrderByInstallmentNumberAsc(String intakePropertyId);
 
 
     @Query("SELECT COALESCE(SUM(ii.amount), 0) FROM IntakeInstallment ii WHERE ii.intake.propertyId = :intakeId")
