@@ -48,6 +48,9 @@ public class IntakeInstalmentServiceImpl implements IntakeInstalmentService {
                 .map(dto -> mapToIntakeInstallment(dto, intake))
                 .toList();
 
+        intake.setInstallmentEnabled(true);
+        intakeRepo.save(intake);
+
         installmentRepo.saveAll(installments);
 
     }
