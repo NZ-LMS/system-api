@@ -30,6 +30,19 @@ public class StudentController {
                 );
     }
 
+    @GetMapping("/by-user-id/{userId}")
+    public ResponseEntity<StandardResponseDTO> getStudentByUserId(@PathVariable String userId) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Student data found")
+                                .data(studentService.findByUserId(userId))
+                                .build()
+                );
+    }
+
     @GetMapping("/by-id/{studentId}")
     public ResponseEntity<StandardResponseDTO> getStudentById(@PathVariable String studentId) {
         return ResponseEntity
