@@ -1,6 +1,7 @@
 package com.nozomi.system_api.api;
 
 import com.nozomi.system_api.dto.request.RequestCourseStageDTO;
+import com.nozomi.system_api.dto.response.ResponseAuthenticatedCourseStageTypeDTO;
 import com.nozomi.system_api.dto.response.ResponseClientCourseStageTypeDTO;
 import com.nozomi.system_api.service.CourseStageService;
 import com.nozomi.system_api.util.StandardResponseDTO;
@@ -74,6 +75,21 @@ public class CourseStageController {
             @PathVariable String courseId
     ){
         List<ResponseClientCourseStageTypeDTO> allData = courseStageService.getAllStagesWithData(courseId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200,
+                        "All Stages With Data",
+                        allData
+                ),
+                HttpStatus.OK
+        );
+    }
+
+    @GetMapping("/all-stages-for-authenticated/{courseId}")
+    public ResponseEntity<StandardResponseDTO> getAllStagesAndDataByCourseIdAuthenticated(
+            @PathVariable String courseId
+    ){
+        List<ResponseAuthenticatedCourseStageTypeDTO> allData = courseStageService.getAllStagesWithDataForAuthenticated(courseId);
         return new ResponseEntity<>(
                 new StandardResponseDTO(
                         200,
