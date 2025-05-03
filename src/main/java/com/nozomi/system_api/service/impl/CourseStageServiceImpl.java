@@ -1,10 +1,7 @@
 package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.dto.request.RequestCourseStageDTO;
-import com.nozomi.system_api.dto.response.ResponseClientCourseStageDTO;
-import com.nozomi.system_api.dto.response.ResponseClientCourseStageLessonDTO;
-import com.nozomi.system_api.dto.response.ResponseClientCourseStageTypeDTO;
-import com.nozomi.system_api.dto.response.ResponseCourseStageDTO;
+import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginateResponseCourseStageDTO;
 import com.nozomi.system_api.entity.Course;
 import com.nozomi.system_api.entity.CourseContentType;
@@ -104,6 +101,28 @@ public class CourseStageServiceImpl implements CourseStageService {
         return responseClientCourseStageTypeDTOS;
     }
 
+    @Override
+    public List<ResponseAuthenticatedCourseStageTypeDTO> getAllStagesWithDataForAuthenticated(String courseId) {
+        if (courseId.isEmpty()) throw new EntryNotFoundException("Course id not found");
+
+        List<CourseContentType> allTypes = courseContentTypeRepository.findAll();
+
+        List<ResponseAuthenticatedCourseStageTypeDTO> responseClientCourseStageTypeDTOS = new ArrayList<>();
+
+        for (CourseContentType s:allTypes){
+            List<CourseStage> allData
+                    = courseStageRepository.findAllByCoursePropertyIdAndCourseContentTypePropertyIdAndActiveStatusOrderByOrderIndexAsc(courseId,s.getPropertyId(),true);
+
+            responseClientCourseStageTypeDTOS.add(
+                    ResponseAuthenticatedCourseStageTypeDTO.builder()
+                            .contentType(s.getType())
+                            .stages(convertToResponseCourseStageAuthenticatedDTO(allData))
+                            .build()
+            );
+        }
+        return responseClientCourseStageTypeDTOS;
+    }
+
     private List<ResponseClientCourseStageDTO> convertToResponseCourseStageDTO(List<CourseStage> allData){
         List<ResponseClientCourseStageDTO> list = new ArrayList<>();
         for (CourseStage s:allData){
@@ -113,6 +132,21 @@ public class CourseStageServiceImpl implements CourseStageService {
                             .description(s.getDescription())
                             .orderIndex(s.getOrderIndex())
                             .lessons(convertToResponseCourseStageLesson(s.getContentHashSet()))
+                            .build()
+            );
+        }
+        return list;
+    }
+
+    private List<ResponseAuthnticatedCourseStageDTO> convertToResponseCourseStageAuthenticatedDTO(List<CourseStage> allData){
+        List<ResponseAuthnticatedCourseStageDTO> list = new ArrayList<>();
+        for (CourseStage s:allData){
+            list.add(
+                    ResponseAuthnticatedCourseStageDTO.builder()
+                            .title(s.getTitle())
+                            .description(s.getDescription())
+                            .orderIndex(s.getOrderIndex())
+                            .lessons(convertToResponseCourseStageAuthenticatedLesson(s.getContentHashSet()))
                             .build()
             );
         }
@@ -133,6 +167,24 @@ public class CourseStageServiceImpl implements CourseStageService {
             }
         }
         list.sort(Comparator.comparing(ResponseClientCourseStageLessonDTO::getOrderIndex));
+        return list;
+    }
+
+    private List<ResponseAuthenticatedCourseStageLessonDTO> convertToResponseCourseStageAuthenticatedLesson(Set<CourseStageContent> contentHashSet){
+        List<ResponseAuthenticatedCourseStageLessonDTO> list = new ArrayList<>();
+        for (CourseStageContent c:contentHashSet){
+            if (c.getActiveStatus()){
+                list.add(
+                        ResponseAuthenticatedCourseStageLessonDTO.builder()
+                                .propertyId(c.getPropertyId())
+                                .title(c.getTitle())
+                                .description(c.getDescription())
+                                .orderIndex(c.getOrderIndex())
+                                .build()
+                );
+            }
+        }
+        list.sort(Comparator.comparing(ResponseAuthenticatedCourseStageLessonDTO::getOrderIndex));
         return list;
     }
 
