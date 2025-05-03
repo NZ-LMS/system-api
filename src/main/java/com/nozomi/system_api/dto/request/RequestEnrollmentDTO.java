@@ -21,16 +21,4 @@ public class RequestEnrollmentDTO {
     private Boolean isMonthlyPaymentEnabled;
     private BigDecimal amount;
     private Boolean courseCompleteness;
-
-//    @ManyToOne(fetch = FetchType.LAZY)
-//    @JoinColumn(name = "student_property_id", referencedColumnName = "property_id", nullable = false)
-//    private Student student;
-//
-//    @ManyToOne(fetch = FetchType.LAZY)
-//    @JoinColumn(name = "course_id", referencedColumnName = "property_id", nullable = false)
-//    private Course course;
-//
-//    @ManyToOne(fetch = FetchType.LAZY)
-//    @JoinColumn(name = "intake_id", referencedColumnName = "property_id", nullable = false)
-//    private Intake intake;
 }

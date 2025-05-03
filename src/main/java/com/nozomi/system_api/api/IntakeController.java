@@ -92,4 +92,17 @@ public class IntakeController {
                         .data(intakeService.findAll(courseId, instructorId, page, size))
                         .build());
     }
+
+    @GetMapping("/student")
+    public ResponseEntity<StandardResponseDTO> getAllIntakesForStudent(
+            @RequestParam(required = false) String courseId,
+            @RequestParam() String studentId
+    ) {
+        return ResponseEntity
+                .ok(StandardResponseDTO.builder()
+                        .code(200)
+                        .message("Intakes for student retrieved successfully")
+                        .data(intakeService.findAllForStudent(courseId, studentId))
+                        .build());
+    }
 }

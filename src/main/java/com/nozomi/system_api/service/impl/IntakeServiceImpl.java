@@ -5,20 +5,20 @@ import com.nozomi.system_api.dto.response.ResponseIntakeDTO;
 import com.nozomi.system_api.dto.response.ResponseIntakeHasInstructorDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateIntakeDTO;
 import com.nozomi.system_api.entity.Course;
+import com.nozomi.system_api.entity.Enrollment;
 import com.nozomi.system_api.entity.Instructor;
 import com.nozomi.system_api.entity.Intake;
 import com.nozomi.system_api.exception.EntryNotFoundException;
-import com.nozomi.system_api.repository.CourseRepository;
-import com.nozomi.system_api.repository.InstructorIntakeAssignationRepository;
-import com.nozomi.system_api.repository.InstructorRepository;
-import com.nozomi.system_api.repository.IntakeRepository;
+import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.IntakeService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -29,6 +29,7 @@ public class IntakeServiceImpl implements IntakeService {
     private final IntakeRepository intakeRepository;
     private final CourseRepository courseRepository;
     private final InstructorIntakeAssignationRepository instructorIntakeAssignationRepository;
+    private final EnrollmentRepository enrollmentRepository;
 
     @Override
     public void create(RequestIntakeDTO dto) {
@@ -112,6 +113,37 @@ public class IntakeServiceImpl implements IntakeService {
         return PaginateIntakeDTO.builder()
                 .count(page.getTotalElements())
                 .dataList(page.getContent().stream().map(this::mapToResponseIntakeDTO).toList())
+                .build();
+    }
+
+    @Override
+    public PaginateIntakeDTO findAllForStudent(String courseId, String studentId) {
+        if (studentId.isEmpty()) throw new EntryNotFoundException("Student Id Not Found");
+
+        List<Enrollment> selectedEnrollments = enrollmentRepository.findByStudentAndOptionalCourse(studentId, courseId);
+
+        List<ResponseIntakeDTO> list = new ArrayList<>();
+        for (Enrollment e:selectedEnrollments){
+            Optional<Intake> selectedIntake = intakeRepository.findById(e.getIntake().getPropertyId());
+            list.add(
+                    ResponseIntakeDTO.builder()
+                            .propertyId(selectedIntake.get().getPropertyId())
+                            .name(selectedIntake.get().getName())
+                            .intakeNumber(selectedIntake.get().getIntakeNumber())
+                            .intakeStartDate(selectedIntake.get().getIntakeStartDate())
+                            .intakeEndDate(selectedIntake.get().getIntakeEndDate())
+                            .availableSeats(selectedIntake.get().getAvailableSeats())
+                            .activeStatus(selectedIntake.get().isActiveStatus())
+                            .price(selectedIntake.get().getPrice())
+                            .isInstalmentEnabled(selectedIntake.get().isInstallmentEnabled())
+                            .courseId(selectedIntake.get().getCourse().getPropertyId())
+                            .courseName(selectedIntake.get().getCourse().getName())
+                            .build()
+            );
+        }
+        return  PaginateIntakeDTO.builder()
+                .count((long) selectedEnrollments.size())
+                .dataList(list)
                 .build();
     }
 
