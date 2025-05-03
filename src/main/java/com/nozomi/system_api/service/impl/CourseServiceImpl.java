@@ -5,6 +5,7 @@ import com.nozomi.system_api.dto.response.ResponseCourseDTO;
 import com.nozomi.system_api.dto.response.ResponseIntakeDTO;
 import com.nozomi.system_api.dto.response.ResponseIntakeHasInstructorDTO;
 import com.nozomi.system_api.dto.response.ResponsePrerequisitesCourseDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginatedCourseDTO;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.exception.BadRequestException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
@@ -43,6 +44,7 @@ public class CourseServiceImpl implements CourseService {
     private final InstructorIntakeAssignationRepository instructorIntakeAssignationRepository;
     private final CourseThumbnailRepository courseThumbnailRepository;
     private final CoursePrerequisiteRepository coursePrerequisiteRepository;
+    private final EnrollmentRepository enrollmentRepository;
     private final FileService fileService;
     private final FileDataHandler fileDataHandler;
 
@@ -297,6 +299,32 @@ public class CourseServiceImpl implements CourseService {
     @Override
     public List<ResponseCourseDTO> findAll(String searchText) {
         return courseRepository.findAllCourses(searchText).stream().map(this::convertToResponseCourseDto).collect(Collectors.toList());
+    }
+
+    @Override
+    public PaginatedCourseDTO findAllCoursesByStudentId(String searchText, String studentId) {
+        if (studentId.isEmpty()) throw new EntryNotFoundException("Student id not found");
+
+        List<Enrollment> selectedEnrollments = enrollmentRepository.findAllByStudentPropertyIdAndCourseNameContainingIgnoreCase(studentId,searchText);
+
+        List<ResponseCourseDTO> list = new ArrayList<>();
+        selectedEnrollments.forEach(item->{
+            System.out.println(item.getCourse().getPropertyId());
+            Optional<Course> selectedCourse = courseRepository.findById(item.getCourse().getPropertyId());
+            list.add(
+                    ResponseCourseDTO.builder()
+                            .propertyId(selectedCourse.get().getPropertyId())
+                            .name(selectedCourse.get().getName())
+                            .description(selectedCourse.get().getDescription())
+                            .duration(selectedCourse.get().getDuration())
+                            .activeStatus(selectedCourse.get().getActiveStatus())
+                            .build()
+            );
+        });
+        return PaginatedCourseDTO.builder()
+                .count((long) selectedEnrollments.size())
+                .dataList(list)
+                .build();
     }
 
     private Course createCourse(RequestCourseDTO dto) {
