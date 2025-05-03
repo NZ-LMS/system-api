@@ -124,7 +124,7 @@ public class IntakeServiceImpl implements IntakeService {
 
         List<ResponseIntakeDTO> list = new ArrayList<>();
         for (Enrollment e:selectedEnrollments){
-            Optional<Intake> selectedIntake = intakeRepository.findById(e.getIntake().getPropertyId());
+            Optional<Intake> selectedIntake = intakeRepository.findByPropertyIdOrderByIntakeStartDateDesc(e.getIntake().getPropertyId());
             list.add(
                     ResponseIntakeDTO.builder()
                             .propertyId(selectedIntake.get().getPropertyId())
