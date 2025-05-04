@@ -25,7 +25,7 @@ public class ResponseCourseDTO {
     private long stagesCount;
     private long lessonsCount;
     private long assignmentCount;
-    private List<ResponsePrerequisitesCourseDTO> prerequisites;
+    private ResponsePrerequisitesCourseDTO prerequisite;
     private List<ResponseIntakeDTO> intakes;
     private ResponseIntakeDTO latestIntake;
 //    private List<ResponseCourseStageDTO> courseStages;
