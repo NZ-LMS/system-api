@@ -19,6 +19,6 @@ public class RequestCourseDTO {
     private int assigmentCount;
     private String introVideoUrl;
     private CourseLevel courseLevel; // VERY_BEGINNER, BEGINNER, INTERMEDIATE, BUSINESS, ADVANCE_NATIVE
-    private List<String> prerequisites;
+    private String prerequisite;
     private MultipartFile courseThumbnail;
 }
