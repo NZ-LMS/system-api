@@ -1,6 +1,7 @@
 package com.nozomi.system_api.api;
 
 import com.nozomi.system_api.dto.request.RequestFAQDTO;
+import com.nozomi.system_api.dto.response.ResponseFAQDTO;
 import com.nozomi.system_api.service.FAQService;
 import com.nozomi.system_api.util.StandardResponseDTO;
 import jakarta.validation.Valid;
@@ -11,56 +12,94 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/test/faqs")
+@RequestMapping("/api/v1/faqs")
 public class FAQController {
 
     private final FAQService faqService;
 
     @PostMapping
-    public ResponseEntity<StandardResponseDTO> create(@Valid @RequestBody RequestFAQDTO dto) {
+    public ResponseEntity<StandardResponseDTO> createFAQ(@Valid @RequestBody RequestFAQDTO dto) {
         faqService.create(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(
-                StandardResponseDTO.builder().code(201).message("FAQ created").data(null).build()
-        );
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(201)
+                                .message("FAQ created")
+                                .data(null)
+                                .build()
+                );
     }
 
     @PutMapping("/{faqId}")
-    public ResponseEntity<StandardResponseDTO> update(@Valid @RequestBody RequestFAQDTO dto, @PathVariable String faqId) {
+    public ResponseEntity<StandardResponseDTO> updateFAQ(@Valid @RequestBody RequestFAQDTO dto, @PathVariable String faqId) {
         faqService.update(dto, faqId);
-        return ResponseEntity.status(HttpStatus.CREATED).body(
-                StandardResponseDTO.builder().code(201).message("FAQ updated").data(null).build()
-        );
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(201)
+                                .message("FAQ updated")
+                                .data(null)
+                                .build()
+                );
     }
 
     @DeleteMapping("/{faqId}")
-    public ResponseEntity<StandardResponseDTO> delete(@PathVariable String faqId) {
+    public ResponseEntity<StandardResponseDTO> deleteFAQ(@Valid @PathVariable String faqId) {
         faqService.delete(faqId);
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).body(
-                StandardResponseDTO.builder().code(204).message("FAQ deleted").data(null).build()
-        );
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(204)
+                                .message("FAQ deleted")
+                                .data(null)
+                                .build()
+                );
     }
 
     @PatchMapping("/change-status/{faqId}")
-    public ResponseEntity<StandardResponseDTO> changeStatus(@PathVariable String faqId) {
+    public ResponseEntity<StandardResponseDTO> changeFAQStatus(@PathVariable String faqId) {
         faqService.changeStatus(faqId);
-        return ResponseEntity.status(HttpStatus.OK).body(
-                StandardResponseDTO.builder().code(200).message("FAQ status changed").data(null).build()
-        );
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("FAQ status changed")
+                                .data(null)
+                                .build()
+                );
     }
 
     @GetMapping("/{faqId}")
-    public ResponseEntity<StandardResponseDTO> findById(@PathVariable String faqId) {
-        return ResponseEntity.status(HttpStatus.OK).body(
-                StandardResponseDTO.builder().code(200).message("FAQ found").data(faqService.findById(faqId)).build()
-        );
+    public ResponseEntity<StandardResponseDTO> getFAQById(@PathVariable String faqId) {
+        ResponseFAQDTO result = faqService.findById(faqId);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("FAQ found")
+                                .data(result)
+                                .build()
+                );
     }
 
     @GetMapping
-    public ResponseEntity<StandardResponseDTO> findAll(@RequestParam(defaultValue = "") String searchText,
-                                                       @RequestParam(defaultValue = "0") int page,
-                                                       @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.status(HttpStatus.OK).body(
-                StandardResponseDTO.builder().code(200).message("FAQs found").data(faqService.findAll(searchText, page, size)).build()
-        );
+    public ResponseEntity<StandardResponseDTO> getAllFAQs(
+            @RequestParam(defaultValue = "") String searchText,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("FAQs found")
+                                .data(faqService.findAll(searchText, page, size))
+                                .build()
+                );
     }
 }
