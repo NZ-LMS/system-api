@@ -12,4 +12,5 @@ public class ResponseFAQDTO {
     private String question;
     private String answer;
     private boolean activeStatus;
+    private int orderId;
 }
