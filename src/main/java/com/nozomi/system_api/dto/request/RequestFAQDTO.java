@@ -10,8 +10,6 @@ import lombok.*;
 @AllArgsConstructor
 public class RequestFAQDTO {
 
-    private String faqId;
-
     @NotBlank
     private String question;
 
