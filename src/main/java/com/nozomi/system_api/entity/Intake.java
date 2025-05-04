@@ -55,8 +55,8 @@ public class Intake {
     @OneToMany(mappedBy = "intake", cascade = CascadeType.ALL)
     private Set<InstructorIntakeAssignation> instructorIntakeAssignations;
 
-//    @OneToMany(mappedBy = "intake", fetch = FetchType.EAGER)
-//    private Set<Payment> payments = new HashSet<>();
+    @OneToMany(mappedBy = "intake", fetch = FetchType.EAGER)
+    private Set<Payment> payments = new HashSet<>();
 
     @OneToMany(mappedBy = "intake", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<IntakeInstallment> intakeInstallments;
