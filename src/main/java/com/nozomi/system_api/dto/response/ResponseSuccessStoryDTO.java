@@ -1,0 +1,19 @@
+package com.nozomi.system_api.dto.response;
+
+import lombok.*;
+
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ResponseSuccessStoryDTO {
+
+    private String propertyId;
+
+    private int rating;
+
+    private String story;
+
+    private String userId;
+}
