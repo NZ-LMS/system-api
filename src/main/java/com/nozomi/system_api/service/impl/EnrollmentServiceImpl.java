@@ -5,9 +5,7 @@ import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginatedEnrollmentDTO;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.exception.EntryNotFoundException;
-import com.nozomi.system_api.repository.EnrollmentRepository;
-import com.nozomi.system_api.repository.IntakeRepository;
-import com.nozomi.system_api.repository.StudentRepository;
+import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.EnrollmentService;
 import com.nozomi.system_api.util.FileDataHandler;
 import lombok.RequiredArgsConstructor;
@@ -29,8 +27,11 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     private final IntakeRepository intakeRepository;
     private final EnrollmentRepository enrollmentRepo;
     private final FileDataHandler fileDataHandler;
+    private final CourseStageRepository courseStageRepository;
+    private final CourseStageContentRepository courseStageContentRepository;
     @Override
     public void createEnrollment(RequestEnrollmentDTO dto, String studentId, String intakeId) {
+
         if (dto == null) throw new EntryNotFoundException("Enrollment Data Not Found");
         else if(studentId.isEmpty() || intakeId.isEmpty()) throw new EntryNotFoundException("Student Id Or Intake Id Not Found");
 
@@ -83,6 +84,47 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         enrollmentRepo.save(enrollment);
     }
 
+    @Override
+    public ResponseStudentCourseEnrollmentEligibilityDTO checkEnrollmentEligibility(String intakeId, String studentId) {
+        Intake selectedIntake = intakeRepository.findById(intakeId).orElseThrow(() -> new EntryNotFoundException("Intake Id Not Found"));
+        Student selectedStudent = studentRepository.findById(studentId).orElseThrow(() -> new EntryNotFoundException("Student Id Not Found"));
+
+        Course course = selectedIntake.getCourse();
+
+
+        boolean hasMetPrerequisites = studentHasCompletedCourse(selectedStudent, course.getPrerequisite());
+
+        return ResponseStudentCourseEnrollmentEligibilityDTO.builder()
+                .eligible(hasMetPrerequisites)
+                .responseCourse(
+                        hasMetPrerequisites ? null : ResponseCourseDTO.builder()
+                                .name(course.getPrerequisite().getName())
+                                .courseLevel(course.getPrerequisite().getCourseLevel().toString())
+                                .activeStatus(course.getPrerequisite().getActiveStatus())
+                                .propertyId(course.getPrerequisite().getPropertyId())
+                                .description(course.getPrerequisite().getDescription())
+                                .createdAt(course.getPrerequisite().getCreatedAt())
+                                .updatedAt(course.getPrerequisite().getUpdatedAt())
+                                .stagesCount(courseStageRepository.countCourseStagesByCourseId(course.getPropertyId()))
+                                .lessonsCount(courseStageContentRepository.countCourseStagesContentByCourseId(course.getPropertyId()))
+                                .assignmentCount(course.getAssigmentCount())
+                                .prerequisite(course.getPrerequisite() != null ? ResponsePrerequisitesCourseDTO.builder().propertyId(course.getPrerequisite().getPropertyId()).name(course.getPrerequisite().getName()).build() : null)
+                                .build()
+                )
+                .build();
+    }
+
+    private boolean studentHasCompletedCourse(Student student, Course prerequisiteCourse) {
+        List<Enrollment> enrollmentList = enrollmentRepo.findAllByStudent_PropertyId(student.getPropertyId());
+
+        if (enrollmentList.isEmpty() && prerequisiteCourse.getName().equals("N5")) return true;
+        if (enrollmentList.isEmpty()) return false;
+
+        return enrollmentList.stream().allMatch(
+                        enrollment -> enrollment.getCourse().getName().equals(prerequisiteCourse.getName()) && enrollment.getCourseCompleteness()
+        );
+    }
+
     private ResponseEnrollmentDTO convertToResponseEnrollmentDTO(Enrollment enrollment){
         ResponseEnrollmentDTO dto = new ResponseEnrollmentDTO();
         try {
@@ -110,9 +152,13 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 .nic(student.getNic())
                 .dob(student.getDob())
                 .email(student.getEmail())
+                .firstName(student.getFirstName())
+                .lastName(student.getLastName())
                 .displayName(student.getDisplayName())
                 .gender(student.getGender())
                 .activeStatus(student.getActiveState())
+                .city(student.getCity())
+                .country(student.getCountry())
                 .build();
     }
 
