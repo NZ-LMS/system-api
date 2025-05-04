@@ -13,6 +13,9 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment,String> {
     @Query(value = "SELECT COUNT(property_id) FROM enrollment",nativeQuery = true)
     Long findAllCount();
 
+
+    List<Enrollment> findAllByStudent_PropertyId(String studentPropertyId);
+
     List<Enrollment> findAllByStudentPropertyIdAndCoursePropertyId(String studentId, String courseId);
     List<Enrollment> findAllByStudentPropertyId(String studentId);
 
@@ -23,4 +26,5 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment,String> {
             return findAllByStudentPropertyId(studentId);
         }
     }
+
 }

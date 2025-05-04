@@ -73,6 +73,7 @@ public class ApplicationSecurityConfig{
                         .requestMatchers("/api/v1/statistics/visitors/**").permitAll()
                         .requestMatchers("/api/v1/test/**").permitAll()
                         .requestMatchers("/login/oauth2/code/google/**").permitAll()
+                        .requestMatchers("/api/v1/payments/notify").permitAll()
                         .anyRequest()
                         .authenticated());
 //                .oauth2Login(oauth2 -> oauth2
@@ -93,9 +94,4 @@ public class ApplicationSecurityConfig{
         provider.setUserDetailsService(userService);
         return provider;
     }
-
-
-
-
-
 }

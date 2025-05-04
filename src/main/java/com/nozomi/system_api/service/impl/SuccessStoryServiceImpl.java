@@ -1,0 +1,95 @@
+package com.nozomi.system_api.service.impl;
+
+import com.nozomi.system_api.dto.request.RequestSuccessStoryDTO;
+import com.nozomi.system_api.dto.response.ResponseSuccessStoryDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginateSuccessStoryDTO;
+import com.nozomi.system_api.entity.ApplicationUser;
+import com.nozomi.system_api.entity.SuccessStory;
+import com.nozomi.system_api.exception.EntryNotFoundException;
+import com.nozomi.system_api.repository.ApplicationUserRepository;
+import com.nozomi.system_api.repository.SuccessStoryRepository;
+import com.nozomi.system_api.service.SuccessStoryService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.stream.Collectors;
+
+@Service
+@Transactional
+@RequiredArgsConstructor
+public class SuccessStoryServiceImpl implements SuccessStoryService {
+
+    private final SuccessStoryRepository storyRepo;
+    private final ApplicationUserRepository userRepo;
+
+    @Override
+    public void create(@Valid RequestSuccessStoryDTO dto) {
+        ApplicationUser user = userRepo.findById(dto.getUserId())
+                .orElseThrow(() -> new EntryNotFoundException("User not found"));
+        SuccessStory story = mapToSuccessStory(dto, user);
+        storyRepo.save(story);
+    }
+
+    @Override
+    public void update(@Valid RequestSuccessStoryDTO dto, String userId) {
+        SuccessStory story = storyRepo.findByApplicationUser_UserId(userId)
+                .orElseThrow(() -> new EntryNotFoundException("Story not found"));
+        story.setRating(dto.getRating());
+        story.setStory(dto.getStory());
+        storyRepo.save(story);
+    }
+
+    @Override
+    public void delete(RequestSuccessStoryDTO dto) {
+        storyRepo.findByApplicationUser_UserId(dto.getUserId())
+                .ifPresent(storyRepo::delete);
+    }
+
+    @Override
+    public void changeStatus(String userId) {
+        SuccessStory story = storyRepo.findByApplicationUser_UserId(userId)
+                .orElseThrow(() -> new EntryNotFoundException("Story not found"));
+        story.setActiveStatus(!story.isActiveStatus());
+        storyRepo.save(story);
+    }
+
+    @Override
+    public ResponseSuccessStoryDTO getByUserId(String userId) {
+        return storyRepo.findByApplicationUser_UserId(userId)
+                .map(SuccessStoryServiceImpl::mapToResponseSuccessStoryDTO)
+                .orElseThrow(() -> new EntryNotFoundException("Story not found"));
+    }
+
+    @Override
+    public PaginateSuccessStoryDTO getAll(String searchText, int page, int size) {
+        Page<SuccessStory> pageResult = storyRepo.search(searchText, PageRequest.of(page, size));
+        return PaginateSuccessStoryDTO.builder()
+                .count(pageResult.getTotalElements())
+                .dataList(pageResult.getContent().stream().map(SuccessStoryServiceImpl::mapToResponseSuccessStoryDTO).collect(Collectors.toList()))
+                .build();
+    }
+
+
+
+    private static SuccessStory mapToSuccessStory(RequestSuccessStoryDTO dto, ApplicationUser user) {
+        return SuccessStory.builder()
+                .rating(dto.getRating())
+                .story(dto.getStory())
+                .applicationUser(user)
+                .activeStatus(true)
+                .build();
+    }
+
+    private static ResponseSuccessStoryDTO mapToResponseSuccessStoryDTO(SuccessStory story) {
+        return ResponseSuccessStoryDTO.builder()
+                .propertyId(story.getPropertyId())
+                .rating(story.getRating())
+                .story(story.getStory())
+                .userId(story.getApplicationUser().getUserId())
+                .build();
+    }
+}

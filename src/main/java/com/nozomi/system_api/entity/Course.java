@@ -53,10 +53,15 @@ public class Course {
     private CourseThumbnail courseThumbnail;
 
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private Set<CourseStage> courseStages = new HashSet<>();;
+    private Set<CourseStage> courseStages = new HashSet<>();
 
     @OneToMany(mappedBy = "course", orphanRemoval = true, fetch = FetchType.EAGER)
     private Set<Intake> intakes = new HashSet<>();
 
+    @OneToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "course_prerequisite")
+    private Course prerequisite;
 
+    @OneToOne(mappedBy = "prerequisite", fetch = FetchType.LAZY)
+    private Course course;
 }

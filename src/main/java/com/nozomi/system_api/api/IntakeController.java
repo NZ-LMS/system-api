@@ -2,7 +2,6 @@ package com.nozomi.system_api.api;
 
 import com.nozomi.system_api.dto.request.RequestIntakeDTO;
 import com.nozomi.system_api.dto.response.ResponseIntakeDTO;
-import com.nozomi.system_api.dto.response.paginate.PaginateIntakeDTO;
 import com.nozomi.system_api.service.IntakeService;
 import com.nozomi.system_api.util.StandardResponseDTO;
 import jakarta.validation.Valid;
@@ -12,7 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/test/intakes")
+@RequestMapping("/api/v1/intakes")
 @RequiredArgsConstructor
 public class IntakeController {
 

@@ -54,6 +54,9 @@ public class StudentServiceImpl implements StudentService {
         selectedStudent.getApplicationUser().setFullName(studentDTO.getFullName());
         selectedStudent.setNic(studentDTO.getNic());
         selectedStudent.setDob(studentDTO.getDob());
+        selectedStudent.setAddress(studentDTO.getAddress());
+        selectedStudent.setCity(studentDTO.getCity());
+        selectedStudent.setCountry(studentDTO.getCountry());
         selectedStudent.setDisplayName(studentDTO.getDisplayName());
         selectedStudent.setGender(studentDTO.getGender());
         selectedStudent.setAddress(studentDTO.getAddress());
@@ -123,11 +126,16 @@ public class StudentServiceImpl implements StudentService {
     private Student createStudent(RequestStudentDTO studentDTO) {
         return Student.builder()
                 .propertyId(UUID.randomUUID().toString())
+                .firstName(studentDTO.getFirstName())
+                .lastName(studentDTO.getLastName())
                 .displayName(studentDTO.getDisplayName())
                 .nic(studentDTO.getNic())
                 .email(studentDTO.getEmail())
                 .dob(studentDTO.getDob())
                 .activeState(true)
+                .address(studentDTO.getAddress())
+                .city(studentDTO.getCity())
+                .country(studentDTO.getCountry())
                 .applicationUser(applicationUserService.findById(studentDTO.getUserId()))
                 .gender(studentDTO.getGender())
                 .build();

@@ -33,7 +33,7 @@ public class IntakeInstallment {
     @Column(name = "status", columnDefinition = "TINYINT")
     private boolean status;
 
-    @ManyToOne(fetch = FetchType.LAZY,cascade = CascadeType.REMOVE)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "intake_id", referencedColumnName = "property_id", nullable = true)
     private Intake intake;
 }

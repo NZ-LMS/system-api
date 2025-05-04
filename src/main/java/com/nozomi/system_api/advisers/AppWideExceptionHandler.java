@@ -126,8 +126,8 @@ public class AppWideExceptionHandler {
         );
     }
 
-    @ExceptionHandler(InvalidLoginAccessException.class)
-    public ResponseEntity<StandardResponseDTO> handleInvalidLoginAccessException(InvalidLoginAccessException exception) {
+    @ExceptionHandler(InvalidAccessException.class)
+    public ResponseEntity<StandardResponseDTO> handleInvalidLoginAccessException(InvalidAccessException exception) {
         return new ResponseEntity<>(
                 new StandardResponseDTO(403, exception.getMessage(), exception),
                 HttpStatus.FORBIDDEN
