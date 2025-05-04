@@ -8,6 +8,7 @@ import com.nozomi.system_api.repository.FAQRepository;
 import com.nozomi.system_api.service.FAQService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,10 +24,11 @@ public class FAQServiceImpl implements FAQService {
     @Override
     public void create(RequestFAQDTO dto) {
 
-        faqRepository.save( FAQ.builder()
+        faqRepository.save(FAQ.builder()
                 .question(dto.getQuestion())
                 .answer(dto.getAnswer())
                 .activeStatus(true)
+                .orderId(generateOrderId())
                 .build());
     }
 
@@ -61,7 +63,7 @@ public class FAQServiceImpl implements FAQService {
 
     @Override
     public List<ResponseFAQDTO> findAll(String searchText, int page, int size) {
-        return faqRepository.findByQuestionContainingIgnoreCase(searchText, PageRequest.of(page, size))
+        return faqRepository.findByQuestionContainingIgnoreCase(searchText, PageRequest.of(page, size, Sort.by("orderId").ascending()))
                 .map(this::mapToResponseFAQDTO)
                 .getContent();
     }
@@ -72,6 +74,11 @@ public class FAQServiceImpl implements FAQService {
                 .question(faq.getQuestion())
                 .answer(faq.getAnswer())
                 .activeStatus(faq.isActiveStatus())
+                .orderId(faq.getOrderId())
                 .build();
+    }
+
+    private int generateOrderId() {
+        return faqRepository.findMaxOrOrderId().orElse(0) + 1;
     }
 }

@@ -67,6 +67,7 @@ public class ApplicationSecurityConfig{
                         .requestMatchers("/api/v1/users/verify-reset/**").permitAll()
                         .requestMatchers("/api/v1/pending-instructors/register/request").permitAll()
                         .requestMatchers("/api/v1/statuses/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/faqs").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/courses").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/course-stages").permitAll()
                         .requestMatchers("/api/v1/instructors/visitors/**").permitAll()

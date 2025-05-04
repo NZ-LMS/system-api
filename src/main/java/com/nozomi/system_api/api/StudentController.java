@@ -17,17 +17,35 @@ public class StudentController {
     private final StudentService studentService;
 
 
-    @GetMapping
-    public ResponseEntity<StandardResponseDTO> getAllStudents(@RequestParam String searchText, @RequestParam int page, @RequestParam int size) {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(
-                        StandardResponseDTO.builder()
-                                .code(200)
-                                .message("Students found")
-                                .data(studentService.findAll(searchText, page, size))
-                                .build()
-                );
+//    @GetMapping
+//    public ResponseEntity<StandardResponseDTO> getAllStudents(@RequestParam String searchText, @RequestParam int page, @RequestParam int size) {
+//        return ResponseEntity
+//                .status(HttpStatus.OK)
+//                .body(
+//                        StandardResponseDTO.builder()
+//                                .code(200)
+//                                .message("Students found")
+//                                .data(studentService.findAll(searchText, page, size))
+//                                .build()
+//                );
+//    }
+
+    @GetMapping("/search")
+    public ResponseEntity<StandardResponseDTO> searchStudents(
+            @RequestParam(required = false) String searchText,
+            @RequestParam(required = false) String courseId,
+            @RequestParam(required = false) String intakeId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+
+        return ResponseEntity.ok(
+                StandardResponseDTO.builder()
+                        .code(200)
+                        .message("Filtered students")
+                        .data(studentService.findAll(searchText, courseId, intakeId, page, size))
+                        .build()
+        );
     }
 
     @GetMapping("/by-user-id/{userId}")
