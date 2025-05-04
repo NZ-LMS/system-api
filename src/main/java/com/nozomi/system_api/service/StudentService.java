@@ -19,7 +19,7 @@ public interface StudentService {
     ResponseStudentDTO findByUserId(String userId);
     ResponseStudentDTO findById(String studentId);
     PaginateStudentDTO findByIntakeId(String intakeId,int pageNumber, int pageSize);
-    PaginateStudentDTO findAll(String searchText, int pageNumber, int pageSize);
+    PaginateStudentDTO findAll(String searchText, String courseId, String intakeId, int pageNumber, int pageSize);
 
 
 
