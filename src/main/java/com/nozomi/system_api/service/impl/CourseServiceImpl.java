@@ -78,26 +78,27 @@ public class CourseServiceImpl implements CourseService {
                 course.setCourseThumbnail(courseThumbnail);
                 courseRepository.save(course);
 
-                if (requestCourseDTO.getPrerequisites() != null && !requestCourseDTO.getPrerequisites().isEmpty()) {
-                    List<Course> prerequisitesCourses = requestCourseDTO.getPrerequisites().stream().map(s -> courseRepository.findById(s).orElseThrow(() -> new EntryNotFoundException("Course not found"))).toList();
 
-                    for (Course prerequisite : prerequisitesCourses) {
-                        CoursePrerequisiteKey coursePrerequisite = CoursePrerequisiteKey.builder()
-                                .courseId(course.getPropertyId())
-                                .prerequisiteId(prerequisite.getPropertyId())
-                                .build();
-
-
-                        CoursePrerequisite courseHasPrerequisiteCourse = CoursePrerequisite.builder()
-                                .coursePrerequisiteKey(coursePrerequisite)
-                                .course(course)
-                                .prerequisiteCourse(prerequisite)
-                                .build();
-
-                        coursePrerequisiteRepository.save(courseHasPrerequisiteCourse);
-                    }
-
-                }
+//                if (requestCourseDTO.getPrerequisites() != null && !requestCourseDTO.getPrerequisites().isEmpty()) {
+//                    List<Course> prerequisitesCourses = requestCourseDTO.getPrerequisites().stream().map(s -> courseRepository.findById(s).orElseThrow(() -> new EntryNotFoundException("Course not found"))).toList();
+//
+//                    for (Course prerequisite : prerequisitesCourses) {
+//                        CoursePrerequisiteKey coursePrerequisite = CoursePrerequisiteKey.builder()
+//                                .courseId(course.getPropertyId())
+//                                .prerequisiteId(prerequisite.getPropertyId())
+//                                .build();
+//
+//
+//                        CoursePrerequisite courseHasPrerequisiteCourse = CoursePrerequisite.builder()
+//                                .coursePrerequisiteKey(coursePrerequisite)
+//                                .course(course)
+//                                .prerequisiteCourse(prerequisite)
+//                                .build();
+//
+//                        coursePrerequisiteRepository.save(courseHasPrerequisiteCourse);
+//                    }
+//
+//                }
 
             } else {
                 throw new BadRequestException("Course thumbnail is empty");
@@ -186,43 +187,9 @@ public class CourseServiceImpl implements CourseService {
             selectedCourse.setUpdatedAt(Instant.now());
             selectedCourse.setCourseLevel(requestCourseDTO.getCourseLevel());
             selectedCourse.setCourseThumbnail(courseThumbnail);
+            selectedCourse.setPrerequisite(courseRepository.findById(requestCourseDTO.getPrerequisite()).orElseThrow(() -> new EntryNotFoundException("pre requisite course not found")));
 
-            List<CoursePrerequisite> courseHasPrerequisiteCourses = coursePrerequisiteRepository.findAllByCoursePropertyId(courseId);
-            CoursePrerequisiteKey coursePrerequisiteKey = (courseHasPrerequisiteCourses != null && !courseHasPrerequisiteCourses.isEmpty()) ? courseHasPrerequisiteCourses.get(0).getCoursePrerequisiteKey() : null;
-
-
-            List<Course> courseList = requestCourseDTO.getPrerequisites().stream().map(
-                    prerequisite -> courseRepository.findById(courseId).orElseThrow(() -> new EntryNotFoundException(String.format("%s Course not found", courseId)))
-            ).toList();
-
-
-            if (courseHasPrerequisiteCourses != null) {
-
-                CoursePrerequisiteKey newKey = null;
-                if (coursePrerequisiteKey != null) {
-                    newKey = CoursePrerequisiteKey.builder()
-                            .courseId(coursePrerequisiteKey.getCourseId())
-                            .prerequisiteId(coursePrerequisiteKey.getPrerequisiteId())
-                            .build();
-                }
-
-                List<CoursePrerequisite> newCourseHasPrerequisiteCourseList = new ArrayList<>();
-
-                for (int i = 0; i < courseHasPrerequisiteCourses.size(); i++) {
-                    newCourseHasPrerequisiteCourseList.add(
-                            CoursePrerequisite.builder()
-                                    .coursePrerequisiteKey(newKey)
-                                    .course(selectedCourse)
-                                    .prerequisiteCourse(courseList.get(i))
-                                    .build()
-                    );
-                }
-
-
-
-                coursePrerequisiteRepository.deleteCoursePrerequisitesByCoursePropertyId(courseId);
-                coursePrerequisiteRepository.saveAll(newCourseHasPrerequisiteCourseList);
-            }
+            courseRepository.save(selectedCourse);
 
 
         } catch ( SQLException e) {
@@ -312,18 +279,19 @@ public class CourseServiceImpl implements CourseService {
                     .createdAt(Instant.now())
                     .updatedAt(null)
                     .courseLevel(dto.getCourseLevel())
+                    .prerequisite(dto.getPrerequisite() != null ? courseRepository.findById(dto.getPrerequisite()).orElseThrow(() -> new EntryNotFoundException("prerequisite course not found")):null)
                     .build();
     }
 
     private ResponseCourseDTO convertToResponseCourseDto(Course course) {
         try {
 
-            List<ResponsePrerequisitesCourseDTO> prerequisitesCourseDTOList = coursePrerequisiteRepository.findAllByCoursePropertyId(course.getPropertyId()).stream().map(
-                    courseHasPrerequisiteCourse -> ResponsePrerequisitesCourseDTO.builder()
-                            .propertyId(courseHasPrerequisiteCourse.getPrerequisiteCourse().getPropertyId())
-                            .name(courseHasPrerequisiteCourse.getPrerequisiteCourse().getName())
-                            .build()
-            ).toList();
+//            List<ResponsePrerequisitesCourseDTO> prerequisitesCourseDTOList = coursePrerequisiteRepository.findAllByCoursePropertyId(course.getPropertyId()).stream().map(
+//                    courseHasPrerequisiteCourse -> ResponsePrerequisitesCourseDTO.builder()
+//                            .propertyId(courseHasPrerequisiteCourse.getPrerequisiteCourse().getPropertyId())
+//                            .name(courseHasPrerequisiteCourse.getPrerequisiteCourse().getName())
+//                            .build()
+//            ).toList();
 
             List<ResponseIntakeDTO> responseIntakeDTOS = intakeRepository.findAllByCoursePropertyId(course.getPropertyId()).stream().map(
                     intake -> ResponseIntakeDTO.builder()
@@ -372,7 +340,7 @@ public class CourseServiceImpl implements CourseService {
                     .updatedAt(course.getUpdatedAt())
                     .courseLevel(course.getCourseLevel().toString())
                     .courseThumbnail(fileDataHandler.blobToString(new SerialBlob(course.getCourseThumbnail().getResourceUrl())))
-                    .prerequisites(prerequisitesCourseDTOList)
+                    .prerequisite(course.getPrerequisite() != null ? ResponsePrerequisitesCourseDTO.builder().propertyId(course.getPrerequisite().getPropertyId()).name(course.getPrerequisite().getName()).build() : null)
 //                    .courseStages(course.getCourseStages().stream().map((courseStage) -> ResponseCourseStageDTO.builder()
 //                            .propertyId(courseStage.getPropertyId())
 //                            .title(courseStage.getTitle())
