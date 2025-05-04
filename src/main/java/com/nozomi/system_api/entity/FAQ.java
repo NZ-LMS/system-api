@@ -24,4 +24,7 @@ public class FAQ {
 
     @Column(nullable = false)
     private boolean activeStatus;
+
+    @Column(name = "order_id")
+    private int orderId;
 }
