@@ -26,15 +26,9 @@ import java.util.UUID;
 public class LessonAssignmentServiceImpl implements LessonAssignmentService {
     private final LessonAssignmentRepository lessonAssignmentRepo;
     private final CourseStageContentRepository courseStageContentRepository;
-    private final AssignmentQuestionRepository assignmentQuestionRepository;
-    private final AssignmentSubQuestionRepository assignmentSubQuestionRepository;
-    private final AssignmentQuestionImageRepository assignmentQuestionImageRepository;
-    private final AssignmentQuestionAudioRepository assignmentQuestionAudioRepository;
-    private final AssignmentQuestionAnswerRepository assignmentQuestionAnswerRepository;
-    private final FileDataHandler fileDataHandler;
 
     @Override
-    public void createAssignment(RequestLessonAssignmentDTO dto, String lessonId) {
+    public String createAssignment(RequestLessonAssignmentDTO dto, String lessonId) {
         if (dto == null) throw new EntryNotFoundException("Assignment Data Not Found");
 
         Optional<CourseStageContent> selectedLesson = courseStageContentRepository.findById(lessonId);
@@ -46,14 +40,35 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
                 .description(dto.getDescription())
                 .time(dto.getTime())
                 .passValue(dto.getPassValue())
-                .backwardAvailable(dto.isBackwardAvailable())
-                .halfMarksForMultipleAnswers(dto.isHalfMarksForMultipleAnswers())
+                .backwardAvailable(dto.getBackwardAvailable())
+                .halfMarksForMultipleAnswers(dto.getHalfMarksForMultipleAnswers())
+                .finalAssignment(Boolean.TRUE.equals(dto.getFinalAssignment()))
                 .orderIndex(generateLessonAssignmentNumber(lessonId))
-                .statusType(dto.getStatusType())
+                .statusType(LessonAssignmentStatusTypes.UPCOMING)
                 .lesson(selectedLesson.get())
                 .build();
 
-        lessonAssignmentRepo.save(newAssignment);
+        LessonAssignment savedAssignment = lessonAssignmentRepo.save(newAssignment);
+        return savedAssignment.getPropertyId();
+    }
+
+    @Override
+    public void updateAssignment(RequestLessonAssignmentDTO dto, String assignmentId) {
+        if (dto==null) throw new EntryNotFoundException("Dto data not found");
+        if (assignmentId.isEmpty()) throw new EntryNotFoundException("Assignment id not found");
+
+        Optional<LessonAssignment> selectedAssignment = lessonAssignmentRepo.findById(assignmentId);
+        if (selectedAssignment.isEmpty()) throw new EntryNotFoundException("Assignment Not Found");
+
+        selectedAssignment.get().setTitle(dto.getTitle());
+        selectedAssignment.get().setDescription(dto.getDescription());
+        selectedAssignment.get().setTime(dto.getTime());
+        selectedAssignment.get().setPassValue(dto.getPassValue());
+        selectedAssignment.get().setBackwardAvailable(dto.getBackwardAvailable());
+        selectedAssignment.get().setHalfMarksForMultipleAnswers(dto.getHalfMarksForMultipleAnswers());
+        selectedAssignment.get().setFinalAssignment(dto.getFinalAssignment());
+
+        lessonAssignmentRepo.save(selectedAssignment.get());
     }
 
     @Override
@@ -90,6 +105,27 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
     }
 
     @Override
+    public ResponseLessonAssignmentDTO findById(String assignmentId) {
+        if (assignmentId.isEmpty()) throw new EntryNotFoundException("Assignment id not found");
+
+        Optional<LessonAssignment> selectedAssignment = lessonAssignmentRepo.findById(assignmentId);
+        if (selectedAssignment.isEmpty()) throw new EntryNotFoundException("Assignment data not found");
+
+        return ResponseLessonAssignmentDTO.builder()
+                .propertyId(selectedAssignment.get().getPropertyId())
+                .title(selectedAssignment.get().getTitle())
+                .description(selectedAssignment.get().getDescription())
+                .time(selectedAssignment.get().getTime())
+                .passValue(selectedAssignment.get().getPassValue())
+                .backwardAvailable(selectedAssignment.get().getBackwardAvailable())
+                .halfMarksForMultipleAnswers(selectedAssignment.get().getHalfMarksForMultipleAnswers())
+                .orderIndex(selectedAssignment.get().getOrderIndex())
+                .finalAssignment(selectedAssignment.get().getFinalAssignment())
+                .statusType(selectedAssignment.get().getStatusType())
+                .build();
+    }
+
+    @Override
     public PaginatedLessonAssignmentDTO getAllByLessonId(String lessonId, int page, int size) {
         if (size < 1) throw new EntryNotFoundException("Page Size Must Not Be Less Than 1");
 
@@ -114,9 +150,10 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
                     .description(l.getDescription())
                     .time(l.getTime())
                     .passValue(l.getPassValue())
-                    .backwardAvailable(l.isBackwardAvailable())
-                    .halfMarksForMultipleAnswers(l.isHalfMarksForMultipleAnswers())
+                    .backwardAvailable(l.getBackwardAvailable())
+                    .halfMarksForMultipleAnswers(l.getHalfMarksForMultipleAnswers())
                     .orderIndex(l.getOrderIndex())
+                    .finalAssignment(l.getFinalAssignment())
                     .statusType(l.getStatusType())
                     .build();
 

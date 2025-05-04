@@ -1,6 +1,7 @@
 package com.nozomi.system_api.api;
 
 import com.nozomi.system_api.dto.request.RequestAssignmentQuestionDTO;
+import com.nozomi.system_api.dto.response.ResponseAssignmentQuestionDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginatedAssignmentQuestionDTO;
 import com.nozomi.system_api.service.AssignmentQuestionService;
 import com.nozomi.system_api.util.StandardResponseDTO;
@@ -63,6 +64,21 @@ public class AssignmentQuestionController {
                         200,
                         "All Assignment Question Data",
                         allData
+                ),
+                HttpStatus.OK
+        );
+    }
+
+    @GetMapping("/{questionId}")
+    public ResponseEntity<StandardResponseDTO> findByQuestionId(
+            @PathVariable String questionId
+    ){
+        ResponseAssignmentQuestionDTO data = assignmentQuestionService.findById(questionId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200,
+                        "Question data found",
+                        data
                 ),
                 HttpStatus.OK
         );

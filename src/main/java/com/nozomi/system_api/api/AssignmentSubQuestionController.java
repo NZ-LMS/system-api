@@ -1,21 +1,35 @@
 package com.nozomi.system_api.api;
 
+import com.nozomi.system_api.dto.request.RequestAssignmentSubQuestionDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginatedAssignmentSubQuestionDTO;
 import com.nozomi.system_api.service.AssignmentSubQuestionService;
 import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/test/assignment_sub_question")
+@RequestMapping("/api/v1/test/assignment-sub-question")
 @RequiredArgsConstructor
 public class AssignmentSubQuestionController {
     private final AssignmentSubQuestionService assignmentSubQuestionService;
+
+    @PostMapping("/{questionId}")
+    public ResponseEntity<StandardResponseDTO> createSubQuestion(
+            @RequestBody RequestAssignmentSubQuestionDTO dto,
+            @PathVariable String questionId
+            ){
+        assignmentSubQuestionService.createSubQuestion(dto,questionId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        201,
+                        "Sub question created successfully",
+                        null
+                ),
+                HttpStatus.CREATED
+        );
+    }
 
     @GetMapping("/all")
     public ResponseEntity<StandardResponseDTO> getAllBySubAnswers(

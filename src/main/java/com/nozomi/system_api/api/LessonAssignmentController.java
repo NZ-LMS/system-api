@@ -1,6 +1,7 @@
 package com.nozomi.system_api.api;
 
 import com.nozomi.system_api.dto.request.RequestLessonAssignmentDTO;
+import com.nozomi.system_api.dto.response.ResponseLessonAssignmentDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginatedLessonAssignmentDTO;
 import com.nozomi.system_api.entity.enums.LessonAssignmentStatusTypes;
 import com.nozomi.system_api.service.LessonAssignmentService;
@@ -22,9 +23,25 @@ public class LessonAssignmentController {
             @Valid @RequestBody RequestLessonAssignmentDTO dto,
             @PathVariable String lessonId
     ) {
-        lessonAssignmentService.createAssignment(dto,lessonId);
+        String assignmentId = lessonAssignmentService.createAssignment(dto, lessonId);
         return new ResponseEntity<>(
-                new StandardResponseDTO(201,"Assignment Create Successfully",null),
+                new StandardResponseDTO(201,"Assignment Create Successfully",assignmentId),
+                HttpStatus.CREATED
+        );
+    }
+
+    @PutMapping("/{assignmentId}")
+    public ResponseEntity<StandardResponseDTO> updateAssignment(
+            @RequestBody RequestLessonAssignmentDTO dto,
+            @PathVariable String assignmentId
+    ){
+        lessonAssignmentService.updateAssignment(dto,assignmentId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        201,
+                        "Assignment Updated Successfully",
+                        null
+                ),
                 HttpStatus.CREATED
         );
     }
@@ -68,6 +85,21 @@ public class LessonAssignmentController {
                         200,
                         "All Assignments Data",
                         allData
+                ),
+                HttpStatus.OK
+        );
+    }
+
+    @GetMapping("/{assignmentId}")
+    public ResponseEntity<StandardResponseDTO> findByAssignmentId(
+            @PathVariable String assignmentId
+    ){
+        ResponseLessonAssignmentDTO data = lessonAssignmentService.findById(assignmentId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200,
+                        data.getTitle() + " Assignment data found",
+                        data
                 ),
                 HttpStatus.OK
         );

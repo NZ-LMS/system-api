@@ -90,6 +90,16 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
+    public ResponseStudentDTO findByUserId(String userId) {
+        if (userId.isEmpty()) throw new EntryNotFoundException("User id not found");
+
+        Student selectedStudent = studentRepository.findStudentByApplicationUserUserId(userId)
+                .orElseThrow(() -> new EntryNotFoundException("Student data not found"));
+
+        return convertToResponseStudentDTO(selectedStudent);
+    }
+
+    @Override
     public ResponseStudentDTO findById(String studentId) {
 
         return convertToResponseStudentDTO(studentRepository.findById(studentId).orElseThrow(() -> new EntryNotFoundException(String.format("Student %s not found", studentId))));

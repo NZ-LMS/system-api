@@ -17,5 +17,6 @@ import java.util.List;
 public class ResponseAssignmentSubQuestionDTO {
     private String propertyId;
     private String question;
+    private Long orderIndex;
     private List<ResponseAssignmentQuestionAnswerDTO> answers;
 }

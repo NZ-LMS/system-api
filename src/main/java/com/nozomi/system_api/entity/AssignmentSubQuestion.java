@@ -20,6 +20,9 @@ public class AssignmentSubQuestion {
     @Column(name = "question")
     private String question;
 
+    @Column(name = "order_index",nullable = false, columnDefinition = "BIGINT")
+    private Long orderIndex;
+
     @ManyToOne
     @JoinColumn(name = "assignment_question_id",nullable = false)
     private AssignmentQuestion assignmentQuestion;
