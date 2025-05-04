@@ -10,9 +10,9 @@ import lombok.*;
 @AllArgsConstructor
 public class RequestFAQDTO {
 
-    @NotBlank
+    @NotBlank(message = "question required")
     private String question;
 
-    @NotBlank
+    @NotBlank(message = "answer required")
     private String answer;
 }
