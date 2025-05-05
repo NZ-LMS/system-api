@@ -14,8 +14,12 @@ import lombok.*;
 public class SuccessStory {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "property_id", length = 80)
     private String propertyId;
+
+    @Column(name = "title")
+    private String title;
 
     @Column(name = "rating")
     private int rating;

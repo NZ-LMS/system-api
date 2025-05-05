@@ -1,6 +1,8 @@
 package com.nozomi.system_api.dto.request;
 
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 @Getter
@@ -10,7 +12,11 @@ import lombok.*;
 @AllArgsConstructor
 public class RequestSuccessStoryDTO {
 
-    @NotBlank(message = "rating required")
+    @NotNull(message = "title required")
+    private String title;
+
+    @Min(0)
+    @NotNull(message = "rating required")
     private int rating;
 
     @NotBlank(message = "story required")
