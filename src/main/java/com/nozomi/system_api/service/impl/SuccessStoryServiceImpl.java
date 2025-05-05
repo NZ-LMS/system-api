@@ -77,6 +77,7 @@ public class SuccessStoryServiceImpl implements SuccessStoryService {
 
     private static SuccessStory mapToSuccessStory(RequestSuccessStoryDTO dto, ApplicationUser user) {
         return SuccessStory.builder()
+                .title(dto.getTitle())
                 .rating(dto.getRating())
                 .story(dto.getStory())
                 .applicationUser(user)
@@ -86,6 +87,7 @@ public class SuccessStoryServiceImpl implements SuccessStoryService {
 
     private static ResponseSuccessStoryDTO mapToResponseSuccessStoryDTO(SuccessStory story) {
         return ResponseSuccessStoryDTO.builder()
+                .title(story.getTitle())
                 .propertyId(story.getPropertyId())
                 .rating(story.getRating())
                 .story(story.getStory())
