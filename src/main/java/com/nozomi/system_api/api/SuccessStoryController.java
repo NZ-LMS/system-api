@@ -14,7 +14,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/success-stories")
+@RequestMapping("/api/v1/test/success-stories")
 public class SuccessStoryController {
 
     private final SuccessStoryService successStoryService;

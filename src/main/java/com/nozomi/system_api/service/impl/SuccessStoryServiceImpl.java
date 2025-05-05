@@ -5,10 +5,12 @@ import com.nozomi.system_api.dto.response.ResponseSuccessStoryDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateSuccessStoryDTO;
 import com.nozomi.system_api.entity.ApplicationUser;
 import com.nozomi.system_api.entity.SuccessStory;
+import com.nozomi.system_api.exception.DuplicateEntryException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.ApplicationUserRepository;
 import com.nozomi.system_api.repository.SuccessStoryRepository;
 import com.nozomi.system_api.service.SuccessStoryService;
+import com.nozomi.system_api.util.FileDataHandler;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -25,11 +27,14 @@ public class SuccessStoryServiceImpl implements SuccessStoryService {
 
     private final SuccessStoryRepository storyRepo;
     private final ApplicationUserRepository userRepo;
+    private final FileDataHandler fileDataHandler;
 
     @Override
     public void create(@Valid RequestSuccessStoryDTO dto) {
         ApplicationUser user = userRepo.findById(dto.getUserId())
                 .orElseThrow(() -> new EntryNotFoundException("User not found"));
+
+        if (storyRepo.findByApplicationUser_UserId(user.getUserId()).isPresent()) throw new DuplicateEntryException("Already exist a success story from this user");
         SuccessStory story = mapToSuccessStory(dto, user);
         storyRepo.save(story);
     }
@@ -60,7 +65,7 @@ public class SuccessStoryServiceImpl implements SuccessStoryService {
     @Override
     public ResponseSuccessStoryDTO getByUserId(String userId) {
         return storyRepo.findByApplicationUser_UserId(userId)
-                .map(SuccessStoryServiceImpl::mapToResponseSuccessStoryDTO)
+                .map(this::mapToResponseSuccessStoryDTO)
                 .orElseThrow(() -> new EntryNotFoundException("Story not found"));
     }
 
@@ -69,13 +74,13 @@ public class SuccessStoryServiceImpl implements SuccessStoryService {
         Page<SuccessStory> pageResult = storyRepo.search(searchText, PageRequest.of(page, size));
         return PaginateSuccessStoryDTO.builder()
                 .count(pageResult.getTotalElements())
-                .dataList(pageResult.getContent().stream().map(SuccessStoryServiceImpl::mapToResponseSuccessStoryDTO).collect(Collectors.toList()))
+                .dataList(pageResult.getContent().stream().map(this::mapToResponseSuccessStoryDTO).collect(Collectors.toList()))
                 .build();
     }
 
 
 
-    private static SuccessStory mapToSuccessStory(RequestSuccessStoryDTO dto, ApplicationUser user) {
+    private SuccessStory mapToSuccessStory(RequestSuccessStoryDTO dto, ApplicationUser user) {
         return SuccessStory.builder()
                 .title(dto.getTitle())
                 .rating(dto.getRating())
@@ -85,13 +90,14 @@ public class SuccessStoryServiceImpl implements SuccessStoryService {
                 .build();
     }
 
-    private static ResponseSuccessStoryDTO mapToResponseSuccessStoryDTO(SuccessStory story) {
+    private ResponseSuccessStoryDTO mapToResponseSuccessStoryDTO(SuccessStory story) {
         return ResponseSuccessStoryDTO.builder()
                 .title(story.getTitle())
                 .propertyId(story.getPropertyId())
                 .rating(story.getRating())
                 .story(story.getStory())
-                .userId(story.getApplicationUser().getUserId())
+                .userName(story.getApplicationUser().getFullName())
+                .userAvatar(story.getApplicationUser().getApplicationUserAvatar() != null ? fileDataHandler.byteArrayToString(story.getApplicationUser().getApplicationUserAvatar().getResourceUrl()) : null)
                 .build();
     }
 }

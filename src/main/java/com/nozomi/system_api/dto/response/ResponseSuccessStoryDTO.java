@@ -17,5 +17,7 @@ public class ResponseSuccessStoryDTO {
 
     private String story;
 
-    private String userId;
+    private String userName;
+
+    private String userAvatar;
 }
