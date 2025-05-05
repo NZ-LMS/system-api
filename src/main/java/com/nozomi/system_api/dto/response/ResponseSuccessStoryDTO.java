@@ -11,6 +11,8 @@ public class ResponseSuccessStoryDTO {
 
     private String propertyId;
 
+    private String title;
+
     private int rating;
 
     private String story;
