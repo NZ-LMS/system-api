@@ -68,12 +68,12 @@ public class SuccessStoryServiceImpl implements SuccessStoryService {
                 story.setActiveStatus(true);
             }
             case REJECTED -> {
-                story.setStatus(status);
-                story.setActiveStatus(false);
+              storyRepo.deleteById(story.getPropertyId());
             }
 
             default -> {
                 story.setStatus(SuccessStoryStatus.PENDING);
+                story.setActiveStatus(false);
             }
         }
 
@@ -100,7 +100,7 @@ public class SuccessStoryServiceImpl implements SuccessStoryService {
 
     @Override
     public PaginateSuccessStoryDTO getAll(String searchText, int page, int size) {
-        Page<SuccessStory> pageResult = storyRepo.search(searchText, PageRequest.of(page, size));
+        Page<SuccessStory> pageResult = storyRepo.findByStatusOrderByCreatedAtDesc(SuccessStoryStatus.APPROVED, searchText, PageRequest.of(page, size));
         return PaginateSuccessStoryDTO.builder()
                 .count(pageResult.getTotalElements())
                 .dataList(pageResult.getContent().stream().map(this::mapToResponseSuccessStoryDTO).collect(Collectors.toList()))

@@ -64,9 +64,9 @@ public class SuccessStoryController {
     @PatchMapping("/change-status")
     public ResponseEntity<StandardResponseDTO> changeSuccessStoryStatus(
             @RequestParam SuccessStoryStatus status,
-            @RequestParam String userId
+            @RequestParam String storyId
     ) {
-        successStoryService.changeStatus(status,userId);
+        successStoryService.changeStatus(status,storyId);
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(
