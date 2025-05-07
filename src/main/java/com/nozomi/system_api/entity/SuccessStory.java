@@ -40,7 +40,7 @@ public class SuccessStory {
     @Column(name =  "created_at")
     private Instant createdAt;
 
-    @OneToOne(fetch = FetchType.EAGER, optional = false, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToOne(fetch = FetchType.EAGER, optional = true)
     @JoinColumn(name = "user_id", referencedColumnName = "user_id")
     private ApplicationUser applicationUser;
 
