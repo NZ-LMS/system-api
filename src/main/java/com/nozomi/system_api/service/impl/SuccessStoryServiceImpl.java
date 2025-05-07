@@ -81,6 +81,11 @@ public class SuccessStoryServiceImpl implements SuccessStoryService {
     }
 
     @Override
+    public long totalSuccessStory() {
+        return storyRepo.countSuccessStoryByActiveStatus(true);
+    }
+
+    @Override
     public ResponseSuccessStoryDTO getByUserId(String userId) {
         return storyRepo.findByApplicationUser_UserId(userId)
                 .map(this::mapToResponseSuccessStoryDTO)

@@ -1,10 +1,7 @@
 package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.dto.response.ResponseClientViewBasicStatisticsDTO;
-import com.nozomi.system_api.service.CourseService;
-import com.nozomi.system_api.service.InstructorService;
-import com.nozomi.system_api.service.StatisticService;
-import com.nozomi.system_api.service.StudentService;
+import com.nozomi.system_api.service.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +14,7 @@ public class StatisticServiceImpl implements StatisticService {
     private final StudentService studentService;
     private final CourseService courseService;
     private final InstructorService instructorService;
+    private final SuccessStoryService successStoryService;
 //    private final StatisticService statisticService;
 
     @Override
@@ -25,6 +23,7 @@ public class StatisticServiceImpl implements StatisticService {
                 .activeStudentCount(studentService.countStudentByActiveState(true))
                 .totalInstructorsCount(instructorService.totalInstructorCount())
                 .totalProgramCount(courseService.count(""))
+                .totalSuccessStoriesCount(successStoryService.totalSuccessStory())
                 .build();
     }
 }

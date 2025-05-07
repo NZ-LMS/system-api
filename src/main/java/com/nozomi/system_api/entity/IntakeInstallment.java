@@ -16,6 +16,7 @@ import java.time.LocalDate;
 public class IntakeInstallment {
 
     @Id
+    @Column(name = "property_id", length = 80)
     private String propertyId;
 
     @Column(name = "installment_number", nullable = false)
@@ -36,4 +37,7 @@ public class IntakeInstallment {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "intake_id", referencedColumnName = "property_id", nullable = true)
     private Intake intake;
+
+    @OneToOne(mappedBy = "installment", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+    private StudentInstallmentPlan installmentPlan;
 }

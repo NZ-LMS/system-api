@@ -18,11 +18,10 @@ public class EnrollmentController {
 
     @PostMapping
     public ResponseEntity<StandardResponseDTO> createEnrollment(
-            @RequestBody RequestEnrollmentDTO dto,
             @RequestParam String studentId,
             @RequestParam String intakeId
     ){
-        enrollmentService.createEnrollment(dto,studentId,intakeId);
+        enrollmentService.createEnrollment(studentId,intakeId);
         return new ResponseEntity<>(
                 new StandardResponseDTO(201,"Enrollment Create Successfully",null),
                 HttpStatus.CREATED

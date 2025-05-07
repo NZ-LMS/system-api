@@ -26,14 +26,8 @@ public class Enrollment {
     @Column(name = "active_state", columnDefinition = "TINYINT")
     private Boolean activeState;
 
-    @Column(name = "is_monthly_payment_enabled", columnDefinition = "TINYINT")
-    private Boolean isMonthlyPaymentEnabled;
-
     @Column(name = "is_verified", columnDefinition = "TINYINT")
     private Boolean isVerified;
-
-    @Column(name = "amount", precision = 10, scale = 2)
-    private BigDecimal amount;
 
     @Column(name = "course_completeness", columnDefinition = "TINYINT")
     private Boolean courseCompleteness;

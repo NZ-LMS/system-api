@@ -30,31 +30,26 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     private final CourseStageRepository courseStageRepository;
     private final CourseStageContentRepository courseStageContentRepository;
     @Override
-    public void createEnrollment(RequestEnrollmentDTO dto, String studentId, String intakeId) {
+    public boolean createEnrollment(String studentId, String intakeId) {
 
-        if (dto == null) throw new EntryNotFoundException("Enrollment Data Not Found");
-        else if(studentId.isEmpty() || intakeId.isEmpty()) throw new EntryNotFoundException("Student Id Or Intake Id Not Found");
+        Student selectedStudent = studentRepository.findById(studentId).orElseThrow(() -> new EntryNotFoundException("Student Data Not Found And Please Check Your Student Id") );
 
-        Optional<Student> selectedStudent = studentRepository.findById(studentId);
-        if (selectedStudent.isEmpty()) throw new EntryNotFoundException("Student Data Not Found And Please Check Your Student Id");
+        Intake selectedIntake = intakeRepository.findById(intakeId).orElseThrow(() -> new EntryNotFoundException("Intake Data Not Found And Please Check Your Intake Id"));
 
-        Optional<Intake> selectedIntake = intakeRepository.findById(intakeId);
-        if (selectedIntake.isEmpty()) throw new EntryNotFoundException("Intake Data Not Found And Please Check Your Intake Id");
-
-        enrollmentRepo.save(
+        Enrollment saved = enrollmentRepo.save(
                 Enrollment.builder()
                         .propertyId(UUID.randomUUID().toString())
                         .createdDate(Instant.now())
                         .activeState(true)
-                        .isMonthlyPaymentEnabled(dto.getIsMonthlyPaymentEnabled())
                         .isVerified(true)
-                        .amount(dto.getAmount())
-                        .courseCompleteness(dto.getCourseCompleteness())
-                        .student(selectedStudent.get())
-                        .course(selectedIntake.get().getCourse())
-                        .intake(selectedIntake.get())
+                        .courseCompleteness(false)
+                        .student(selectedStudent)
+                        .course(selectedIntake.getCourse())
+                        .intake(selectedIntake)
                         .build()
         );
+
+        return true;
 
     }
 
@@ -132,9 +127,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                     .propertyId(enrollment.getPropertyId())
                     .createdDate(enrollment.getCreatedDate())
                     .activeState(enrollment.getActiveState())
-                    .isMonthlyPaymentEnabled(enrollment.getIsMonthlyPaymentEnabled())
                     .isVerified(enrollment.getIsVerified())
-                    .amount(enrollment.getAmount())
                     .courseCompleteness(enrollment.getCourseCompleteness())
                     .student(convertToResponseStudentDTO(enrollment.getStudent()))
                     .course(convertToResponseCourseDTO(enrollment.getCourse()))

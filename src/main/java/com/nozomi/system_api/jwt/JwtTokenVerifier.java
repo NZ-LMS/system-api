@@ -1,7 +1,10 @@
 package com.nozomi.system_api.jwt;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.nozomi.system_api.config.JwtConfig;
+import com.nozomi.system_api.exception.InvalidAccessException;
+import com.nozomi.system_api.util.StandardResponseDTO;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.JwtException;
@@ -12,6 +15,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -63,8 +67,26 @@ public class JwtTokenVerifier extends OncePerRequestFilter {
             );
             SecurityContextHolder.getContext().setAuthentication(authentication);
         }catch (JwtException e){
-            throw new IllegalStateException(String.format("Token %s Cannot be trusted...", token));
+            writeResponse(response,"Token Cannot be trusted...", HttpStatus.UNAUTHORIZED, "TOKEN_EXPIRED");
+            return;
+//            throw new InvalidAccessException(String.format("Token %s Cannot be trusted...", token));
         }
         filterChain.doFilter(request,response);
     }
+
+    private void writeResponse(HttpServletResponse response, String message, HttpStatus httpStatus, Object data) throws IOException {
+        response.setStatus(httpStatus.value());
+        response.setCharacterEncoding("UTF-8");
+        response.setContentType("application/json;charset=UTF-8");
+
+        StandardResponseDTO responseBody = StandardResponseDTO.builder()
+                .code(httpStatus.value())
+                .message(message)
+                .data(data)
+                .build();
+
+        ObjectMapper mapper = new ObjectMapper();
+        response.getWriter().write(mapper.writeValueAsString(responseBody));
+    }
+
 }
