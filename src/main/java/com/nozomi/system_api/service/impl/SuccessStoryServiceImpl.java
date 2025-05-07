@@ -68,8 +68,7 @@ public class SuccessStoryServiceImpl implements SuccessStoryService {
                 story.setActiveStatus(true);
             }
             case REJECTED -> {
-                story.setStatus(status);
-                story.setActiveStatus(false);
+              storyRepo.deleteById(story.getPropertyId());
             }
 
             default -> {
