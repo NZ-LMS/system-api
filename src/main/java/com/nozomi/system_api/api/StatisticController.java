@@ -19,7 +19,7 @@ public class StatisticController {
     private final StatisticService statisticService;
 
     @GetMapping("/visitors/institution-details")
-    public ResponseEntity<StandardResponseDTO> getInstitutionDetails(Principal principal) {
+    public ResponseEntity<StandardResponseDTO> getInstitutionDetails() {
 
         return ResponseEntity
                 .status(HttpStatus.OK)
