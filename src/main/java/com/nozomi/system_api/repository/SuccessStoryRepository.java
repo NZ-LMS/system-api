@@ -37,4 +37,6 @@ public interface SuccessStoryRepository extends JpaRepository<SuccessStory, Stri
             """
     )
     Page<SuccessStory> findByStatusOrderByCreatedAtDesc(SuccessStoryStatus status, @Param("searchText") String searchText, Pageable pageable);
+
+    long countSuccessStoryByActiveStatus(boolean activeStatus);
 }
