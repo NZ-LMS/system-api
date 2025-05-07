@@ -19,6 +19,7 @@ public interface SuccessStoryService {
     void changeStatus(SuccessStoryStatus status, String storyId);
 
     ResponseSuccessStoryDTO getByUserId(String userId);
+    List<ResponseSuccessStoryDTO> getPendingStories();
     PaginateSuccessStoryDTO getAll(String userId, int page, int size);
 
 }

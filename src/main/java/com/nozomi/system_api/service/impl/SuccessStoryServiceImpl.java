@@ -19,6 +19,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
@@ -84,6 +85,11 @@ public class SuccessStoryServiceImpl implements SuccessStoryService {
         return storyRepo.findByApplicationUser_UserId(userId)
                 .map(this::mapToResponseSuccessStoryDTO)
                 .orElseThrow(() -> new EntryNotFoundException("Story not found"));
+    }
+
+    @Override
+    public List<ResponseSuccessStoryDTO> getPendingStories() {
+        return storyRepo.findByStatusOrderByCreatedAtDesc(SuccessStoryStatus.PENDING).stream().map(this::mapToResponseSuccessStoryDTO).collect(Collectors.toList());
     }
 
     @Override
