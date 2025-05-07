@@ -107,4 +107,17 @@ public class SuccessStoryController {
                                 .build()
                 );
     }
+
+    @GetMapping("/pending/list")
+    public ResponseEntity<StandardResponseDTO> getSuccessStoryByUserId() {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Success story found")
+                                .data(successStoryService.getPendingStories())
+                                .build()
+                );
+    }
 }
