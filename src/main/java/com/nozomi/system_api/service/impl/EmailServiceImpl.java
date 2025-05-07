@@ -61,10 +61,52 @@ public class EmailServiceImpl implements EmailService {
         }
     }
 
+    @Override
+    public boolean sendCourseEnrollmentSuccessEmail(String toEmail,String subject, String courseName, String startDate, String duration) {
+        logger.info("Sending course enrollment success email to {}", toEmail);
+
+        String htmlBody = emailTemplateHelper.loadHtmlTemplate("templates/nozomi-course-enrollment-success-email-template.html")
+                .orElseThrow(() -> new EmailServiceException("Failed to load course enrollment email template"));
+
+        htmlBody = replaceCourseEnrollmentPlaceholders(htmlBody,courseName,startDate,duration);
+
+        Email from = new Email(sendGridConfig.getFromEmail());
+        Email to = new Email(toEmail);
+        Content content = new Content("text/html", htmlBody);
+        Mail mail = new Mail(from, subject, to, content);
+
+        SendGrid sg = new SendGrid(sendGridConfig.getEmailKey());
+        Request request = new Request();
+
+        try {
+            request.setMethod(Method.POST);
+            request.setEndpoint("mail/send");
+            request.setBody(mail.build());
+
+            Response response = sg.api(request);
+            logger.info("Course enrollment email sent to {} with status code: {}", toEmail, response.getStatusCode());
+
+            return response.getStatusCode() >= 200 && response.getStatusCode() < 300;
+        } catch (IOException ex) {
+            logger.error("Course enrollment email sending failed: {}", ex.getMessage());
+            throw new EmailServiceException("Course enrollment email sending failed.");
+        }
+    }
+
+
 
     private String replaceTemplatePlaceholders(String htmlBody, String otp) {
         return htmlBody
                 .replace("${otp}", otp)
                 .replace("${year}", String.valueOf(Year.now().getValue()));
     }
+
+    private String replaceCourseEnrollmentPlaceholders(String htmlBody, String courseName, String startDate, String duration) {
+        return htmlBody
+                .replace("${courseName}", courseName)
+                .replace("${startDate}", startDate)
+                .replace("${duration}", duration + " months")
+                .replace("${year}", String.valueOf(Year.now().getValue()));
+    }
+
 }

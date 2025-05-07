@@ -1,9 +1,10 @@
 package com.nozomi.system_api.service;
 
-import java.io.IOException;
 
 public interface EmailService {
 
-    public boolean sendPasswordResetVerificationCode(String toEmail, String subject, String otp);
+    boolean sendPasswordResetVerificationCode(String toEmail, String subject, String otp);
 
+    boolean sendCourseEnrollmentSuccessEmail(String toEmail, String subject, String courseName, String startDate, String duration);
 }
+
