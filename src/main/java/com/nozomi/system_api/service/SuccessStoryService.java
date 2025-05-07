@@ -18,6 +18,8 @@ public interface SuccessStoryService {
     void delete(String storyId);
     void changeStatus(SuccessStoryStatus status, String storyId);
 
+    long totalSuccessStory();
+
     ResponseSuccessStoryDTO getByUserId(String userId);
     PaginateSuccessStoryDTO getPendingStories(String searchText, int page, int size);
     PaginateSuccessStoryDTO getAll(String userId, int page, int size);
