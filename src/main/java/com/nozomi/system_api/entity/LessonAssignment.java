@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.List;
+import java.util.Set;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -52,4 +53,10 @@ public class LessonAssignment {
 
     @OneToMany(mappedBy = "lessonAssignment",fetch = FetchType.LAZY,cascade = CascadeType.ALL, orphanRemoval = true)
     List<AssignmentQuestion> assignmentQuestions;
+
+    @OneToMany(mappedBy = "lessonAssignment",fetch = FetchType.LAZY)
+    List<LessonAssignmentTemp> assignmentTemps;
+
+    @OneToMany(mappedBy = "assignment",fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    Set<StudentHasAssignment> studentHasAssignments;
 }

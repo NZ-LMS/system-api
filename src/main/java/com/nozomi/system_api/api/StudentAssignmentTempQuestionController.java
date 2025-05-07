@@ -1,0 +1,118 @@
+package com.nozomi.system_api.api;
+
+import com.nozomi.system_api.dto.request.RequestAssignmentQuestionTempDTO;
+import com.nozomi.system_api.dto.request.RequestLessonAssignmentTempDTO;
+import com.nozomi.system_api.dto.response.ResponseAssignmentQuestionTempDTO;
+import com.nozomi.system_api.dto.response.ResponseLessonAssignmentTempDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginatedAssignmentQuestionTempDTO;
+import com.nozomi.system_api.service.AssignmentQuestionTempService;
+import com.nozomi.system_api.util.StandardResponseDTO;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Set;
+
+@RestController
+@RequestMapping("/api/v1/test/student-assignment-temp-questions")
+@RequiredArgsConstructor
+public class StudentAssignmentTempQuestionController {
+    private final AssignmentQuestionTempService assignmentQuestionTempService;
+
+    @PostMapping
+    public ResponseEntity<StandardResponseDTO> createTempQuestions(
+            @RequestBody RequestLessonAssignmentTempDTO dto,
+            @RequestParam String studentId,
+            @RequestParam String assignmentId
+    ) {
+        assignmentQuestionTempService.createQuestionsTemp(dto, studentId, assignmentId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        201,
+                        "Temp Questions Created",
+                        null
+                ),
+                HttpStatus.CREATED
+        );
+    }
+
+    @GetMapping("/assignment-data")
+    public ResponseEntity<StandardResponseDTO> getAllAssignmentData(
+            @RequestParam String studentId,
+            @RequestParam String assignmentId
+    ){
+        ResponseLessonAssignmentTempDTO allAssignmentData = assignmentQuestionTempService.getAllAssignmentData(studentId, assignmentId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200,
+                        "All assignment data",
+                        allAssignmentData
+                ),
+                HttpStatus.OK
+        );
+    }
+
+    @GetMapping("/one-by-one")
+    public ResponseEntity<StandardResponseDTO> getQuestionsOneByOne(
+            @RequestParam String assignmentTempId,
+            @RequestParam int index
+    ){
+        ResponseAssignmentQuestionTempDTO questionsOneByOne = assignmentQuestionTempService.getQuestionsOneByOne(assignmentTempId, index);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200,
+                        "All Data",
+                        questionsOneByOne
+                ),
+                HttpStatus.OK
+        );
+    }
+
+    @PatchMapping("/current-time")
+    public ResponseEntity<StandardResponseDTO> changeCurrentTime(
+            @RequestParam String assignmentTempId,
+            @RequestParam Double currentTime
+    ){
+        assignmentQuestionTempService.changeCurrentTime(assignmentTempId,currentTime);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        201,
+                        "Current time changed",
+                        null
+                ),
+                HttpStatus.CREATED
+        );
+    }
+
+    @PatchMapping("/current-index")
+    public ResponseEntity<StandardResponseDTO> changeCurrentIndex(
+            @RequestParam String assignmentTempId,
+            @RequestParam int currentIndex
+    ){
+        assignmentQuestionTempService.changeCurrentIndex(assignmentTempId,currentIndex);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        201,
+                        "Current time changed",
+                        null
+                ),
+                HttpStatus.CREATED
+        );
+    }
+
+    @PatchMapping("/answer-selection")
+    public ResponseEntity<StandardResponseDTO> changeAnswerSelection(
+            @RequestParam String answerId
+    ){
+        assignmentQuestionTempService.changeAnswerSelectState(answerId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        201,
+                        "Current answer selection",
+                        null
+                ),
+                HttpStatus.CREATED
+        );
+    }
+}

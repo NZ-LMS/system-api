@@ -17,5 +17,6 @@ import java.util.List;
 @ToString
 public class RequestAssignmentSubQuestionDTO {
     private String question;
+    private Long orderIndex;
     private List<RequestAssignmentAnswersDTO> answers;
 }

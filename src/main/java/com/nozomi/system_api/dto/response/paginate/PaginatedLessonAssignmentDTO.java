@@ -1,6 +1,7 @@
 package com.nozomi.system_api.dto.response.paginate;
 
 import com.nozomi.system_api.dto.response.ResponseLessonAssignmentDTO;
+import com.nozomi.system_api.dto.response.ResponseLessonAssignmentTempDTO;
 import lombok.*;
 
 import java.util.List;

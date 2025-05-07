@@ -131,6 +131,41 @@ public class AssignmentQuestionServiceImpl implements AssignmentQuestionService 
     }
 
     @Override
+    public PaginatedAssignmentQuestionDTO getAllQuestionsByAssignmentIdWithoutPagination(String assignmentId) {
+        if (assignmentId.isEmpty()) throw new EntryNotFoundException("Assignment id not found");
+
+        List<AssignmentQuestion> allData = assignmentQuestionRepository.findAllByLessonAssignmentPropertyId(assignmentId);
+        if (allData.isEmpty()) return PaginatedAssignmentQuestionDTO.builder()
+                .count(0)
+                .dataLiat(null)
+                .build();
+
+        List<ResponseAssignmentQuestionDTO> list = new ArrayList<>();
+
+        allData.forEach(s->{
+            list.add(
+                    ResponseAssignmentQuestionDTO.builder()
+                            .propertyId(s.getPropertyId())
+                            .assignmentQuestionImage(
+                                    s.getAssignmentQuestionImage() !=null ? convertToQuestionImage(s.getAssignmentQuestionImage()) : null
+                            )
+                            .assignmentQuestionRecording(
+                                    s.getAssignmentQuestionRecording() != null ? convertToQuestionAudio(s.getAssignmentQuestionRecording()) : null
+                            )
+                            .paragraph(s.getParagraph())
+                            .orderIndex(s.getOrderIndex())
+                            .subQuestions(convertToSubQuestionDto(s.getAssignmentSubQuestions()))
+                            .build()
+            );
+        });
+
+        return PaginatedAssignmentQuestionDTO.builder()
+                .count(allData.size())
+                .dataLiat(list)
+                .build();
+    }
+
+    @Override
     public ResponseAssignmentQuestionDTO findById(String questionId) {
         if (questionId.isEmpty()) throw new EntryNotFoundException("Question id not found");
 

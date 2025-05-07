@@ -69,6 +69,21 @@ public class AssignmentQuestionController {
         );
     }
 
+    @GetMapping("/all-data/{assignmentId}")
+    public ResponseEntity<StandardResponseDTO> getAllQuestionsByAssignmentIdWithoutPagination(
+            @PathVariable String assignmentId
+    ){
+        PaginatedAssignmentQuestionDTO allData = assignmentQuestionService.getAllQuestionsByAssignmentIdWithoutPagination(assignmentId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200,
+                        "All Questions found",
+                        allData
+                ),
+                HttpStatus.OK
+        );
+    }
+
     @GetMapping("/{questionId}")
     public ResponseEntity<StandardResponseDTO> findByQuestionId(
             @PathVariable String questionId
