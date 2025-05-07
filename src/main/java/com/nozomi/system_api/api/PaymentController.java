@@ -1,5 +1,7 @@
 package com.nozomi.system_api.api;
 
+import com.nozomi.system_api.dto.request.RequestEnrollmentDTO;
+import com.nozomi.system_api.dto.request.RequestPaymentDTO;
 import com.nozomi.system_api.service.PaymentService;
 import com.nozomi.system_api.service.impl.FileServiceImpl;
 import com.nozomi.system_api.util.StandardResponseDTO;
@@ -21,12 +23,12 @@ public class PaymentController {
     private final PaymentService paymentService;
     private static final Logger logger = LoggerFactory.getLogger(PaymentController.class);
 
-    @GetMapping(value = "/initiate-payment", produces = MediaType.TEXT_HTML_VALUE)
+    @PostMapping(value = "/initiate-payment", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> directToPayHereGatewayServer(
-            @RequestParam String intakeId,
-            @RequestParam String studentId
+            @RequestBody RequestPaymentDTO dto
     ) {
-        String htmlForm = paymentService.initiatePayment(intakeId, studentId); // this returns HTML string
+        System.out.println(dto.toString());
+        String htmlForm = paymentService.initiatePayment(dto); // this returns HTML string
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .contentType(MediaType.TEXT_HTML)
@@ -37,8 +39,6 @@ public class PaymentController {
     @PostMapping("/notify")
     public ResponseEntity<StandardResponseDTO> gatewayCallBack(@RequestParam Map<String, String> payload){
 
-
-        logger.info("Received PayHere callback: {}", payload);
 
 
         boolean updated = paymentService.handlePaymentCallback(payload);
