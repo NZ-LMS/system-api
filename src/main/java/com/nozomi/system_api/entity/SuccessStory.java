@@ -1,8 +1,11 @@
 package com.nozomi.system_api.entity;
 
 
+import com.nozomi.system_api.entity.enums.SuccessStoryStatus;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.time.Instant;
 
 @Getter
 @Setter
@@ -30,9 +33,15 @@ public class SuccessStory {
     @Column(name = "active_status", columnDefinition = "TINYINT")
     private boolean activeStatus;
 
-    @OneToOne(fetch = FetchType.EAGER)
+    @Column(name = "status")
+    @Enumerated(EnumType.STRING)
+    private SuccessStoryStatus status;
+
+    @Column(name =  "created_at")
+    private Instant createdAt;
+
+    @OneToOne(fetch = FetchType.EAGER, optional = false, cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "user_id", referencedColumnName = "user_id")
     private ApplicationUser applicationUser;
-
 
 }

@@ -2,6 +2,7 @@ package com.nozomi.system_api.api;
 
 import com.nozomi.system_api.dto.request.RequestSuccessStoryDTO;
 import com.nozomi.system_api.dto.response.ResponseSuccessStoryDTO;
+import com.nozomi.system_api.entity.enums.SuccessStoryStatus;
 import com.nozomi.system_api.service.SuccessStoryService;
 import com.nozomi.system_api.util.StandardResponseDTO;
 import jakarta.validation.Valid;
@@ -10,7 +11,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -47,9 +47,9 @@ public class SuccessStoryController {
                 );
     }
 
-    @DeleteMapping
-    public ResponseEntity<StandardResponseDTO> deleteSuccessStory(@Valid @RequestBody RequestSuccessStoryDTO dto) {
-        successStoryService.delete(dto);
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<StandardResponseDTO> deleteSuccessStory(@PathVariable String userId) {
+        successStoryService.delete(userId);
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)
                 .body(
@@ -61,9 +61,12 @@ public class SuccessStoryController {
                 );
     }
 
-    @PatchMapping("/change-status/{userId}")
-    public ResponseEntity<StandardResponseDTO> changeSuccessStoryStatus(@PathVariable String userId) {
-        successStoryService.changeStatus(userId);
+    @PatchMapping("/change-status")
+    public ResponseEntity<StandardResponseDTO> changeSuccessStoryStatus(
+            @RequestParam SuccessStoryStatus status,
+            @RequestParam String userId
+    ) {
+        successStoryService.changeStatus(status,userId);
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(
@@ -101,6 +104,19 @@ public class SuccessStoryController {
                                 .code(200)
                                 .message("Success stories found")
                                 .data(successStoryService.getAll(searchText, page, size))
+                                .build()
+                );
+    }
+
+    @GetMapping("/pending/list")
+    public ResponseEntity<StandardResponseDTO> getSuccessStoryByUserId() {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Success story found")
+                                .data(successStoryService.getPendingStories())
                                 .build()
                 );
     }

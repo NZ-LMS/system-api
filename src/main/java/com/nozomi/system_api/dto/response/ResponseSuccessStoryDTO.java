@@ -20,4 +20,8 @@ public class ResponseSuccessStoryDTO {
     private String userName;
 
     private String userAvatar;
+
+    private boolean activeStatus;
+
+    private String status;
 }
