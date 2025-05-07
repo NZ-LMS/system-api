@@ -1,0 +1,65 @@
+package com.nozomi.system_api.api;
+
+import com.nozomi.system_api.dto.request.RequestStudentHasAssignmentDTO;
+import com.nozomi.system_api.dto.request.RequestStudentHasAssignmentUpdateDTO;
+import com.nozomi.system_api.dto.response.ResponseStudentHasAssignmentDTO;
+import com.nozomi.system_api.service.StudentHasAssignmentService;
+import com.nozomi.system_api.util.StandardResponseDTO;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1/test/student-assignment")
+@RequiredArgsConstructor
+public class StudentAssignmentController {
+    private final StudentHasAssignmentService studentHasAssignmentService;
+
+    @PostMapping
+    public ResponseEntity<StandardResponseDTO> createStudentAssignment(
+            @RequestBody RequestStudentHasAssignmentDTO dto
+            ){
+        String studentAssignmentId = studentHasAssignmentService.createStudentAssignment(dto);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        201,
+                        "Student Assignment Created Successfully",
+                        studentAssignmentId
+                ),
+                HttpStatus.CREATED
+        );
+    }
+
+    @PutMapping("/{studentHasAsignmentId}")
+    public ResponseEntity<StandardResponseDTO> updateStudentAssignment(
+            @RequestBody RequestStudentHasAssignmentUpdateDTO dto,
+            @PathVariable String studentHasAsignmentId
+            ){
+        studentHasAssignmentService.updateStudentAssignment(dto,studentHasAsignmentId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        201,
+                        "Update student has assignment",
+                        null
+                ),
+                HttpStatus.CREATED
+        );
+    }
+
+    @GetMapping
+    public ResponseEntity<StandardResponseDTO> findByStudentIdAndAssignmentId(
+            @RequestParam String studentId,
+            @RequestParam String assignmentId
+    ){
+        ResponseStudentHasAssignmentDTO selectedData = studentHasAssignmentService.findByStudentAndAssignmentIds(studentId, assignmentId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200,
+                        "Assignment data found",
+                        selectedData
+                ),
+                HttpStatus.OK
+        );
+    }
+}

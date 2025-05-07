@@ -16,4 +16,5 @@ import lombok.*;
 public class RequestAssignmentAnswersDTO {
     private String answer;
     private Boolean isCorrect;
+    private Boolean isStudentSelect;
 }

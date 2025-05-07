@@ -68,5 +68,9 @@ public class Student {
     @OneToMany(fetch = FetchType.EAGER, mappedBy = "student")
     private Set<Payment> payments = new HashSet<>();
 
+    @OneToMany(mappedBy = "student",fetch = FetchType.LAZY)
+    private Set<LessonAssignmentTemp> assignmentTemps;
 
+    @OneToMany(mappedBy = "student",fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<StudentHasAssignment> studentHasAssignments;
 }
