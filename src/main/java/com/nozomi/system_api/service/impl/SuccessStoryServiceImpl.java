@@ -5,6 +5,7 @@ import com.nozomi.system_api.dto.response.ResponseSuccessStoryDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateSuccessStoryDTO;
 import com.nozomi.system_api.entity.ApplicationUser;
 import com.nozomi.system_api.entity.SuccessStory;
+import com.nozomi.system_api.entity.enums.SuccessStoryStatus;
 import com.nozomi.system_api.exception.DuplicateEntryException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.ApplicationUserRepository;
@@ -45,20 +46,36 @@ public class SuccessStoryServiceImpl implements SuccessStoryService {
                 .orElseThrow(() -> new EntryNotFoundException("Story not found"));
         story.setRating(dto.getRating());
         story.setStory(dto.getStory());
+        story.setTitle(dto.getTitle());
         storyRepo.save(story);
     }
 
     @Override
-    public void delete(RequestSuccessStoryDTO dto) {
-        storyRepo.findByApplicationUser_UserId(dto.getUserId())
-                .ifPresent(storyRepo::delete);
+    public void delete(String storyId) {
+        SuccessStory story = storyRepo.findById(storyId).orElseThrow(() -> new EntryNotFoundException("Story not found"));
+        storyRepo.deleteById(story.getPropertyId());
     }
 
     @Override
-    public void changeStatus(String userId) {
-        SuccessStory story = storyRepo.findByApplicationUser_UserId(userId)
+    public void changeStatus(SuccessStoryStatus status ,String storyId) {
+        SuccessStory story = storyRepo.findById(storyId)
                 .orElseThrow(() -> new EntryNotFoundException("Story not found"));
-        story.setActiveStatus(!story.isActiveStatus());
+
+        switch (status) {
+            case APPROVED -> {
+                story.setStatus(status);
+                story.setActiveStatus(true);
+            }
+            case REJECTED -> {
+                story.setStatus(status);
+                story.setActiveStatus(false);
+            }
+
+            default -> {
+                story.setStatus(SuccessStoryStatus.PENDING);
+            }
+        }
+
         storyRepo.save(story);
     }
 
@@ -87,6 +104,7 @@ public class SuccessStoryServiceImpl implements SuccessStoryService {
                 .story(dto.getStory())
                 .applicationUser(user)
                 .activeStatus(true)
+                .status(SuccessStoryStatus.PENDING)
                 .build();
     }
 
@@ -96,6 +114,8 @@ public class SuccessStoryServiceImpl implements SuccessStoryService {
                 .propertyId(story.getPropertyId())
                 .rating(story.getRating())
                 .story(story.getStory())
+                .status(story.getStatus().toString())
+                .activeStatus(story.isActiveStatus())
                 .userName(story.getApplicationUser().getFullName())
                 .userAvatar(story.getApplicationUser().getApplicationUserAvatar() != null ? fileDataHandler.byteArrayToString(story.getApplicationUser().getApplicationUserAvatar().getResourceUrl()) : null)
                 .build();
