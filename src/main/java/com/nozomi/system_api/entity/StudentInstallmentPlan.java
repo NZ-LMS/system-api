@@ -1,0 +1,34 @@
+package com.nozomi.system_api.entity;
+
+import com.nozomi.system_api.entity.enums.PaymentStatus;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.Instant;
+
+@Entity
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Table(name = "student_installment-plan")
+public class StudentInstallmentPlan {
+
+    @Id
+    @Column(name = "property_id", length = 80)
+    private String propertyId;
+
+    @OneToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "installment_id", referencedColumnName = "property_id")
+    private IntakeInstallment installment;
+
+    private PaymentStatus status;
+
+    private Instant paidAt;
+
+    @OneToOne
+    @JoinColumn(name = "payment_id", referencedColumnName = "property_id")
+    private Payment payment;
+
+}
