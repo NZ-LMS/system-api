@@ -96,7 +96,8 @@ public class SuccessStoryController {
     public ResponseEntity<StandardResponseDTO> getAllSuccessStories(
             @RequestParam(defaultValue = "") String searchText,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "10") int size
+    ) {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(
@@ -109,14 +110,18 @@ public class SuccessStoryController {
     }
 
     @GetMapping("/pending/list")
-    public ResponseEntity<StandardResponseDTO> getSuccessStoryByUserId() {
+    public ResponseEntity<StandardResponseDTO> getPendingSuccessStories(
+            @RequestParam(defaultValue = "") String searchText,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(
                         StandardResponseDTO.builder()
                                 .code(200)
                                 .message("Success story found")
-                                .data(successStoryService.getPendingStories())
+                                .data(successStoryService.getPendingStories(searchText, page, size))
                                 .build()
                 );
     }

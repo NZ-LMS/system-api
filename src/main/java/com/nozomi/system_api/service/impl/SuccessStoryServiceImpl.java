@@ -88,8 +88,14 @@ public class SuccessStoryServiceImpl implements SuccessStoryService {
     }
 
     @Override
-    public List<ResponseSuccessStoryDTO> getPendingStories() {
-        return storyRepo.findByStatusOrderByCreatedAtDesc(SuccessStoryStatus.PENDING).stream().map(this::mapToResponseSuccessStoryDTO).collect(Collectors.toList());
+    public PaginateSuccessStoryDTO getPendingStories(String searchText, int page, int size) {
+        Page<SuccessStory> successStoryPage = storyRepo.findByStatusOrderByCreatedAtDesc(SuccessStoryStatus.PENDING, searchText, PageRequest.of(page, size));
+
+        return PaginateSuccessStoryDTO.builder()
+                .count(successStoryPage.getTotalElements())
+                .dataList(successStoryPage.getContent().stream().map(this::mapToResponseSuccessStoryDTO).toList())
+                .build();
+
     }
 
     @Override

@@ -31,5 +31,10 @@ public interface SuccessStoryRepository extends JpaRepository<SuccessStory, Stri
     )
     void deleteStory(@Param("storyId") String storyId);
 
-    List<SuccessStory> findByStatusOrderByCreatedAtDesc(SuccessStoryStatus status);
+    @Query(
+            """
+            select s from SuccessStory s where s.status = :status AND LOWER(s.applicationUser.fullName) LIKE LOWER(CONCAT('%', :searchText, '%')) order by s.createdAt DESC
+            """
+    )
+    Page<SuccessStory> findByStatusOrderByCreatedAtDesc(SuccessStoryStatus status, @Param("searchText") String searchText, Pageable pageable);
 }
