@@ -1,9 +1,7 @@
 package com.nozomi.system_api.api;
 
-import com.nozomi.system_api.dto.request.RequestEnrollmentDTO;
 import com.nozomi.system_api.dto.request.RequestPaymentDTO;
 import com.nozomi.system_api.service.PaymentService;
-import com.nozomi.system_api.service.impl.FileServiceImpl;
 import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
