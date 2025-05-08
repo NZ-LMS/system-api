@@ -23,8 +23,11 @@ public class StudentInstallmentPlan {
     @JoinColumn(name = "installment_id", referencedColumnName = "property_id")
     private IntakeInstallment installment;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status")
     private PaymentStatus status;
 
+    @Column(name = "paid_at")
     private Instant paidAt;
 
     @OneToOne
