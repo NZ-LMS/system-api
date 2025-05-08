@@ -1,0 +1,56 @@
+package com.nozomi.system_api.entity;
+
+import com.nozomi.system_api.entity.core.VideoResource;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
+
+
+@Setter
+@Getter
+@Entity
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Table(name = "lecture_recording")
+public class LectureRecord {
+
+    @Id
+    @Column(name = "property_id", length = 75, nullable = false, unique = true)
+    private String propertyId;
+
+    @Column(name = "created_date", nullable = false)
+    private Instant createdDate;
+
+    @Column(name = "title")
+    private String title;
+
+    @Column(name = "active_state", columnDefinition = "TINYINT", nullable = false)
+    private Boolean activeState;
+
+    @Column(name = "free_availability",  columnDefinition = "TINYINT")
+    private boolean freeAvailability;
+
+    @Embedded
+    private VideoResource videoResource;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "course_stage_conent",referencedColumnName ="property_id")
+    private CourseStageContent courseStageContent;
+
+    @OneToMany(mappedBy = "lectureRecord", fetch = FetchType.EAGER)
+    private Set<LectureResourceLink> lectureResourceLinks = new HashSet<>();
+
+    @OneToMany(mappedBy = "lectureRecord", fetch = FetchType.EAGER)
+    private Set<DocumentResource> documentResources = new HashSet<>();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "intake_id", referencedColumnName = "property_id")
+    private Intake intake;
+
+
+}
