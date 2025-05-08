@@ -77,9 +77,10 @@ public class LessonAssignmentController {
     public ResponseEntity<StandardResponseDTO> getAllAssignments(
             @RequestParam String lessonId,
             @RequestParam int page,
-            @RequestParam int size
+            @RequestParam int size,
+            @RequestParam(defaultValue = "false") Boolean areOnlyActivated
     ){
-        PaginatedLessonAssignmentDTO allData = lessonAssignmentService.getAllByLessonId(lessonId, page, size);
+        PaginatedLessonAssignmentDTO allData = lessonAssignmentService.getAllByLessonId(lessonId, page, size,areOnlyActivated);
         return new ResponseEntity<>(
                 new StandardResponseDTO(
                         200,
@@ -104,12 +105,4 @@ public class LessonAssignmentController {
                 HttpStatus.OK
         );
     }
-
-//    @PutMapping("/{assignmentId}")
-//    public ResponseEntity<StandardResponseDTO> updateAssignment(
-//            @Valid @RequestBody RequestLessonAssignmentDTO dto,
-//            @PathVariable String assignmentId
-//    ){
-//        lessonAssignmentService
-//    }
 }

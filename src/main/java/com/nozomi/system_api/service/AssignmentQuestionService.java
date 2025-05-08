@@ -13,6 +13,8 @@ public interface AssignmentQuestionService {
 
     PaginatedAssignmentQuestionDTO getAllQuestionsByAssignmentId(String assignmentId,int page,int size);
 
+    PaginatedAssignmentQuestionDTO getAllQuestionsByAssignmentIdWithoutPagination(String assignmentId);
+
     ResponseAssignmentQuestionDTO findById(String questionId);
 
     void deleteAssignmentQuestion(String questionId);

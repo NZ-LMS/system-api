@@ -11,5 +11,5 @@ public interface LessonAssignmentService {
     void changeStatus(LessonAssignmentStatusTypes statusType, String assignmentId);
     void deleteAssignment(String assignmentId);
     ResponseLessonAssignmentDTO findById(String assignmentId);
-    PaginatedLessonAssignmentDTO getAllByLessonId(String lessonId, int page, int size);
+    PaginatedLessonAssignmentDTO getAllByLessonId(String lessonId, int page, int size, Boolean areOnlyActivated);
 }
