@@ -126,7 +126,7 @@ public class AssignmentQuestionServiceImpl implements AssignmentQuestionService 
         }
         return PaginatedAssignmentQuestionDTO.builder()
                 .count(assignmentQuestionRepository.findAllCount(assignmentId))
-                .dataLiat(finalAssignmentQuestions)
+                .dataList(finalAssignmentQuestions)
                 .build();
     }
 
@@ -137,7 +137,7 @@ public class AssignmentQuestionServiceImpl implements AssignmentQuestionService 
         List<AssignmentQuestion> allData = assignmentQuestionRepository.findAllByLessonAssignmentPropertyId(assignmentId);
         if (allData.isEmpty()) return PaginatedAssignmentQuestionDTO.builder()
                 .count(0)
-                .dataLiat(null)
+                .dataList(null)
                 .build();
 
         List<ResponseAssignmentQuestionDTO> list = new ArrayList<>();
@@ -161,7 +161,7 @@ public class AssignmentQuestionServiceImpl implements AssignmentQuestionService 
 
         return PaginatedAssignmentQuestionDTO.builder()
                 .count(allData.size())
-                .dataLiat(list)
+                .dataList(list)
                 .build();
     }
 

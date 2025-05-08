@@ -23,7 +23,7 @@ public class AssignmentSubQuestionTemp {
     @Column(name = "order_index",nullable = false, columnDefinition = "BIGINT")
     private Long orderIndex;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "assignment_question_temp_id",nullable = false)
     private AssignmentQuestionTemp assignmentQuestionTemp;
 

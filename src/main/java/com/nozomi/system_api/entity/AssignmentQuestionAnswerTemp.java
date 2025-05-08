@@ -24,7 +24,7 @@ public class AssignmentQuestionAnswerTemp {
     @Column(name = "is_student_select",nullable = false, columnDefinition = "TINYINT")
     private Boolean isStudentSelect;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "assignment_sub_question_temp_id",nullable = false)
     private AssignmentSubQuestionTemp assignmentSubQuestionTemp;
 }
