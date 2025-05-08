@@ -105,7 +105,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         List<Enrollment> enrollmentList = enrollmentRepo.findAllByStudent_PropertyId(student.getPropertyId());
 
         if (course.getCourseLevel() == CourseLevel.VERY_BEGINNER) return true;
-
+        if (enrollmentList.isEmpty()) return false;
         return enrollmentList.stream().allMatch(
                         enrollment -> (enrollment.getCourse().getCourseLevel() == course.getPrerequisite().getCourseLevel()) && enrollment.getCourseCompleteness()
         );
