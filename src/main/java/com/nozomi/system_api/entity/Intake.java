@@ -60,4 +60,7 @@ public class Intake {
 
     @OneToMany(mappedBy = "intake", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<IntakeInstallment> intakeInstallments;
+
+    @OneToMany(mappedBy = "intake", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<LectureRecord> lectureRecords = new HashSet<>();
 }
