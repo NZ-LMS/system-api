@@ -1,6 +1,7 @@
 package com.nozomi.system_api.dto.response;
 
 import com.nozomi.system_api.dto.request.RequestAssignmentSubQuestionDTO;
+import com.nozomi.system_api.entity.enums.LessonAssignmentTempDidTypes;
 import lombok.*;
 
 import java.util.List;
@@ -16,5 +17,6 @@ public class ResponseAssignmentQuestionTempDTO {
     private String assignmentQuestionRecording;
     private String paragraph;
     private Long orderIndex;
+    private LessonAssignmentTempDidTypes filled;
     private List<ResponseAssignmentSubQuestionTempDTO> assignmentSubQuestionTemps;
 }

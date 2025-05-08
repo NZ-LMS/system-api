@@ -5,6 +5,8 @@ import com.nozomi.system_api.dto.request.RequestLessonAssignmentTempDTO;
 import com.nozomi.system_api.dto.response.ResponseAssignmentQuestionTempDTO;
 import com.nozomi.system_api.dto.response.ResponseLessonAssignmentTempDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginatedAssignmentQuestionTempDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginatedAssignmentQuestionTempOrderIndexDTO;
+import com.nozomi.system_api.entity.enums.LessonAssignmentTempDidTypes;
 import com.nozomi.system_api.service.AssignmentQuestionTempService;
 import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
@@ -41,7 +43,7 @@ public class StudentAssignmentTempQuestionController {
     public ResponseEntity<StandardResponseDTO> getAllAssignmentData(
             @RequestParam String studentId,
             @RequestParam String assignmentId
-    ){
+    ) {
         ResponseLessonAssignmentTempDTO allAssignmentData = assignmentQuestionTempService.getAllAssignmentData(studentId, assignmentId);
         return new ResponseEntity<>(
                 new StandardResponseDTO(
@@ -57,7 +59,7 @@ public class StudentAssignmentTempQuestionController {
     public ResponseEntity<StandardResponseDTO> getQuestionsOneByOne(
             @RequestParam String assignmentTempId,
             @RequestParam int index
-    ){
+    ) {
         ResponseAssignmentQuestionTempDTO questionsOneByOne = assignmentQuestionTempService.getQuestionsOneByOne(assignmentTempId, index);
         return new ResponseEntity<>(
                 new StandardResponseDTO(
@@ -69,12 +71,43 @@ public class StudentAssignmentTempQuestionController {
         );
     }
 
+    @GetMapping("/question-count/{assignmentTempId}")
+    public ResponseEntity<StandardResponseDTO> getQuestionCount(
+            @PathVariable String assignmentTempId
+    ) {
+        PaginatedAssignmentQuestionTempOrderIndexDTO questionCount = assignmentQuestionTempService.getQuestionCount(assignmentTempId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200,
+                        "All Question Count",
+                        questionCount
+                ),
+                HttpStatus.OK
+        );
+    }
+
+    @GetMapping("/current-index/{assignmentTempId}")
+    public ResponseEntity<StandardResponseDTO> getCurrentIndex(
+            @PathVariable String assignmentTempId
+    ) {
+        int currentIndex = assignmentQuestionTempService.getCurrentIndex(assignmentTempId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200,
+                        "Current index found",
+                        currentIndex
+                ),
+                HttpStatus.OK
+        );
+    }
+
+
     @PatchMapping("/current-time")
     public ResponseEntity<StandardResponseDTO> changeCurrentTime(
             @RequestParam String assignmentTempId,
             @RequestParam Double currentTime
-    ){
-        assignmentQuestionTempService.changeCurrentTime(assignmentTempId,currentTime);
+    ) {
+        assignmentQuestionTempService.changeCurrentTime(assignmentTempId, currentTime);
         return new ResponseEntity<>(
                 new StandardResponseDTO(
                         201,
@@ -89,8 +122,8 @@ public class StudentAssignmentTempQuestionController {
     public ResponseEntity<StandardResponseDTO> changeCurrentIndex(
             @RequestParam String assignmentTempId,
             @RequestParam int currentIndex
-    ){
-        assignmentQuestionTempService.changeCurrentIndex(assignmentTempId,currentIndex);
+    ) {
+        assignmentQuestionTempService.changeCurrentIndex(assignmentTempId, currentIndex);
         return new ResponseEntity<>(
                 new StandardResponseDTO(
                         201,
@@ -101,10 +134,27 @@ public class StudentAssignmentTempQuestionController {
         );
     }
 
+    @PatchMapping("/filled-status")
+    public ResponseEntity<StandardResponseDTO> changeFilledStatus(
+            @RequestParam String assignmentTempId,
+            @RequestParam int orderIndex,
+            @RequestParam LessonAssignmentTempDidTypes type
+    ) {
+        assignmentQuestionTempService.changeFilledStatus(assignmentTempId, orderIndex, type);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        201,
+                        "Filled status changed",
+                        null
+                ),
+                HttpStatus.CREATED
+        );
+    }
+
     @PatchMapping("/answer-selection")
     public ResponseEntity<StandardResponseDTO> changeAnswerSelection(
             @RequestParam String answerId
-    ){
+    ) {
         assignmentQuestionTempService.changeAnswerSelectState(answerId);
         return new ResponseEntity<>(
                 new StandardResponseDTO(
