@@ -4,6 +4,7 @@ import com.nozomi.system_api.dto.request.RequestEnrollmentDTO;
 import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginatedEnrollmentDTO;
 import com.nozomi.system_api.entity.*;
+import com.nozomi.system_api.entity.enums.CourseLevel;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.CourseService;
@@ -90,7 +91,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         Course course = selectedIntake.getCourse();
 
 
-        boolean hasMetPrerequisites = studentHasCompletedCourse(selectedStudent, course.getPrerequisite());
+        boolean hasMetPrerequisites = studentHasCompletedCourse(selectedStudent, course);
 
         return ResponseStudentCourseEnrollmentEligibilityDTO.builder()
                 .eligible(hasMetPrerequisites)
@@ -100,14 +101,13 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 .build();
     }
 
-    private boolean studentHasCompletedCourse(Student student, Course prerequisiteCourse) {
+    private boolean studentHasCompletedCourse(Student student, Course course) {
         List<Enrollment> enrollmentList = enrollmentRepo.findAllByStudent_PropertyId(student.getPropertyId());
 
-        if (enrollmentList.isEmpty() && prerequisiteCourse.getName().equals("N5")) return true;
-        if (enrollmentList.isEmpty()) return false;
+        if (course.getCourseLevel() == CourseLevel.VERY_BEGINNER) return true;
 
         return enrollmentList.stream().allMatch(
-                        enrollment -> enrollment.getCourse().getName().equals(prerequisiteCourse.getName()) && enrollment.getCourseCompleteness()
+                        enrollment -> (enrollment.getCourse().getCourseLevel() == course.getPrerequisite().getCourseLevel()) && enrollment.getCourseCompleteness()
         );
     }
 
