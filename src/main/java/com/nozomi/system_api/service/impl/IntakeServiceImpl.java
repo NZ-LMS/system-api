@@ -62,6 +62,7 @@ public class IntakeServiceImpl implements IntakeService {
         selectedIntake.setAvailableSeats(dto.getAvailableSeats());
         selectedIntake.setIntakeStartDate(dto.getIntakeStartDate());
         selectedIntake.setIntakeEndDate(dto.getIntakeEndDate());
+        selectedIntake.setPrice(dto.getPrice());
 
         intakeRepository.save(selectedIntake);
     }

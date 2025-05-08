@@ -1,0 +1,44 @@
+package com.nozomi.system_api.service;
+
+
+import com.nozomi.system_api.dto.request.RequestLectureRecordDTO;
+import com.nozomi.system_api.dto.response.ResponseLectureRecordDetailsDTO;
+import com.nozomi.system_api.dto.response.ResponsePlayerDataDTO;
+import com.nozomi.system_api.dto.response.ResponseRecordDataDto;
+import com.nozomi.system_api.dto.response.ResponseRecordPlayDto;
+import com.nozomi.system_api.dto.response.paginate.PaginatedResponseLectureRecordDetailsDTO;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.sql.SQLException;
+import java.util.List;
+
+public interface LectureRecordService {
+
+    void addRecord(RequestLectureRecordDTO dto) throws SQLException;
+
+    ResponseRecordDataDto getLectureRecordData(String intakeId) throws SQLException;
+
+    ResponseEntity<InputStreamResource> getRecordData(String id, String range) throws SQLException, IOException;
+
+    ResponseEntity<InputStreamResource> downloadRecord(String id) throws SQLException, IOException;
+
+    long getVideoFileSize(String id) throws SQLException, IOException;
+
+    PaginatedResponseLectureRecordDetailsDTO getLatestRecordsForUser() throws SQLException, IOException;
+
+    PaginatedResponseLectureRecordDetailsDTO findAll(int page, int size, String intakeId);
+
+    void updateFreeAvailability(String id, boolean status);
+
+    void delete(String recordId) throws SQLException, UnsupportedEncodingException;
+
+    List<ResponseLectureRecordDetailsDTO> findAllForStudent(String intakeId, String content);
+
+    ResponsePlayerDataDTO loadPlayerData(String recordId);
+
+    ResponseRecordPlayDto getVideo(String recordId) throws Exception;
+}
