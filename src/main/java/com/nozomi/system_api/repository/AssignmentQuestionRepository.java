@@ -24,4 +24,6 @@ public interface AssignmentQuestionRepository extends JpaRepository<AssignmentQu
     long getLastAssignmentQuestionNumber(@Param("assignmentId") String assignmentId);
 
     List<AssignmentQuestion> findByLessonAssignmentAndOrderIndexGreaterThanOrderByOrderIndex(LessonAssignment lessonAssignment, int orderIndexIsGreaterThan);
+
+    List<AssignmentQuestion> findAllByLessonAssignmentPropertyId(String assignmentId);
 }

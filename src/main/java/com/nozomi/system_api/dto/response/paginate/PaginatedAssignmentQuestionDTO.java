@@ -12,5 +12,5 @@ import java.util.List;
 @Builder
 public class PaginatedAssignmentQuestionDTO {
     private long count;
-    private List<ResponseAssignmentQuestionDTO> dataLiat;
+    private List<ResponseAssignmentQuestionDTO> dataList;
 }

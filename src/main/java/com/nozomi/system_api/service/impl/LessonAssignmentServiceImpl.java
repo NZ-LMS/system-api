@@ -124,9 +124,8 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
                 .statusType(selectedAssignment.get().getStatusType())
                 .build();
     }
-
     @Override
-    public PaginatedLessonAssignmentDTO getAllByLessonId(String lessonId, int page, int size) {
+    public PaginatedLessonAssignmentDTO getAllByLessonId(String lessonId, int page, int size, Boolean areOnlyActivated) {
         if (size < 1) throw new EntryNotFoundException("Page Size Must Not Be Less Than 1");
 
         Pageable pageable = PageRequest.of(page, size);

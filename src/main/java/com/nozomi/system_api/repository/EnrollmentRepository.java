@@ -22,6 +22,8 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment,String> {
     List<Enrollment> findAllByStudentPropertyIdAndCoursePropertyId(String studentId, String courseId);
     List<Enrollment> findAllByStudentPropertyId(String studentId);
 
+    List<Enrollment> findAllByStudentPropertyIdAndCourseNameContainingIgnoreCase(String studentId, String searchText);
+
     default List<Enrollment> findByStudentAndOptionalCourse(String studentId, String courseId) {
         if (courseId != null && !courseId.isEmpty()) {
             return findAllByStudentPropertyIdAndCoursePropertyId(studentId, courseId);

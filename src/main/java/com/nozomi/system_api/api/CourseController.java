@@ -1,6 +1,7 @@
 package com.nozomi.system_api.api;
 
 import com.nozomi.system_api.dto.request.RequestCourseDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginatedCourseDTO;
 import com.nozomi.system_api.service.CourseService;
 import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
@@ -108,5 +109,21 @@ public class CourseController {
                                 .data(null)
                                 .build()
                 );
+    }
+
+    @GetMapping("/student")
+    public ResponseEntity<StandardResponseDTO> getAllCoursesByStudentId(
+            @RequestParam String searchText,
+            @RequestParam String studentId
+    ){
+        PaginatedCourseDTO allCoursesByStudentId = courseService.findAllCoursesByStudentId(searchText, studentId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200,
+                        "All Courses Related To Student",
+                        allCoursesByStudentId
+                ),
+                HttpStatus.OK
+        );
     }
 }

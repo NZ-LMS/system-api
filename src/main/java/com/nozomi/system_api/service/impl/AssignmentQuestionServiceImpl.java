@@ -126,7 +126,42 @@ public class AssignmentQuestionServiceImpl implements AssignmentQuestionService 
         }
         return PaginatedAssignmentQuestionDTO.builder()
                 .count(assignmentQuestionRepository.findAllCount(assignmentId))
-                .dataLiat(finalAssignmentQuestions)
+                .dataList(finalAssignmentQuestions)
+                .build();
+    }
+
+    @Override
+    public PaginatedAssignmentQuestionDTO getAllQuestionsByAssignmentIdWithoutPagination(String assignmentId) {
+        if (assignmentId.isEmpty()) throw new EntryNotFoundException("Assignment id not found");
+
+        List<AssignmentQuestion> allData = assignmentQuestionRepository.findAllByLessonAssignmentPropertyId(assignmentId);
+        if (allData.isEmpty()) return PaginatedAssignmentQuestionDTO.builder()
+                .count(0)
+                .dataList(null)
+                .build();
+
+        List<ResponseAssignmentQuestionDTO> list = new ArrayList<>();
+
+        allData.forEach(s->{
+            list.add(
+                    ResponseAssignmentQuestionDTO.builder()
+                            .propertyId(s.getPropertyId())
+                            .assignmentQuestionImage(
+                                    s.getAssignmentQuestionImage() !=null ? convertToQuestionImage(s.getAssignmentQuestionImage()) : null
+                            )
+                            .assignmentQuestionRecording(
+                                    s.getAssignmentQuestionRecording() != null ? convertToQuestionAudio(s.getAssignmentQuestionRecording()) : null
+                            )
+                            .paragraph(s.getParagraph())
+                            .orderIndex(s.getOrderIndex())
+                            .subQuestions(convertToSubQuestionDto(s.getAssignmentSubQuestions()))
+                            .build()
+            );
+        });
+
+        return PaginatedAssignmentQuestionDTO.builder()
+                .count(allData.size())
+                .dataList(list)
                 .build();
     }
 
