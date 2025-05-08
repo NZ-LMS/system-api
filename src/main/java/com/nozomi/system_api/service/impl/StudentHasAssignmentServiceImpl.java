@@ -7,7 +7,7 @@ import com.nozomi.system_api.entity.LessonAssignment;
 import com.nozomi.system_api.entity.Student;
 import com.nozomi.system_api.entity.StudentHasAssignment;
 import com.nozomi.system_api.entity.StudentHasAssignmentStatusTracker;
-import com.nozomi.system_api.entity.embedded.StudentAssignmentId;
+import com.nozomi.system_api.entity.core.StudentAssignmentId;
 import com.nozomi.system_api.entity.enums.StudentHasAssignmentMarksTypes;
 import com.nozomi.system_api.entity.enums.StudentHasAssignmentTypes;
 import com.nozomi.system_api.exception.DuplicateEntryException;

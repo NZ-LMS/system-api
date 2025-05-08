@@ -1,6 +1,6 @@
 package com.nozomi.system_api.entity;
 
-import com.nozomi.system_api.entity.embedded.StudentAssignmentId;
+import com.nozomi.system_api.entity.core.StudentAssignmentId;
 import jakarta.persistence.*;
 import lombok.*;
 
