@@ -1,0 +1,15 @@
+package com.nozomi.system_api.dto.response;
+
+import com.nozomi.system_api.entity.enums.LessonAssignmentTempDidTypes;
+import lombok.*;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+@Builder
+public class ResponseAssignmentQuestionTempOrderIndexDTO {
+    private String propertyId;
+    private int orderIndex;
+    private LessonAssignmentTempDidTypes filled;
+}

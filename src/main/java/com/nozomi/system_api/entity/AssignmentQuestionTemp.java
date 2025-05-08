@@ -1,5 +1,6 @@
 package com.nozomi.system_api.entity;
 
+import com.nozomi.system_api.entity.enums.LessonAssignmentTempDidTypes;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -29,6 +30,10 @@ public class AssignmentQuestionTemp {
 
     @Column(name = "order_index",columnDefinition = "BIGINT")
     private Long orderIndex;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "filled",nullable = false)
+    private LessonAssignmentTempDidTypes filled;
 
     @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "lesson_assignment_temporary_id",nullable = false)

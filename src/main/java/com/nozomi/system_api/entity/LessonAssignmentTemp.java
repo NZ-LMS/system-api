@@ -1,6 +1,7 @@
 package com.nozomi.system_api.entity;
 
 import com.nozomi.system_api.entity.enums.LessonAssignmentStatusTypes;
+import com.nozomi.system_api.entity.enums.LessonAssignmentTempDidTypes;
 import jakarta.persistence.*;
 import lombok.*;
 

@@ -4,13 +4,12 @@ import com.nozomi.system_api.dto.request.RequestAssignmentAnswersDTO;
 import com.nozomi.system_api.dto.request.RequestAssignmentQuestionTempDTO;
 import com.nozomi.system_api.dto.request.RequestAssignmentSubQuestionDTO;
 import com.nozomi.system_api.dto.request.RequestLessonAssignmentTempDTO;
-import com.nozomi.system_api.dto.response.ResponseAssignmentQuestionAnswerTempDTO;
-import com.nozomi.system_api.dto.response.ResponseAssignmentQuestionTempDTO;
-import com.nozomi.system_api.dto.response.ResponseAssignmentSubQuestionTempDTO;
-import com.nozomi.system_api.dto.response.ResponseLessonAssignmentTempDTO;
+import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginatedAssignmentQuestionTempDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginatedAssignmentQuestionTempOrderIndexDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginatedLessonAssignmentDTO;
 import com.nozomi.system_api.entity.*;
+import com.nozomi.system_api.entity.enums.LessonAssignmentTempDidTypes;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.AssignmentQuestionTempService;
@@ -69,6 +68,7 @@ public class AssignmentQuestionTempServiceImpl implements AssignmentQuestionTemp
                             .assignmentQuestionRecording(item.getAssignmentQuestionRecording())
                             .paragraph(item.getParagraph())
                             .orderIndex(item.getOrderIndex())
+                            .filled(item.getOrderIndex() == 1 ? LessonAssignmentTempDidTypes.CURRENT : LessonAssignmentTempDidTypes.NOT_FILLED)
                             .lessonAssignmentTemp(savedTempAssignment)
                             .build()
             );
@@ -114,8 +114,37 @@ public class AssignmentQuestionTempServiceImpl implements AssignmentQuestionTemp
                 .assignmentQuestionRecording(allData.get().getAssignmentQuestionRecording())
                 .paragraph(allData.get().getParagraph())
                 .orderIndex(allData.get().getOrderIndex())
+                .filled(allData.get().getFilled())
                 .assignmentSubQuestionTemps(convertToSubAssignmentQuestionTemp(allData.get().getAssignmentSubQuestionTemps()))
                 .build();
+    }
+
+    @Override
+    public PaginatedAssignmentQuestionTempOrderIndexDTO getQuestionCount(String assignmentTempId) {
+        if (assignmentTempId.isEmpty()) throw new EntryNotFoundException("Assignment id not found");
+
+        List<AssignmentQuestionTemp> allData = assignmentQuestionTempRepository.findAllByLessonAssignmentTempPropertyIdOrderByOrderIndexAsc(assignmentTempId);
+        if (allData.isEmpty()) return PaginatedAssignmentQuestionTempOrderIndexDTO.builder().build();
+
+        return PaginatedAssignmentQuestionTempOrderIndexDTO.builder()
+                .count((long) allData.size())
+                .dataList(convertToAssignmentQuestionTempOrderIndex(allData))
+                .build();
+
+    }
+
+    private List<ResponseAssignmentQuestionTempOrderIndexDTO> convertToAssignmentQuestionTempOrderIndex(List<AssignmentQuestionTemp> allData) {
+        List<ResponseAssignmentQuestionTempOrderIndexDTO> list = new ArrayList<>();
+        allData.forEach(item -> {
+            list.add(
+                    ResponseAssignmentQuestionTempOrderIndexDTO.builder()
+                            .propertyId(item.getPropertyId())
+                            .orderIndex(Math.toIntExact(item.getOrderIndex()))
+                            .filled(item.getFilled())
+                            .build()
+            );
+        });
+        return list;
     }
 
     @Override
@@ -140,6 +169,30 @@ public class AssignmentQuestionTempServiceImpl implements AssignmentQuestionTemp
 
         selectedData.get().setCurrentIndex((long) currentIndex);
         lessonAssignmentTempRepository.save(selectedData.get());
+    }
+
+    @Override
+    public int getCurrentIndex(String assignmentTempId) {
+        if (assignmentTempId.isEmpty()) throw new EntryNotFoundException("Assignment temp id not found");
+
+        Optional<AssignmentQuestionTemp> selectedData = assignmentQuestionTempRepository.findByLessonAssignmentTempPropertyIdAndFilled(assignmentTempId, LessonAssignmentTempDidTypes.CURRENT);
+        if (selectedData.isEmpty()) throw new EntryNotFoundException("Assignment current question data not found");
+
+        return Math.toIntExact(selectedData.get().getOrderIndex());
+    }
+
+    @Override
+    @Transactional
+    public void changeFilledStatus(String assignmentTempId, int orderIndex, LessonAssignmentTempDidTypes type) {
+        if (assignmentTempId.isEmpty()) throw new EntryNotFoundException("Assignment temp id not found");
+        if (orderIndex <= 0) throw new EntryNotFoundException("Order index must be greater than 0");
+
+        Optional<AssignmentQuestionTemp> selectedData = assignmentQuestionTempRepository.findByLessonAssignmentTempPropertyIdAndOrderIndex(assignmentTempId,orderIndex);
+        if (selectedData.isEmpty()) throw new EntryNotFoundException("Question data not found");
+
+        selectedData.get().setFilled(type);
+
+        assignmentQuestionTempRepository.save(selectedData.get());
     }
 
     @Override
