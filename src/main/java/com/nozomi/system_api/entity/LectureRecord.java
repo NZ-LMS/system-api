@@ -1,5 +1,6 @@
 package com.nozomi.system_api.entity;
 
+import com.nozomi.system_api.entity.core.ThumbnailFileResource;
 import com.nozomi.system_api.entity.core.VideoResource;
 import jakarta.persistence.*;
 import lombok.*;
@@ -24,7 +25,7 @@ public class LectureRecord {
     private String propertyId;
 
     @Column(name = "created_date", nullable = false)
-    private Instant createdDate;
+    private LocalDate createdDate;
 
     @Column(name = "title")
     private String title;
@@ -34,6 +35,12 @@ public class LectureRecord {
 
     @Column(name = "free_availability",  columnDefinition = "TINYINT")
     private boolean freeAvailability;
+
+    @Column(length = 16, name = "length")
+    private String length;
+
+    @Embedded
+    private ThumbnailFileResource thumbnailFileResource;
 
     @Embedded
     private VideoResource videoResource;
