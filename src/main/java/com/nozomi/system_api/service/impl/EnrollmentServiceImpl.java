@@ -6,6 +6,7 @@ import com.nozomi.system_api.dto.response.paginate.PaginatedEnrollmentDTO;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.*;
+import com.nozomi.system_api.service.CourseService;
 import com.nozomi.system_api.service.EnrollmentService;
 import com.nozomi.system_api.util.FileDataHandler;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     private final FileDataHandler fileDataHandler;
     private final CourseStageRepository courseStageRepository;
     private final CourseStageContentRepository courseStageContentRepository;
+    private final CourseService courseService;
     @Override
     public boolean createEnrollment(String studentId, String intakeId) {
 
@@ -81,6 +83,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
     @Override
     public ResponseStudentCourseEnrollmentEligibilityDTO checkEnrollmentEligibility(String intakeId, String studentId) {
+
         Intake selectedIntake = intakeRepository.findById(intakeId).orElseThrow(() -> new EntryNotFoundException("Intake Id Not Found"));
         Student selectedStudent = studentRepository.findById(studentId).orElseThrow(() -> new EntryNotFoundException("Student Id Not Found"));
 
@@ -92,19 +95,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         return ResponseStudentCourseEnrollmentEligibilityDTO.builder()
                 .eligible(hasMetPrerequisites)
                 .responseCourse(
-                        hasMetPrerequisites ? null : ResponseCourseDTO.builder()
-                                .name(course.getPrerequisite().getName())
-                                .courseLevel(course.getPrerequisite().getCourseLevel().toString())
-                                .activeStatus(course.getPrerequisite().getActiveStatus())
-                                .propertyId(course.getPrerequisite().getPropertyId())
-                                .description(course.getPrerequisite().getDescription())
-                                .createdAt(course.getPrerequisite().getCreatedAt())
-                                .updatedAt(course.getPrerequisite().getUpdatedAt())
-                                .stagesCount(courseStageRepository.countCourseStagesByCourseId(course.getPropertyId()))
-                                .lessonsCount(courseStageContentRepository.countCourseStagesContentByCourseId(course.getPropertyId()))
-                                .assignmentCount(course.getAssigmentCount())
-                                .prerequisite(course.getPrerequisite() != null ? ResponsePrerequisitesCourseDTO.builder().propertyId(course.getPrerequisite().getPropertyId()).name(course.getPrerequisite().getName()).build() : null)
-                                .build()
+                        hasMetPrerequisites ? null : courseService.findById(course.getPropertyId())
                 )
                 .build();
     }

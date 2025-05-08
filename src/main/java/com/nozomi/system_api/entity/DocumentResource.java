@@ -10,8 +10,8 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "course_document_resource")
-public class CourseDocumentResource {
+@Table(name = "document_resource")
+public class DocumentResource {
 
     @Id
     @Column(name = "property_id", length = 75, nullable = false, unique = true)
@@ -37,5 +37,7 @@ public class CourseDocumentResource {
     private byte[] resourceUrl;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    private CourseStageContentResource courseStageContentResource;
+    @JoinColumn(name = "lecture_record", referencedColumnName ="property_id")
+    private LectureRecord lectureRecord;
+
 }

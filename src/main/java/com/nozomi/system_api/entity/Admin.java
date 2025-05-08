@@ -1,6 +1,8 @@
 package com.nozomi.system_api.entity;
 
 
+import com.nozomi.system_api.entity.core.Address;
+import com.nozomi.system_api.entity.core.EmploymentDetails;
 import com.nozomi.system_api.entity.enums.Gender;
 import jakarta.persistence.*;
 import lombok.*;
