@@ -1,4 +1,4 @@
-package com.nozomi.system_api.entity;
+package com.nozomi.system_api.entity.core;
 
 import com.nozomi.system_api.entity.enums.JapaneseLanguageLevel;
 import com.nozomi.system_api.entity.enums.Specialization;

@@ -1,4 +1,4 @@
-package com.nozomi.system_api.entity;
+package com.nozomi.system_api.entity.core;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
