@@ -1,11 +1,14 @@
 package com.nozomi.system_api.repository;
 
 import com.nozomi.system_api.entity.Enrollment;
+import com.nozomi.system_api.entity.Intake;
+import com.nozomi.system_api.entity.Student;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface EnrollmentRepository extends JpaRepository<Enrollment,String> {
@@ -27,4 +30,8 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment,String> {
         }
     }
 
+    @Query(
+            "SELECT e FROM Enrollment e WHERE e.student.propertyId = :studentId AND e.intake.propertyId = :intakeId"
+    )
+    Optional<Enrollment> getEnrollmentByStudentAndIntake(String studentId, String intakeId);
 }
