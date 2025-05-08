@@ -30,7 +30,7 @@ public class AcademicAndProfessionalBackground {
     @Column(name = "specialization")
     private Specialization specialization;          // e.g., Grammar, Kanji
 
-    @Column(name = "biography")
+    @Column(name = "biography", columnDefinition = "TEXT")
     private String biography;               // Optional bio for profile
 
 
