@@ -20,6 +20,6 @@ public interface GetInTouchService {
 
     PaginateGetInTouchDTO getSeenMessages(String searchText, int page, int size);
     PaginateGetInTouchDTO getUnSeenMessages(String searchText, int page, int size);
-    PaginateGetInTouchDTO getAll(String userId, int page, int size);
+    PaginateGetInTouchDTO getAll(String email, int page, int size);
 
 }
