@@ -132,7 +132,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         ) {
             return ResponseStudentCourseEnrollmentEligibilityDTO.builder()
                     .eligible(false)
-                    .responseCourse(courseService.findById(course.getPrerequisite().getPropertyId()))
+                    .responseCourse(courseService.findById(course.getPropertyId()))
                     .enrolled(true)
                     .build();
         }
@@ -144,7 +144,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         ) {
             return ResponseStudentCourseEnrollmentEligibilityDTO.builder()
                     .eligible(false)
-                    .responseCourse(courseService.findById(course.getPrerequisite().getPropertyId()))
+                    .responseCourse(courseService.findById(course.getPropertyId()))
                     .enrolled(false)
                     .build();
         }
