@@ -14,6 +14,7 @@ public class ResponseClientViewInstructorDetailDTO {
 
     String propertyId;
     String instructorName;
+    String email;
     int experience;
     String highestQualification;
     String bio;
