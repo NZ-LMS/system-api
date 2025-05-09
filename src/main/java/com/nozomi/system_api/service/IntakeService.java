@@ -13,6 +13,7 @@ public interface IntakeService {
     void delete(String intakeId);
     void changeStatus(String intakeId);
     void changeinstalment(String intakeId);
+//    void changeClientExposeStatus(String intakeId);
 
     ResponseIntakeDTO findById(String intakeId);
     PaginateIntakeDTO findAll(String searchText, String instructorId, int pageNumber, int pageSize);
