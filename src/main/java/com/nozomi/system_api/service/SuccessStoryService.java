@@ -5,10 +5,8 @@ import com.nozomi.system_api.dto.response.ResponseSuccessStoryDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateSuccessStoryDTO;
 import com.nozomi.system_api.entity.enums.SuccessStoryStatus;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.List;
 
 @Validated
 public interface SuccessStoryService {

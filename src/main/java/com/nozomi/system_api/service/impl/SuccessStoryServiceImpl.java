@@ -19,7 +19,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.time.Instant;
 import java.util.stream.Collectors;
 
 @Service
@@ -117,6 +117,7 @@ public class SuccessStoryServiceImpl implements SuccessStoryService {
     private SuccessStory mapToSuccessStory(RequestSuccessStoryDTO dto, ApplicationUser user) {
         return SuccessStory.builder()
                 .title(dto.getTitle())
+                .createdAt(Instant.now())
                 .rating(dto.getRating())
                 .story(dto.getStory())
                 .applicationUser(user)
