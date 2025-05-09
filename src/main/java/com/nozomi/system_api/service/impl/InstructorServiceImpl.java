@@ -198,7 +198,7 @@ public class InstructorServiceImpl implements InstructorService {
                 .build();
     }
 
-    private ResponseAcademicAndProfessionalBackgroundDetailDTO mapToResponseAcademicAndProfessionalBackgroundDetailDTO(AcademicAndProfessionalBackground academicAndProfessionalBackground){
+    public ResponseAcademicAndProfessionalBackgroundDetailDTO mapToResponseAcademicAndProfessionalBackgroundDetailDTO(AcademicAndProfessionalBackground academicAndProfessionalBackground){
         if (academicAndProfessionalBackground == null) return null;
         return ResponseAcademicAndProfessionalBackgroundDetailDTO.builder()
                 .biography(academicAndProfessionalBackground.getBiography())
@@ -209,7 +209,7 @@ public class InstructorServiceImpl implements InstructorService {
                 .build();
     }
 
-    private ResponseApplicationUserDTO mapToResponseApplicationUserDTO(ApplicationUser applicationUser) {
+    public ResponseApplicationUserDTO mapToResponseApplicationUserDTO(ApplicationUser applicationUser) {
 
 
         return ResponseApplicationUserDTO.builder()

@@ -24,12 +24,13 @@ import java.util.UUID;
 @Service
 @Transactional
 @RequiredArgsConstructor
-public class IntakeServiceImpl implements IntakeService {
+                public class IntakeServiceImpl implements IntakeService {
 
     private final IntakeRepository intakeRepository;
     private final CourseRepository courseRepository;
     private final InstructorIntakeAssignationRepository instructorIntakeAssignationRepository;
     private final EnrollmentRepository enrollmentRepository;
+    private final InstructorServiceImpl instructorService;
 
     @Override
     public void create(RequestIntakeDTO dto) {
@@ -45,6 +46,7 @@ public class IntakeServiceImpl implements IntakeService {
                 .intakeStartDate(dto.getIntakeStartDate())
                 .intakeEndDate(dto.getIntakeEndDate())
                 .installmentEnabled(false)
+//                .isExposeToClient(false)
                 .activeStatus(true)
                 .course(course)
                 .price(dto.getPrice())
@@ -92,6 +94,15 @@ public class IntakeServiceImpl implements IntakeService {
         intake.setActiveStatus(!intake.isInstallmentEnabled());
         intakeRepository.save(intake);
     }
+
+//    @Override
+//    public void changeClientExposeStatus(String intakeId) {
+//        Intake intake = intakeRepository.findById(intakeId)
+//                .orElseThrow(() -> new EntryNotFoundException("Intake not found"));
+//
+//        intake.setExposeToClient(!intake.isExposeToClient());
+//        intakeRepository.save(intake);
+//    }
 
 
     @Override
@@ -159,6 +170,11 @@ public class IntakeServiceImpl implements IntakeService {
                             .instructorId(instructor.getPropertyId())
                             .instructorName(instructor.getDisplayName())
                             .email(instructor.getEmail())
+                            .gender(instructor.getGender())
+                            .nic(instructor.getNic())
+                            .dob(instructor.getDob())
+                            .applicationUser(instructorService.mapToResponseApplicationUserDTO(instructor.getApplicationUser()))
+                            .academicAndProfessionalBackground(instructorService.mapToResponseAcademicAndProfessionalBackgroundDetailDTO(instructor.getAcademicAndProfessionalBackground()))
                             .build();
                 })
                 .toList();

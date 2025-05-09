@@ -30,6 +30,19 @@ public class CourseController {
                 );
     }
 
+    @GetMapping("/latest/visitor/view")
+    public ResponseEntity<StandardResponseDTO> getAllLatestCoursesForClientExpose() {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Courses found")
+                                .data(courseService.findLatestCourseslist())
+                                .build()
+                );
+    }
+
     @GetMapping("/{courseId}")
     public ResponseEntity<StandardResponseDTO> getCourseById(@PathVariable String courseId) {
         return ResponseEntity
