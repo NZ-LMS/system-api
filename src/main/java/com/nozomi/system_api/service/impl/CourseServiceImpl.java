@@ -1,10 +1,7 @@
 package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.dto.request.RequestCourseDTO;
-import com.nozomi.system_api.dto.response.ResponseCourseDTO;
-import com.nozomi.system_api.dto.response.ResponseIntakeDTO;
-import com.nozomi.system_api.dto.response.ResponseIntakeHasInstructorDTO;
-import com.nozomi.system_api.dto.response.ResponsePrerequisitesCourseDTO;
+import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginatedCourseDTO;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.exception.BadRequestException;
@@ -13,11 +10,13 @@ import com.nozomi.system_api.exception.InternalServerException;
 import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.CourseService;
 import com.nozomi.system_api.service.FileService;
+import com.nozomi.system_api.service.InstructorService;
 import com.nozomi.system_api.util.FileDataHandler;
 import com.nozomi.system_api.util.UploadedResourceBinaryDataDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -46,6 +45,7 @@ public class CourseServiceImpl implements CourseService {
     private final CoursePrerequisiteRepository coursePrerequisiteRepository;
     private final EnrollmentRepository enrollmentRepository;
     private final FileService fileService;
+    private final InstructorServiceImpl instructorService;
     private final FileDataHandler fileDataHandler;
 
     @Value("${aws.bucketName}")
@@ -294,6 +294,12 @@ public class CourseServiceImpl implements CourseService {
                 .build();
     }
 
+    @Override
+    public List<ResponseCourseDTO> findLatestCourseslist() {
+        return intakeRepository.findIntakesByActiveStatus(true, Sort.by("intakeStartDate").descending()).stream().map(intake -> convertToResponseCourseDto(intake.getCourse())).toList();
+
+    }
+
     private Course createCourse(RequestCourseDTO dto) {
 
             return Course.builder()
@@ -337,7 +343,7 @@ public class CourseServiceImpl implements CourseService {
                             .build()
             ).toList();
 
-            Intake latestIntake = intakeRepository.findTopByOrderByIntakeStartDateDesc();
+            Intake latestIntake = intakeRepository.findTopByCoursePropertyIdOrderByIntakeStartDateDesc(course.getPropertyId()).orElse(null);
 
             List<ResponseIntakeHasInstructorDTO> instructors = null;
 
@@ -351,6 +357,11 @@ public class CourseServiceImpl implements CourseService {
                                     .instructorId(instructor.getPropertyId())
                                     .instructorName(instructor.getDisplayName())
                                     .email(instructor.getEmail())
+                                    .gender(instructor.getGender())
+                                    .nic(instructor.getNic())
+                                    .dob(instructor.getDob())
+                                    .applicationUser(instructorService.mapToResponseApplicationUserDTO(instructor.getApplicationUser()))
+                                    .academicAndProfessionalBackground(instructorService.mapToResponseAcademicAndProfessionalBackgroundDetailDTO(instructor.getAcademicAndProfessionalBackground()))
                                     .build();
                         })
                         .toList();
@@ -405,4 +416,5 @@ public class CourseServiceImpl implements CourseService {
             throw new InternalServerException("Error while converting course to DTO: " + e.getMessage());
         }
     }
+
 }
