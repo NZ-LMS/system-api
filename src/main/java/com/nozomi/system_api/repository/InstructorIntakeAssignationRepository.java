@@ -24,6 +24,8 @@ public interface InstructorIntakeAssignationRepository extends JpaRepository<Ins
 
     List<InstructorIntakeAssignation> findAllByIntakePropertyId(String intakeId);
 
+    List<InstructorIntakeAssignation> findAllByInstructor_PropertyId(String instructorPropertyId);
+
 
 }
 
