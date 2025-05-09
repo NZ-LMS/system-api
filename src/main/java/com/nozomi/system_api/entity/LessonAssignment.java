@@ -51,6 +51,10 @@ public class LessonAssignment {
     @JoinColumn(name = "lesson_id",nullable = false)
     private CourseStageContent lesson;
 
+    @ManyToOne
+    @JoinColumn(name = "intake_id",nullable = false)
+    private Intake intake;
+
     @OneToMany(mappedBy = "lessonAssignment",fetch = FetchType.LAZY,cascade = CascadeType.ALL, orphanRemoval = true)
     List<AssignmentQuestion> assignmentQuestions;
 

@@ -31,6 +31,9 @@ public class AssignmentQuestionTemp {
     @Column(name = "order_index",columnDefinition = "BIGINT")
     private Long orderIndex;
 
+    @Column(name = "marks")
+    private Double marks;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "filled",nullable = false)
     private LessonAssignmentTempDidTypes filled;

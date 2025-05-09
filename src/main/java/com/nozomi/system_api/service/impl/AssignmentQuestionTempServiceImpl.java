@@ -1,27 +1,22 @@
 package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.dto.request.RequestAssignmentAnswersDTO;
-import com.nozomi.system_api.dto.request.RequestAssignmentQuestionTempDTO;
 import com.nozomi.system_api.dto.request.RequestAssignmentSubQuestionDTO;
 import com.nozomi.system_api.dto.request.RequestLessonAssignmentTempDTO;
 import com.nozomi.system_api.dto.response.*;
-import com.nozomi.system_api.dto.response.paginate.PaginatedAssignmentQuestionTempDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginatedAssignmentQuestionTempOrderIndexDTO;
-import com.nozomi.system_api.dto.response.paginate.PaginatedLessonAssignmentDTO;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.entity.enums.LessonAssignmentTempDidTypes;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.AssignmentQuestionTempService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Service
 @RequiredArgsConstructor
@@ -68,6 +63,7 @@ public class AssignmentQuestionTempServiceImpl implements AssignmentQuestionTemp
                             .assignmentQuestionRecording(item.getAssignmentQuestionRecording())
                             .paragraph(item.getParagraph())
                             .orderIndex(item.getOrderIndex())
+                            .marks(0.00)
                             .filled(item.getOrderIndex() == 1 ? LessonAssignmentTempDidTypes.CURRENT : LessonAssignmentTempDidTypes.NOT_FILLED)
                             .lessonAssignmentTemp(savedTempAssignment)
                             .build()
@@ -114,6 +110,7 @@ public class AssignmentQuestionTempServiceImpl implements AssignmentQuestionTemp
                 .assignmentQuestionRecording(allData.get().getAssignmentQuestionRecording())
                 .paragraph(allData.get().getParagraph())
                 .orderIndex(allData.get().getOrderIndex())
+                .marks(allData.get().getMarks())
                 .filled(allData.get().getFilled())
                 .assignmentSubQuestionTemps(convertToSubAssignmentQuestionTemp(allData.get().getAssignmentSubQuestionTemps()))
                 .build();
@@ -182,6 +179,19 @@ public class AssignmentQuestionTempServiceImpl implements AssignmentQuestionTemp
     }
 
     @Override
+    public AtomicReference<Double> getAllAssignmentQuestionMarks(String assignmentTempId) {
+        if (assignmentTempId.isEmpty()) throw new EntryNotFoundException("Assignment temp id not found");
+
+        List<AssignmentQuestionTemp> allData = assignmentQuestionTempRepository.findAllByLessonAssignmentTempPropertyId(assignmentTempId);
+
+        AtomicReference<Double> marksCount = new AtomicReference<>(0.00);
+        allData.forEach(item->{
+            marksCount.updateAndGet(v -> v + item.getMarks());
+        });
+        return marksCount;
+    }
+
+    @Override
     @Transactional
     public void changeFilledStatus(String assignmentTempId, int orderIndex, LessonAssignmentTempDidTypes type) {
         if (assignmentTempId.isEmpty()) throw new EntryNotFoundException("Assignment temp id not found");
@@ -205,6 +215,50 @@ public class AssignmentQuestionTempServiceImpl implements AssignmentQuestionTemp
 
         selectedAnswer.get().setIsStudentSelect(!selectedAnswer.get().getIsStudentSelect());
         assignmentQuestionAnswerTempRepository.save(selectedAnswer.get());
+    }
+
+    @Override
+    @Transactional
+    public void changeAssignmentQuestionMarks(String questionId, Double marks) {
+        if (questionId.isEmpty()) throw new EntryNotFoundException("Question id not found");
+
+        Optional<AssignmentQuestionTemp> selectedData = assignmentQuestionTempRepository.findById(questionId);
+        if (selectedData.isEmpty()) throw new EntryNotFoundException("Assignment temp question data not found");
+
+        selectedData.get().setMarks(marks);
+
+        assignmentQuestionTempRepository.save(selectedData.get());
+    }
+
+    @Override
+    public void deleteTempLessonAssignment(String assignmentTempId) {
+        if (assignmentTempId.isEmpty()) throw new EntryNotFoundException("Assignment temp id not found");
+
+        Optional<LessonAssignmentTemp> selectedAssignment = lessonAssignmentTempRepository.findById(assignmentTempId);
+        if (selectedAssignment.isEmpty()) throw new EntryNotFoundException("Temp assignment data not found");
+
+        deleteTempQuestion(selectedAssignment.get().getAssignmentQuestionTemps());
+        lessonAssignmentTempRepository.deleteById(selectedAssignment.get().getPropertyId());
+    }
+
+    private void deleteTempQuestion(List<AssignmentQuestionTemp> assignmentQuestionTemps) {
+        assignmentQuestionTemps.forEach(item->{
+            deleteTempSubQuestions(item.getAssignmentSubQuestionTemps());
+            assignmentQuestionTempRepository.deleteById(item.getPropertyId());
+        });
+    }
+
+    private void deleteTempSubQuestions(List<AssignmentSubQuestionTemp> assignmentSubQuestionTemps) {
+        assignmentSubQuestionTemps.forEach(item->{
+            deleteAnswers(item.getAssignmentQuestionAnswerTemps());
+            assignmentSubQuestionTempRepository.deleteById(item.getPropertyId());
+        });
+    }
+
+    private void deleteAnswers(List<AssignmentQuestionAnswerTemp> assignmentQuestionAnswerTemps) {
+        assignmentQuestionAnswerTemps.forEach(item->{
+            assignmentQuestionAnswerTempRepository.deleteById(item.getPropertyId());
+        });
     }
 
     private List<ResponseAssignmentSubQuestionTempDTO> convertToSubAssignmentQuestionTemp(List<AssignmentSubQuestionTemp> assignmentSubQuestionTemps) {

@@ -17,6 +17,7 @@ public class ResponseAssignmentQuestionTempDTO {
     private String assignmentQuestionRecording;
     private String paragraph;
     private Long orderIndex;
+    private Double marks;
     private LessonAssignmentTempDidTypes filled;
     private List<ResponseAssignmentSubQuestionTempDTO> assignmentSubQuestionTemps;
 }

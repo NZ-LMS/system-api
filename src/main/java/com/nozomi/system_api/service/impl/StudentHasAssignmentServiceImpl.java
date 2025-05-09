@@ -51,6 +51,8 @@ public class StudentHasAssignmentServiceImpl implements StudentHasAssignmentServ
                     .student(selectedStudent.get())
                     .assignment(selectedAssignment.get())
                     .createdAt(Instant.now())
+                    .fullMarks(0L)
+                    .passValue(selectedAssignment.get().getPassValue())
                     .marksType(StudentHasAssignmentMarksTypes.PENDING)
                     .statusType(StudentHasAssignmentTypes.INCOMPLETED)
                     .build();
@@ -93,8 +95,7 @@ public class StudentHasAssignmentServiceImpl implements StudentHasAssignmentServ
             throw new EntryNotFoundException("Student has assignment data not found and please check your student has assignment id");
 
         selectedStudentHasAssignment.get().setFullMarks(dto.getFullMarks());
-        selectedStudentHasAssignment.get().setCorrectQuestionCount(dto.getCorrectQuestionCount());
-        selectedStudentHasAssignment.get().setInCorrectQuestionCount(dto.getInCorrectQuestionCount());
+        selectedStudentHasAssignment.get().setUpdateAt(Instant.now());
         studentHasAssignmentRepository.save(selectedStudentHasAssignment.get());
 
         changeMarksType(studentHasAssignmentId,dto.getMarksType());
@@ -119,8 +120,8 @@ public class StudentHasAssignmentServiceImpl implements StudentHasAssignmentServ
                 .propertyId(selectedStudentAssignment.get().getPropertyId())
                 .marksType(selectedStudentAssignment.get().getMarksType())
                 .fullMarks(selectedStudentAssignment.get().getFullMarks())
-                .correctQuestionCount(selectedStudentAssignment.get().getCorrectQuestionCount())
-                .inCorrectQuestionCount(selectedStudentAssignment.get().getInCorrectQuestionCount())
+                .passValue(selectedStudentAssignment.get().getPassValue())
+                .updateAt(selectedStudentAssignment.get().getUpdateAt())
                 .displayStatus(
                         selectedTrackerStudentAssignment.get().getIsRepeatedAccepted() ? StudentHasAssignmentTypes.REPEAT_START : selectedStudentAssignment.get().getStatusType()
                 )

@@ -19,5 +19,7 @@ public interface AssignmentQuestionTempRepository extends JpaRepository<Assignme
 
     Optional<AssignmentQuestionTemp> findByLessonAssignmentTempPropertyIdAndOrderIndex(String assignmentTempId, int orderIndex);
 
+    List<AssignmentQuestionTemp> findAllByLessonAssignmentTempPropertyId(String assignmentTempId);
+
     Optional<AssignmentQuestionTemp> findByLessonAssignmentTempPropertyIdAndFilled(String assignmentTempId, LessonAssignmentTempDidTypes type);
 }
