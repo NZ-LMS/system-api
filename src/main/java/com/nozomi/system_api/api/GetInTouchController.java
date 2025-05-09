@@ -118,7 +118,7 @@ public class GetInTouchController {
 
     @GetMapping
     public ResponseEntity<StandardResponseDTO> getAllMessages(
-            @RequestParam(defaultValue = "") String userId,
+            @RequestParam(defaultValue = "") String email,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
@@ -126,7 +126,7 @@ public class GetInTouchController {
                 StandardResponseDTO.builder()
                         .code(200)
                         .message("All messages found")
-                        .data(getInTouchService.getAll(userId, page, size))
+                        .data(getInTouchService.getAll(email, page, size))
                         .build()
         );
     }
