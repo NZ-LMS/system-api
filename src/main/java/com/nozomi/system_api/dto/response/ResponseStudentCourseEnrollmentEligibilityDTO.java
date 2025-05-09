@@ -11,5 +11,5 @@ public class ResponseStudentCourseEnrollmentEligibilityDTO {
 
     private boolean eligible;
     private ResponseCourseDTO responseCourse;
-    private boolean enrolled;
+    private Boolean enrolled;
 }
