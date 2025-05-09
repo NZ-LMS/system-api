@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 
 @RestController
 @RequestMapping("/api/v1/test/student-assignment-temp-questions")
@@ -101,6 +102,20 @@ public class StudentAssignmentTempQuestionController {
         );
     }
 
+    @GetMapping("/all-question-marks/{assignmentTempId}")
+    public ResponseEntity<StandardResponseDTO> getAllAssignmentQuestionMarks(
+            @PathVariable String assignmentTempId
+    ){
+        AtomicReference<Double> allData = assignmentQuestionTempService.getAllAssignmentQuestionMarks(assignmentTempId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200,
+                        "All Assignment question marks found",
+                        allData
+                ),
+                HttpStatus.OK
+        );
+    }
 
     @PatchMapping("/current-time")
     public ResponseEntity<StandardResponseDTO> changeCurrentTime(
@@ -151,9 +166,9 @@ public class StudentAssignmentTempQuestionController {
         );
     }
 
-    @PatchMapping("/answer-selection")
+    @PatchMapping("/answer-selection/{answerId}")
     public ResponseEntity<StandardResponseDTO> changeAnswerSelection(
-            @RequestParam String answerId
+            @PathVariable String answerId
     ) {
         assignmentQuestionTempService.changeAnswerSelectState(answerId);
         return new ResponseEntity<>(
@@ -163,6 +178,37 @@ public class StudentAssignmentTempQuestionController {
                         null
                 ),
                 HttpStatus.CREATED
+        );
+    }
+
+    @PatchMapping("/change-question-marks")
+    public ResponseEntity<StandardResponseDTO> changeAssignmentQuestionMarks(
+            @RequestParam String questionId,
+            @RequestParam Double marks
+    ) {
+        assignmentQuestionTempService.changeAssignmentQuestionMarks(questionId,marks);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        201,
+                        "Question marks updated",
+                        null
+                ),
+                HttpStatus.CREATED
+        );
+    }
+
+    @DeleteMapping("/{assignmentTempId}")
+    public ResponseEntity<StandardResponseDTO> deleteTempAssignment(
+            @PathVariable String assignmentTempId
+    ){
+        assignmentQuestionTempService.deleteTempLessonAssignment(assignmentTempId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200,
+                        "All temp assignment data deleted",
+                        null
+                ),
+                HttpStatus.OK
         );
     }
 }

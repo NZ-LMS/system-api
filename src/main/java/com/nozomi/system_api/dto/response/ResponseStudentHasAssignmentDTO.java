@@ -7,6 +7,8 @@ import com.nozomi.system_api.entity.enums.StudentHasAssignmentTypes;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.Instant;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -15,8 +17,8 @@ import lombok.*;
 public class ResponseStudentHasAssignmentDTO {
     private String propertyId;
     private StudentHasAssignmentMarksTypes marksType;
+    private int passValue;
     private Long fullMarks;
-    private Long correctQuestionCount;
-    private Long inCorrectQuestionCount;
+    private Instant updateAt;
     private StudentHasAssignmentTypes displayStatus;
 }
