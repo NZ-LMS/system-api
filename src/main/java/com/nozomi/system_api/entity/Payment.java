@@ -26,7 +26,7 @@ public class Payment {
     private BigDecimal amount;
 
     @Enumerated(EnumType.STRING)
-    private PaymentStatus status; // SUCCESS, FAILED
+    private PaymentStatus status;
 
     private Instant paidAt;
 
