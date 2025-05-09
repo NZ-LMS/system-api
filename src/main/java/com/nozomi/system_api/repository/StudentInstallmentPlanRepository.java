@@ -1,10 +1,11 @@
 package com.nozomi.system_api.repository;
 
+import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.entity.StudentInstallmentPlan;
-import com.nozomi.system_api.entity.Intake;
-import com.nozomi.system_api.entity.Student;
-import com.nozomi.system_api.entity.StudentInstallmentPlan;
+import com.nozomi.system_api.entity.enums.PaymentStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -14,4 +15,12 @@ public interface StudentInstallmentPlanRepository extends JpaRepository<StudentI
 
     List<StudentInstallmentPlan> findByInstallment_Intake(Intake installmentIntake);
 
+    @Query(
+            "select s from StudentInstallmentPlan s where s.payment.propertyId = :paymentId"
+    )
+    Optional<StudentInstallmentPlan> findStudentInstallmentPlanByPayment(@Param("paymentId") String paymentId);
+
+    List<StudentInstallmentPlan> findStudentInstallmentPlansByPayment_Student_PropertyIdAndInstallment_Intake_PropertyId(String paymentStudentPropertyId, String installmentIntakePropertyId);
+
+    Optional<StudentInstallmentPlan> findTopByStatusOrderByPaidAtDesc(PaymentStatus status);
 }

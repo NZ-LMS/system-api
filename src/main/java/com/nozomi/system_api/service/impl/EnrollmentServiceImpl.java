@@ -4,8 +4,10 @@ import com.nozomi.system_api.dto.request.RequestEnrollmentDTO;
 import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginatedEnrollmentDTO;
 import com.nozomi.system_api.entity.*;
+import com.nozomi.system_api.entity.enums.CourseLevel;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.*;
+import com.nozomi.system_api.service.CourseService;
 import com.nozomi.system_api.service.EnrollmentService;
 import com.nozomi.system_api.util.FileDataHandler;
 import lombok.RequiredArgsConstructor;
@@ -29,10 +31,12 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     private final FileDataHandler fileDataHandler;
     private final CourseStageRepository courseStageRepository;
     private final CourseStageContentRepository courseStageContentRepository;
+    private final CourseService courseService;
+
     @Override
     public boolean createEnrollment(String studentId, String intakeId) {
 
-        Student selectedStudent = studentRepository.findById(studentId).orElseThrow(() -> new EntryNotFoundException("Student Data Not Found And Please Check Your Student Id") );
+        Student selectedStudent = studentRepository.findById(studentId).orElseThrow(() -> new EntryNotFoundException("Student Data Not Found And Please Check Your Student Id"));
 
         Intake selectedIntake = intakeRepository.findById(intakeId).orElseThrow(() -> new EntryNotFoundException("Intake Data Not Found And Please Check Your Intake Id"));
 
@@ -56,7 +60,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Override
     public PaginatedEnrollmentDTO getAllEnrollments(int page, int size) {
         if (size < 1) throw new EntryNotFoundException("Please provide a page size greater that 0");
-        Pageable pageable = PageRequest.of(page,size);
+        Pageable pageable = PageRequest.of(page, size);
         Page<Enrollment> all = enrollmentRepo.findAll(pageable);
         List<ResponseEnrollmentDTO> allEnrollments = all.getContent().stream()
                 .map(this::convertToResponseEnrollmentDTO)
@@ -81,49 +85,84 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
     @Override
     public ResponseStudentCourseEnrollmentEligibilityDTO checkEnrollmentEligibility(String intakeId, String studentId) {
+
         Intake selectedIntake = intakeRepository.findById(intakeId).orElseThrow(() -> new EntryNotFoundException("Intake Id Not Found"));
         Student selectedStudent = studentRepository.findById(studentId).orElseThrow(() -> new EntryNotFoundException("Student Id Not Found"));
 
         Course course = selectedIntake.getCourse();
 
 
-        boolean hasMetPrerequisites = studentHasCompletedCourse(selectedStudent, course.getPrerequisite());
+        List<Enrollment> enrollmentList = enrollmentRepo.findAllByStudent_PropertyId(selectedStudent.getPropertyId());
+        boolean hasMetPrerequisites = studentHasCompletedCourse(course, enrollmentList);
 
-        return ResponseStudentCourseEnrollmentEligibilityDTO.builder()
-                .eligible(hasMetPrerequisites)
-                .responseCourse(
-                        hasMetPrerequisites ? null : ResponseCourseDTO.builder()
-                                .name(course.getPrerequisite().getName())
-                                .courseLevel(course.getPrerequisite().getCourseLevel().toString())
-                                .activeStatus(course.getPrerequisite().getActiveStatus())
-                                .propertyId(course.getPrerequisite().getPropertyId())
-                                .description(course.getPrerequisite().getDescription())
-                                .createdAt(course.getPrerequisite().getCreatedAt())
-                                .updatedAt(course.getPrerequisite().getUpdatedAt())
-                                .stagesCount(courseStageRepository.countCourseStagesByCourseId(course.getPropertyId()))
-                                .lessonsCount(courseStageContentRepository.countCourseStagesContentByCourseId(course.getPropertyId()))
-                                .assignmentCount(course.getAssigmentCount())
-                                .prerequisite(course.getPrerequisite() != null ? ResponsePrerequisitesCourseDTO.builder().propertyId(course.getPrerequisite().getPropertyId()).name(course.getPrerequisite().getName()).build() : null)
-                                .build()
+        Optional<Enrollment> enrollmentByStudentAndIntake = enrollmentRepo.getEnrollmentByStudentAndIntake(selectedStudent.getPropertyId(), selectedIntake.getPropertyId());
+
+        if (enrollmentByStudentAndIntake.isEmpty() && hasMetPrerequisites) {
+            return ResponseStudentCourseEnrollmentEligibilityDTO.builder()
+                    .eligible(true)
+                    .responseCourse(courseService.findById(course.getPropertyId()))
+                    .enrolled(false)
+                    .build();
+        }
+
+        if (enrollmentByStudentAndIntake.isPresent()) {
+            return ResponseStudentCourseEnrollmentEligibilityDTO.builder()
+                    .eligible(true)
+                    .responseCourse(courseService.findById(course.getPropertyId()))
+                    .enrolled(true)
+                    .build();
+        }
+
+        if (
+                enrollmentList.stream().anyMatch(
+                        enrollment -> (enrollment.getCourse().getCourseLevel() == course.getPrerequisite().getCourseLevel()) && enrollment.getCourseCompleteness()
                 )
-                .build();
+        ) {
+            return ResponseStudentCourseEnrollmentEligibilityDTO.builder()
+                    .eligible(true)
+                    .responseCourse(null)
+                    .enrolled(null)
+                    .build();
+        }
+
+        if (
+                enrollmentList.stream().anyMatch(
+                        enrollment -> (enrollment.getCourse().getCourseLevel() == course.getPrerequisite().getCourseLevel()) && !enrollment.getCourseCompleteness()
+                )
+        ) {
+            return ResponseStudentCourseEnrollmentEligibilityDTO.builder()
+                    .eligible(false)
+                    .responseCourse(courseService.findById(course.getPropertyId()))
+                    .enrolled(true)
+                    .build();
+        }
+
+        if (
+                enrollmentList.stream().noneMatch(
+                        enrollment -> (enrollment.getCourse().getCourseLevel() == course.getPrerequisite().getCourseLevel())
+                )
+        ) {
+            return ResponseStudentCourseEnrollmentEligibilityDTO.builder()
+                    .eligible(false)
+                    .responseCourse(courseService.findById(course.getPropertyId()))
+                    .enrolled(false)
+                    .build();
+        }
+        return null;
     }
 
-    private boolean studentHasCompletedCourse(Student student, Course prerequisiteCourse) {
-        List<Enrollment> enrollmentList = enrollmentRepo.findAllByStudent_PropertyId(student.getPropertyId());
-
-        if (enrollmentList.isEmpty() && prerequisiteCourse.getName().equals("N5")) return true;
+    private boolean studentHasCompletedCourse(Course course, List<Enrollment> enrollmentList) {
+        if (course.getCourseLevel() == CourseLevel.VERY_BEGINNER) return true;
         if (enrollmentList.isEmpty()) return false;
-
         return enrollmentList.stream().allMatch(
-                        enrollment -> enrollment.getCourse().getName().equals(prerequisiteCourse.getName()) && enrollment.getCourseCompleteness()
+                enrollment -> (enrollment.getCourse().getCourseLevel() == course.getPrerequisite().getCourseLevel()) && enrollment.getCourseCompleteness()
         );
     }
 
-    private ResponseEnrollmentDTO convertToResponseEnrollmentDTO(Enrollment enrollment){
+    private ResponseEnrollmentDTO convertToResponseEnrollmentDTO(Enrollment enrollment) {
         ResponseEnrollmentDTO dto = new ResponseEnrollmentDTO();
         try {
-            dto =  ResponseEnrollmentDTO.builder()
+            dto = ResponseEnrollmentDTO.builder()
                     .propertyId(enrollment.getPropertyId())
                     .createdDate(enrollment.getCreatedDate())
                     .activeState(enrollment.getActiveState())
@@ -133,13 +172,13 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                     .course(convertToResponseCourseDTO(enrollment.getCourse()))
                     .intake(convertToResponseIntakeDTO(enrollment.getIntake()))
                     .build();
-        }catch (SQLException e){
+        } catch (SQLException e) {
             e.printStackTrace();
         }
         return dto;
     }
 
-    private ResponseStudentDTO convertToResponseStudentDTO(Student student){
+    private ResponseStudentDTO convertToResponseStudentDTO(Student student) {
         return ResponseStudentDTO.builder()
                 .propertyId(student.getPropertyId())
                 .nic(student.getNic())
@@ -171,7 +210,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 .build();
     }
 
-    private ResponseIntakeDTO convertToResponseIntakeDTO(Intake intake){
+    private ResponseIntakeDTO convertToResponseIntakeDTO(Intake intake) {
         return ResponseIntakeDTO.builder()
                 .propertyId(intake.getPropertyId())
                 .name(intake.getName())

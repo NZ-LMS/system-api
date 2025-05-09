@@ -55,12 +55,19 @@ public class Intake {
     @OneToMany(mappedBy = "intake", cascade = CascadeType.ALL)
     private Set<InstructorIntakeAssignation> instructorIntakeAssignations;
 
+//    @Column(name = "is_expose_to_Client", columnDefinition = "TINYINT")
+//    private boolean isExposeToClient;
+
     @OneToMany(mappedBy = "intake", fetch = FetchType.EAGER)
     private Set<Payment> payments = new HashSet<>();
 
     @OneToMany(mappedBy = "intake", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<IntakeInstallment> intakeInstallments;
 
+
     @OneToMany(mappedBy = "intake",fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<LessonAssignment> lessonAssignments;
+
+    @OneToMany(mappedBy = "intake", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<LectureRecord> lectureRecords = new HashSet<>();
 }

@@ -1,4 +1,4 @@
-package com.nozomi.system_api.entity;
+package com.nozomi.system_api.entity.core;
 
 import com.nozomi.system_api.entity.enums.JapaneseLanguageLevel;
 import com.nozomi.system_api.entity.enums.Specialization;
@@ -21,17 +21,17 @@ public class AcademicAndProfessionalBackground {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "japanese_language_level")
-    private JapaneseLanguageLevel japaneseLanguageLevel;   // e.g., JLPT N1/N2/N3
+    private JapaneseLanguageLevel japaneseLanguageLevel;// e.g., JLPT N1/N2/N3
 
     @Column(name = "teaching_experience")
-    private int teachingExperience;      // e.g., "5 years"
+    private int teachingExperience; // e.g., "5 years"
 
     @Enumerated(EnumType.STRING)
     @Column(name = "specialization")
-    private Specialization specialization;          // e.g., Grammar, Kanji
+    private Specialization specialization;// e.g., Grammar, Kanji
 
-    @Column(name = "biography")
-    private String biography;               // Optional bio for profile
+    @Column(name = "biography", columnDefinition = "TEXT")
+    private String biography;// Optional bio for profile
 
 
 }

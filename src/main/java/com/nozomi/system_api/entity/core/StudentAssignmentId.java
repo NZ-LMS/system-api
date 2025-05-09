@@ -1,4 +1,4 @@
-package com.nozomi.system_api.entity.embedded;
+package com.nozomi.system_api.entity.core;
 
 import jakarta.persistence.Embeddable;
 import lombok.*;

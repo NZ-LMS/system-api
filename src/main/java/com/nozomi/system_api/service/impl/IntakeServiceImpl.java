@@ -1,15 +1,18 @@
 package com.nozomi.system_api.service.impl;
 
+import com.nozomi.system_api.dto.request.RequestAcademicAndProfessionalBackgroundDetailDTO;
+import com.nozomi.system_api.dto.request.RequestAddressDetailDTO;
+import com.nozomi.system_api.dto.request.RequestEmploymentDetailDTO;
 import com.nozomi.system_api.dto.request.RequestIntakeDTO;
-import com.nozomi.system_api.dto.response.ResponseIntakeDTO;
-import com.nozomi.system_api.dto.response.ResponseIntakeHasInstructorDTO;
+import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginateIntakeDTO;
-import com.nozomi.system_api.entity.Course;
-import com.nozomi.system_api.entity.Enrollment;
-import com.nozomi.system_api.entity.Instructor;
-import com.nozomi.system_api.entity.Intake;
+import com.nozomi.system_api.entity.*;
+import com.nozomi.system_api.entity.core.AcademicAndProfessionalBackground;
+import com.nozomi.system_api.entity.core.Address;
+import com.nozomi.system_api.entity.core.EmploymentDetails;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.*;
+import com.nozomi.system_api.service.InstructorService;
 import com.nozomi.system_api.service.IntakeService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +33,7 @@ public class IntakeServiceImpl implements IntakeService {
     private final CourseRepository courseRepository;
     private final InstructorIntakeAssignationRepository instructorIntakeAssignationRepository;
     private final EnrollmentRepository enrollmentRepository;
+    private final InstructorService instructorService;
 
     @Override
     public void create(RequestIntakeDTO dto) {
@@ -45,6 +49,7 @@ public class IntakeServiceImpl implements IntakeService {
                 .intakeStartDate(dto.getIntakeStartDate())
                 .intakeEndDate(dto.getIntakeEndDate())
                 .installmentEnabled(false)
+//                .isExposeToClient(false)
                 .activeStatus(true)
                 .course(course)
                 .price(dto.getPrice())
@@ -62,6 +67,7 @@ public class IntakeServiceImpl implements IntakeService {
         selectedIntake.setAvailableSeats(dto.getAvailableSeats());
         selectedIntake.setIntakeStartDate(dto.getIntakeStartDate());
         selectedIntake.setIntakeEndDate(dto.getIntakeEndDate());
+        selectedIntake.setPrice(dto.getPrice());
 
         intakeRepository.save(selectedIntake);
     }
@@ -91,6 +97,15 @@ public class IntakeServiceImpl implements IntakeService {
         intake.setActiveStatus(!intake.isInstallmentEnabled());
         intakeRepository.save(intake);
     }
+
+//    @Override
+//    public void changeClientExposeStatus(String intakeId) {
+//        Intake intake = intakeRepository.findById(intakeId)
+//                .orElseThrow(() -> new EntryNotFoundException("Intake not found"));
+//
+//        intake.setExposeToClient(!intake.isExposeToClient());
+//        intakeRepository.save(intake);
+//    }
 
 
     @Override
@@ -147,7 +162,7 @@ public class IntakeServiceImpl implements IntakeService {
                 .build();
     }
 
-    private ResponseIntakeDTO mapToResponseIntakeDTO(Intake intake) {
+    public ResponseIntakeDTO mapToResponseIntakeDTO(Intake intake) {
 
         List<ResponseIntakeHasInstructorDTO> instructors = instructorIntakeAssignationRepository
                 .findAllByIntakePropertyId(intake.getPropertyId())
@@ -158,6 +173,11 @@ public class IntakeServiceImpl implements IntakeService {
                             .instructorId(instructor.getPropertyId())
                             .instructorName(instructor.getDisplayName())
                             .email(instructor.getEmail())
+                            .gender(instructor.getGender())
+                            .nic(instructor.getNic())
+                            .dob(instructor.getDob())
+                            .applicationUser(mapToResponseApplicationUserDTO(instructor.getApplicationUser()))
+                            .academicAndProfessionalBackground(mapToResponseAcademicAndProfessionalBackgroundDetailDTO(instructor.getAcademicAndProfessionalBackground()))
                             .build();
                 })
                 .toList();
@@ -182,6 +202,36 @@ public class IntakeServiceImpl implements IntakeService {
     private int generateIntakeNumber(String courseId) {
         int last = intakeRepository.getLastIntakeNumber(courseId);
         return last + 1;
+    }
+
+
+    public ResponseAcademicAndProfessionalBackgroundDetailDTO mapToResponseAcademicAndProfessionalBackgroundDetailDTO(AcademicAndProfessionalBackground academicAndProfessionalBackground){
+        if (academicAndProfessionalBackground == null) return null;
+        return ResponseAcademicAndProfessionalBackgroundDetailDTO.builder()
+                .biography(academicAndProfessionalBackground.getBiography())
+                .highestQualification(academicAndProfessionalBackground.getHighestQualification())
+                .japaneseLanguageLevel(academicAndProfessionalBackground.getJapaneseLanguageLevel())
+                .specialization(academicAndProfessionalBackground.getSpecialization())
+                .teachingExperience(academicAndProfessionalBackground.getTeachingExperience())
+                .build();
+    }
+
+    public ResponseApplicationUserDTO mapToResponseApplicationUserDTO(ApplicationUser applicationUser) {
+
+
+        return ResponseApplicationUserDTO.builder()
+                .userId(applicationUser.getUserId())
+                .username(applicationUser.getUsername())
+                .fullName(applicationUser.getFullName())
+                .phoneNumber(applicationUser.getCountryCode())
+                .phoneNumberWithCountryCode(applicationUser.getPhoneNumber())
+                .roles(applicationUser.getRoles().stream().map(
+                        userRole -> ResponseApplicationUserRoleDTO.builder()
+                                .propertyId(userRole.getRoleId())
+                                .role(userRole.getRoleName())
+                                .active(true)
+                                .build()).toList())
+                .build();
     }
 
 }

@@ -15,14 +15,16 @@ public interface InstructorIntakeAssignationRepository extends JpaRepository<Ins
 
     @Query(
             "SELECT ia FROM InstructorIntakeAssignation ia " +
-                    "WHERE ia.intake.name LIKE :searchText " +
-                    "OR ia.intake.propertyId LIKE :searchText " +
-                    "OR ia.instructor.propertyId Like :searchText"
+                    "WHERE ia.intake.name LIKE LOWER(CONCAT('%', :searchText, '%'))" +
+                    "OR ia.intake.propertyId LIKE LOWER(CONCAT('%', :searchText, '%'))" +
+                    "OR ia.instructor.propertyId Like LOWER(CONCAT('%', :searchText, '%'))"
     )
     Page<InstructorIntakeAssignation> searchAssignation(@Param("searchText") String searchText, Pageable pageable);
 
 
     List<InstructorIntakeAssignation> findAllByIntakePropertyId(String intakeId);
+
+    List<InstructorIntakeAssignation> findAllByInstructor_PropertyId(String instructorPropertyId);
 
 
 }

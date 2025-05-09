@@ -6,7 +6,9 @@ import lombok.*;
 
 import java.time.Instant;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Setter
 @Getter
@@ -50,4 +52,6 @@ public class CourseStageContent {
     @OneToMany(mappedBy = "lesson", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LessonAssignment> lessonAssignments;
 
+    @OneToMany(mappedBy = "courseStageContent", fetch = FetchType.EAGER)
+    private Set<LectureRecord> lectureRecords = new HashSet<>();
 }

@@ -60,6 +60,8 @@ public class StudentServiceImpl implements StudentService {
         selectedStudent.setDisplayName(studentDTO.getDisplayName());
         selectedStudent.setGender(studentDTO.getGender());
         selectedStudent.setAddress(studentDTO.getAddress());
+        selectedStudent.setFirstName(studentDTO.getFirstName());
+        selectedStudent.setLastName(studentDTO.getLastName());
 
 
     }

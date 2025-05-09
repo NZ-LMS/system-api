@@ -20,4 +20,5 @@ public interface CourseService {
     public List<ResponseCourseDTO> findAll(String searchText);
 
     PaginatedCourseDTO findAllCoursesByStudentId(String searchText,String studentId);
+    List<ResponseCourseDTO> findLatestCourseslist();
 }

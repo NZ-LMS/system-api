@@ -6,14 +6,22 @@ import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginateClientViewInstructorDetailDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateResponseInstructorDTO;
 import com.nozomi.system_api.entity.*;
+import com.nozomi.system_api.entity.core.AcademicAndProfessionalBackground;
+import com.nozomi.system_api.entity.core.Address;
+import com.nozomi.system_api.entity.core.EmploymentDetails;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.ApplicationUserRepository;
+import com.nozomi.system_api.repository.InstructorIntakeAssignationRepository;
 import com.nozomi.system_api.repository.InstructorRepository;
 import com.nozomi.system_api.service.InstructorService;
+import com.nozomi.system_api.service.IntakeService;
+import com.nozomi.system_api.util.FileDataHandler;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -23,7 +31,9 @@ import java.util.stream.Collectors;
 public class InstructorServiceImpl implements InstructorService {
 
     private final InstructorRepository instructorRepository;
+    private final InstructorIntakeAssignationRepository instructorIntakeAssignationRepository;
     private final ApplicationUserRepository applicationUserRepository;
+    private final FileDataHandler fileDataHandler;
 
 
     @Override
@@ -107,9 +117,24 @@ public class InstructorServiceImpl implements InstructorService {
                         instructor -> ResponseClientViewInstructorDetailDTO.builder()
                                 .propertyId(instructor.getPropertyId())
                                 .instructorName(instructor.getDisplayName())
+                                .email(instructor.getEmail())
                                 .experience(instructor.getAcademicAndProfessionalBackground() != null ? instructor.getAcademicAndProfessionalBackground().getTeachingExperience() : 0)
                                 .highestQualification(instructor.getAcademicAndProfessionalBackground() != null ? instructor.getAcademicAndProfessionalBackground().getHighestQualification() : "No-Content")
                                 .bio(instructor.getAcademicAndProfessionalBackground() != null ? instructor.getAcademicAndProfessionalBackground().getBiography() : "No-Content")
+                                .avatar(instructor.getApplicationUser().getApplicationUserAvatar() != null ? fileDataHandler.byteArrayToString(instructor.getApplicationUser().getApplicationUserAvatar().getResourceUrl()) : null)
+                                .assignedIntakes(instructorIntakeAssignationRepository.findAllByInstructor_PropertyId(instructor.getPropertyId())
+                                        .stream()
+                                        .map(instructorIntakeAssignation -> ResponseIntakeDTO.builder()
+                                                .propertyId(instructorIntakeAssignation.getIntake().getPropertyId())
+                                                .name(instructorIntakeAssignation.getIntake().getName())
+                                                .intakeNumber(instructorIntakeAssignation.getIntake().getIntakeNumber())
+                                                .courseName(instructorIntakeAssignation.getIntake().getCourse().getName())
+                                                .courseId(instructorIntakeAssignation.getIntake().getCourse().getPropertyId())
+                                                .price(instructorIntakeAssignation.getIntake().getPrice())
+                                                .build()
+                                        )
+                                        .toList()
+                                )
                                 .build()
                 ).toList())
                 .build();
@@ -195,7 +220,7 @@ public class InstructorServiceImpl implements InstructorService {
                 .build();
     }
 
-    private ResponseAcademicAndProfessionalBackgroundDetailDTO mapToResponseAcademicAndProfessionalBackgroundDetailDTO(AcademicAndProfessionalBackground academicAndProfessionalBackground){
+    public ResponseAcademicAndProfessionalBackgroundDetailDTO mapToResponseAcademicAndProfessionalBackgroundDetailDTO(AcademicAndProfessionalBackground academicAndProfessionalBackground){
         if (academicAndProfessionalBackground == null) return null;
         return ResponseAcademicAndProfessionalBackgroundDetailDTO.builder()
                 .biography(academicAndProfessionalBackground.getBiography())
@@ -206,7 +231,7 @@ public class InstructorServiceImpl implements InstructorService {
                 .build();
     }
 
-    private ResponseApplicationUserDTO mapToResponseApplicationUserDTO(ApplicationUser applicationUser) {
+    public ResponseApplicationUserDTO mapToResponseApplicationUserDTO(ApplicationUser applicationUser) {
 
 
         return ResponseApplicationUserDTO.builder()
@@ -240,6 +265,42 @@ public class InstructorServiceImpl implements InstructorService {
                 .address(mapToAddress(dto.getAddress()))
                 .employmentDetails(mapToEmploymentDetails(dto.getEmployment()))
                 .academicAndProfessionalBackground(mapToAcademicBackground(dto.getAcademicAndProfessionalBackground()))
+                .build();
+    }
+
+    public ResponseIntakeDTO mapToResponseIntakeDTO(Intake intake) {
+
+        List<ResponseIntakeHasInstructorDTO> instructors = instructorIntakeAssignationRepository
+                .findAllByIntakePropertyId(intake.getPropertyId())
+                .stream()
+                .map(assignation -> {
+                    Instructor instructor = assignation.getInstructor();
+                    return ResponseIntakeHasInstructorDTO.builder()
+                            .instructorId(instructor.getPropertyId())
+                            .instructorName(instructor.getDisplayName())
+                            .email(instructor.getEmail())
+                            .gender(instructor.getGender())
+                            .nic(instructor.getNic())
+                            .dob(instructor.getDob())
+                            .applicationUser(mapToResponseApplicationUserDTO(instructor.getApplicationUser()))
+                            .academicAndProfessionalBackground(mapToResponseAcademicAndProfessionalBackgroundDetailDTO(instructor.getAcademicAndProfessionalBackground()))
+                            .build();
+                })
+                .toList();
+
+        return ResponseIntakeDTO.builder()
+                .propertyId(intake.getPropertyId())
+                .name(intake.getName())
+                .intakeNumber(intake.getIntakeNumber())
+                .availableSeats(intake.getAvailableSeats())
+                .intakeStartDate(intake.getIntakeStartDate())
+                .intakeEndDate(intake.getIntakeEndDate())
+                .activeStatus(intake.isActiveStatus())
+                .courseId(intake.getCourse().getPropertyId())
+                .courseName(intake.getCourse().getName())
+                .isInstalmentEnabled(intake.isInstallmentEnabled())
+                .price(intake.getPrice())
+                .instructors(instructors)
                 .build();
     }
 
