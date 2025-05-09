@@ -1,14 +1,17 @@
 package com.nozomi.system_api.service.impl;
 
+
 import com.nozomi.system_api.dto.request.RequestInstructorIntakeAssignationDTO;
-import com.nozomi.system_api.dto.response.ResponseInstructorIntakeAssignationDTO;
+import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginateInstructorAssigmentDTO;
 import com.nozomi.system_api.entity.*;
+import com.nozomi.system_api.entity.core.AcademicAndProfessionalBackground;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.InstructorIntakeAssignationRepository;
 import com.nozomi.system_api.repository.InstructorRepository;
 import com.nozomi.system_api.repository.IntakeRepository;
 import com.nozomi.system_api.service.InstructorIntakeAssignationService;
+import com.nozomi.system_api.service.InstructorService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
@@ -24,7 +27,7 @@ public class InstructorIntakeAssignationServiceImpl implements InstructorIntakeA
     private final InstructorIntakeAssignationRepository instructorIntakeAssignationRepository;
     private final InstructorRepository instructorRepository;
     private final IntakeRepository intakeRepository;
-    private final InstructorServiceImpl instructorService;
+    private final InstructorService instructorService;
 
     @Override
     public void create(RequestInstructorIntakeAssignationDTO dto) {
@@ -94,8 +97,8 @@ public class InstructorIntakeAssignationServiceImpl implements InstructorIntakeA
                         .instructorDob(assignation.getInstructor().getDob())
                         .instructorGender(assignation.getInstructor().getGender())
                         .instructorNic(assignation.getInstructor().getNic())
-                        .applicationUser(instructorService.mapToResponseApplicationUserDTO(assignation.getInstructor().getApplicationUser()))
-                        .academicAndProfessionalBackground(instructorService.mapToResponseAcademicAndProfessionalBackgroundDetailDTO(assignation.getInstructor().getAcademicAndProfessionalBackground()))
+                        .applicationUser(mapToResponseApplicationUserDTO(assignation.getInstructor().getApplicationUser()))
+                        .academicAndProfessionalBackground(mapToResponseAcademicAndProfessionalBackgroundDetailDTO(assignation.getInstructor().getAcademicAndProfessionalBackground()))
                         .intakeId(assignation.getIntake().getPropertyId())
                         .intakeName(assignation.getIntake().getName())
                         .build()
@@ -104,6 +107,36 @@ public class InstructorIntakeAssignationServiceImpl implements InstructorIntakeA
         return PaginateInstructorAssigmentDTO.builder()
                 .count(page.getTotalElements())
                 .dataList(dataList)
+                .build();
+    }
+
+
+    public ResponseAcademicAndProfessionalBackgroundDetailDTO mapToResponseAcademicAndProfessionalBackgroundDetailDTO(AcademicAndProfessionalBackground academicAndProfessionalBackground){
+        if (academicAndProfessionalBackground == null) return null;
+        return ResponseAcademicAndProfessionalBackgroundDetailDTO.builder()
+                .biography(academicAndProfessionalBackground.getBiography())
+                .highestQualification(academicAndProfessionalBackground.getHighestQualification())
+                .japaneseLanguageLevel(academicAndProfessionalBackground.getJapaneseLanguageLevel())
+                .specialization(academicAndProfessionalBackground.getSpecialization())
+                .teachingExperience(academicAndProfessionalBackground.getTeachingExperience())
+                .build();
+    }
+
+    public ResponseApplicationUserDTO mapToResponseApplicationUserDTO(ApplicationUser applicationUser) {
+
+
+        return ResponseApplicationUserDTO.builder()
+                .userId(applicationUser.getUserId())
+                .username(applicationUser.getUsername())
+                .fullName(applicationUser.getFullName())
+                .phoneNumber(applicationUser.getCountryCode())
+                .phoneNumberWithCountryCode(applicationUser.getPhoneNumber())
+                .roles(applicationUser.getRoles().stream().map(
+                        userRole -> ResponseApplicationUserRoleDTO.builder()
+                                .propertyId(userRole.getRoleId())
+                                .role(userRole.getRoleName())
+                                .active(true)
+                                .build()).toList())
                 .build();
     }
 }
