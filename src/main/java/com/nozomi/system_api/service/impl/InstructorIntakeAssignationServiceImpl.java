@@ -4,7 +4,6 @@ import com.nozomi.system_api.dto.request.RequestInstructorIntakeAssignationDTO;
 import com.nozomi.system_api.dto.response.ResponseInstructorIntakeAssignationDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateInstructorAssigmentDTO;
 import com.nozomi.system_api.entity.*;
-import com.nozomi.system_api.entity.enums.ProgramStatus;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.InstructorIntakeAssignationRepository;
 import com.nozomi.system_api.repository.InstructorRepository;
@@ -25,6 +24,7 @@ public class InstructorIntakeAssignationServiceImpl implements InstructorIntakeA
     private final InstructorIntakeAssignationRepository instructorIntakeAssignationRepository;
     private final InstructorRepository instructorRepository;
     private final IntakeRepository intakeRepository;
+    private final InstructorServiceImpl instructorService;
 
     @Override
     public void create(RequestInstructorIntakeAssignationDTO dto) {
@@ -90,6 +90,12 @@ public class InstructorIntakeAssignationServiceImpl implements InstructorIntakeA
                                 assignation.getInstructorIntakeAssignationKey().getIntakeId())
                         .instructorId(assignation.getInstructor().getPropertyId())
                         .instructorName(assignation.getInstructor().getDisplayName())
+                        .instructorEmail(assignation.getInstructor().getEmail())
+                        .instructorDob(assignation.getInstructor().getDob())
+                        .instructorGender(assignation.getInstructor().getGender())
+                        .instructorNic(assignation.getInstructor().getNic())
+                        .applicationUser(instructorService.mapToResponseApplicationUserDTO(assignation.getInstructor().getApplicationUser()))
+                        .academicAndProfessionalBackground(instructorService.mapToResponseAcademicAndProfessionalBackgroundDetailDTO(assignation.getInstructor().getAcademicAndProfessionalBackground()))
                         .intakeId(assignation.getIntake().getPropertyId())
                         .intakeName(assignation.getIntake().getName())
                         .build()
