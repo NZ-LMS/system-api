@@ -4,6 +4,7 @@ import com.nozomi.system_api.dto.request.RequestCourseDTO;
 import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginatedCourseDTO;
 import com.nozomi.system_api.entity.*;
+import com.nozomi.system_api.entity.core.AcademicAndProfessionalBackground;
 import com.nozomi.system_api.exception.BadRequestException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.exception.InternalServerException;
@@ -45,7 +46,6 @@ public class CourseServiceImpl implements CourseService {
     private final CoursePrerequisiteRepository coursePrerequisiteRepository;
     private final EnrollmentRepository enrollmentRepository;
     private final FileService fileService;
-    private final InstructorServiceImpl instructorService;
     private final FileDataHandler fileDataHandler;
 
     @Value("${aws.bucketName}")
@@ -360,8 +360,8 @@ public class CourseServiceImpl implements CourseService {
                                     .gender(instructor.getGender())
                                     .nic(instructor.getNic())
                                     .dob(instructor.getDob())
-                                    .applicationUser(instructorService.mapToResponseApplicationUserDTO(instructor.getApplicationUser()))
-                                    .academicAndProfessionalBackground(instructorService.mapToResponseAcademicAndProfessionalBackgroundDetailDTO(instructor.getAcademicAndProfessionalBackground()))
+                                    .applicationUser(mapToResponseApplicationUserDTO(instructor.getApplicationUser()))
+                                    .academicAndProfessionalBackground(mapToResponseAcademicAndProfessionalBackgroundDetailDTO(instructor.getAcademicAndProfessionalBackground()))
                                     .build();
                         })
                         .toList();
@@ -416,5 +416,36 @@ public class CourseServiceImpl implements CourseService {
             throw new InternalServerException("Error while converting course to DTO: " + e.getMessage());
         }
     }
+
+
+    public ResponseApplicationUserDTO mapToResponseApplicationUserDTO(ApplicationUser applicationUser) {
+
+
+        return ResponseApplicationUserDTO.builder()
+                .userId(applicationUser.getUserId())
+                .username(applicationUser.getUsername())
+                .fullName(applicationUser.getFullName())
+                .phoneNumber(applicationUser.getCountryCode())
+                .phoneNumberWithCountryCode(applicationUser.getPhoneNumber())
+                .roles(applicationUser.getRoles().stream().map(
+                        userRole -> ResponseApplicationUserRoleDTO.builder()
+                                .propertyId(userRole.getRoleId())
+                                .role(userRole.getRoleName())
+                                .active(true)
+                                .build()).toList())
+                .build();
+    }
+
+    public ResponseAcademicAndProfessionalBackgroundDetailDTO mapToResponseAcademicAndProfessionalBackgroundDetailDTO(AcademicAndProfessionalBackground academicAndProfessionalBackground){
+        if (academicAndProfessionalBackground == null) return null;
+        return ResponseAcademicAndProfessionalBackgroundDetailDTO.builder()
+                .biography(academicAndProfessionalBackground.getBiography())
+                .highestQualification(academicAndProfessionalBackground.getHighestQualification())
+                .japaneseLanguageLevel(academicAndProfessionalBackground.getJapaneseLanguageLevel())
+                .specialization(academicAndProfessionalBackground.getSpecialization())
+                .teachingExperience(academicAndProfessionalBackground.getTeachingExperience())
+                .build();
+    }
+
 
 }
