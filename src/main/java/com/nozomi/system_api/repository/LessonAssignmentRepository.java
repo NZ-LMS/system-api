@@ -23,7 +23,8 @@ public interface LessonAssignmentRepository extends JpaRepository<LessonAssignme
 
     @Query("SELECT COALESCE(MAX(cs.orderIndex), 0) FROM LessonAssignment cs WHERE cs.lesson.propertyId = :lessonId")
     int getLastLessonAssignmentNumber(@Param("lessonId") String lessonId);
-    Page<LessonAssignment> findByLessonPropertyIdOrderByOrderIndexAsc(String lessonId, Pageable pageable);
+    Page<LessonAssignment> findByLessonPropertyIdAndIntakePropertyIdOrderByOrderIndexAsc(String lessonId, String intake, Pageable pageable);
+    Page<LessonAssignment> findByLessonPropertyIdAndIntakePropertyIdAndStatusTypeOrderByOrderIndexAsc(String lessonId, String intake, LessonAssignmentStatusTypes type, Pageable pageable);
 
     List<LessonAssignment> findByLessonAndOrderIndexGreaterThanOrderByOrderIndex(CourseStageContent courseStageContent, int orderIndexIsGreaterThan);
 

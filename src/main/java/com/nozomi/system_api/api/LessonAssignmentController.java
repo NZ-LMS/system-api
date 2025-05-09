@@ -18,12 +18,13 @@ import org.springframework.web.bind.annotation.*;
 public class LessonAssignmentController {
     private final LessonAssignmentService lessonAssignmentService;
 
-    @PostMapping("/{lessonId}")
+    @PostMapping()
     public ResponseEntity<StandardResponseDTO> createAssignment(
             @Valid @RequestBody RequestLessonAssignmentDTO dto,
-            @PathVariable String lessonId
+            @RequestParam String lessonId,
+            @RequestParam String intakeId
     ) {
-        String assignmentId = lessonAssignmentService.createAssignment(dto, lessonId);
+        String assignmentId = lessonAssignmentService.createAssignment(dto, lessonId,intakeId);
         return new ResponseEntity<>(
                 new StandardResponseDTO(201,"Assignment Create Successfully",assignmentId),
                 HttpStatus.CREATED
@@ -76,11 +77,12 @@ public class LessonAssignmentController {
     @GetMapping("/all")
     public ResponseEntity<StandardResponseDTO> getAllAssignments(
             @RequestParam String lessonId,
+            @RequestParam String intakeId,
             @RequestParam int page,
             @RequestParam int size,
             @RequestParam(defaultValue = "false") Boolean areOnlyActivated
     ){
-        PaginatedLessonAssignmentDTO allData = lessonAssignmentService.getAllByLessonId(lessonId, page, size,areOnlyActivated);
+        PaginatedLessonAssignmentDTO allData = lessonAssignmentService.getAllByLessonIdAndIntake(lessonId,intakeId, page, size,areOnlyActivated);
         return new ResponseEntity<>(
                 new StandardResponseDTO(
                         200,

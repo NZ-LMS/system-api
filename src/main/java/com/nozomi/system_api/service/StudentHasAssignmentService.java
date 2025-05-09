@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 
 public interface StudentHasAssignmentService {
     String createStudentAssignment(RequestStudentHasAssignmentDTO dto);
-
     void updateStudentAssignment(RequestStudentHasAssignmentUpdateDTO dto,String studentHasAssignmentId);
     ResponseStudentHasAssignmentDTO findByStudentAndAssignmentIds(String studentId,String assignmentId);
 }

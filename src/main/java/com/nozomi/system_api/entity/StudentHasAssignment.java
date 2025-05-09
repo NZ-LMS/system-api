@@ -29,6 +29,12 @@ public class StudentHasAssignment {
     @Column(name = "created_at",nullable = false)
     private Instant createdAt;
 
+    @Column(name = "update_at")
+    private Instant updateAt;
+
+    @Column(name = "pass_value")
+    private int passValue;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "mark_type",nullable = false)
     private StudentHasAssignmentMarksTypes marksType;
@@ -39,10 +45,4 @@ public class StudentHasAssignment {
 
     @Column(name = "full_marks",columnDefinition = "BIGINT")
     private Long fullMarks;
-
-    @Column(name = "correct_questions_count",columnDefinition = "BIGINT")
-    private Long correctQuestionCount;
-
-    @Column(name = "incorrect_questions_count",columnDefinition = "BIGINT")
-    private Long inCorrectQuestionCount;
 }

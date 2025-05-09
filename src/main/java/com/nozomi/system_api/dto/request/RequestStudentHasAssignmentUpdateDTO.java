@@ -11,7 +11,5 @@ import lombok.*;
 @Builder
 public class RequestStudentHasAssignmentUpdateDTO {
     private Long fullMarks;
-    private Long correctQuestionCount;
-    private Long inCorrectQuestionCount;
     private StudentHasAssignmentMarksTypes marksType;
 }
