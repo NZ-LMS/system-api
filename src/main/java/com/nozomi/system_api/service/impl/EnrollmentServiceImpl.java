@@ -90,6 +90,16 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
         Course course = selectedIntake.getCourse();
 
+        Optional<Enrollment> enrollmentByStudentAndIntake = enrollmentRepo.getEnrollmentByStudentAndIntake(selectedStudent.getPropertyId(), selectedIntake.getPropertyId());
+
+        if (enrollmentByStudentAndIntake.isPresent()) {
+            return ResponseStudentCourseEnrollmentEligibilityDTO.builder()
+                    .eligible(true)
+                    .responseCourse(courseService.findById(course.getPropertyId()))
+                    .enrolled(true)
+                    .build();
+        }
+
         List<Enrollment> enrollmentList = enrollmentRepo.findAllByStudent_PropertyId(selectedStudent.getPropertyId());
         boolean hasMetPrerequisites = studentHasCompletedCourse(course,enrollmentList);
 
