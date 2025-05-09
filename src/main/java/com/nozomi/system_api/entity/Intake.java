@@ -55,6 +55,9 @@ public class Intake {
     @OneToMany(mappedBy = "intake", cascade = CascadeType.ALL)
     private Set<InstructorIntakeAssignation> instructorIntakeAssignations;
 
+//    @Column(name = "is_expose_to_Client", columnDefinition = "TINYINT")
+//    private boolean isExposeToClient;
+
     @OneToMany(mappedBy = "intake", fetch = FetchType.EAGER)
     private Set<Payment> payments = new HashSet<>();
 
