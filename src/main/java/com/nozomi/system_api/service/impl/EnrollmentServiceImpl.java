@@ -90,20 +90,20 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
         Course course = selectedIntake.getCourse();
 
+        List<Enrollment> enrollmentList = enrollmentRepo.findAllByStudent_PropertyId(selectedStudent.getPropertyId());
+        boolean hasMetPrerequisites = studentHasCompletedCourse(course,enrollmentList);
 
-        boolean hasMetPrerequisites = studentHasCompletedCourse(selectedStudent, course);
 
         return ResponseStudentCourseEnrollmentEligibilityDTO.builder()
                 .eligible(hasMetPrerequisites)
                 .responseCourse(
                         hasMetPrerequisites ? null : courseService.findById(course.getPropertyId())
                 )
+                .enrolled(hasMetPrerequisites || enrollmentList.stream().anyMatch(enrollment -> enrollment.getCourse().getPropertyId().equals(course.getPrerequisite().getPropertyId())))
                 .build();
     }
 
-    private boolean studentHasCompletedCourse(Student student, Course course) {
-        List<Enrollment> enrollmentList = enrollmentRepo.findAllByStudent_PropertyId(student.getPropertyId());
-
+    private boolean studentHasCompletedCourse(Course course, List<Enrollment> enrollmentList) {
         if (course.getCourseLevel() == CourseLevel.VERY_BEGINNER) return true;
         if (enrollmentList.isEmpty()) return false;
         return enrollmentList.stream().allMatch(
