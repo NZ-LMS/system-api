@@ -117,6 +117,8 @@ public class PaymentServiceImpl implements PaymentService {
                                 .installment(installment)
                                 .status(PaymentStatus.PENDING)
                                 .payment(installment.getInstallmentNumber() == 1 ? savedPayment : null)
+                                .student(selectedStudent)
+                                .intake(selectedIntake)
                                 .build()
                 );
             }

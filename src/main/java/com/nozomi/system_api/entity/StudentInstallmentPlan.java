@@ -34,4 +34,12 @@ public class StudentInstallmentPlan {
     @JoinColumn(name = "payment_id", referencedColumnName = "property_id")
     private Payment payment;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "student_id", referencedColumnName = "property_id")
+    private Student student;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "intake_id", referencedColumnName = "property_id")
+    private Intake intake;
+
 }

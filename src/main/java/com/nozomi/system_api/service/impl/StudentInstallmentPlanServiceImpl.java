@@ -4,6 +4,7 @@ import com.nozomi.system_api.dto.response.ResponseStudentInstallmentPlanDTO;
 import com.nozomi.system_api.repository.StudentInstallmentPlanRepository;
 import com.nozomi.system_api.service.StudentInstallmentPlanService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,7 +20,7 @@ public class StudentInstallmentPlanServiceImpl implements StudentInstallmentPlan
 
     @Override
     public List<ResponseStudentInstallmentPlanDTO> getStudentInstallmentPlans(String studentId, String intakeId) {
-        return studentInstallmentPlanRepository.findStudentInstallmentPlansByPayment_Student_PropertyIdAndInstallment_Intake_PropertyId(studentId, intakeId)
+        return studentInstallmentPlanRepository.findStudentInstallmentPlansByIntake_PropertyIdAndStudent_PropertyId(intakeId, studentId, Sort.by("installment.installmentNumber").ascending())
                 .stream()
                 .map(
                         studentInstallmentPlan -> ResponseStudentInstallmentPlanDTO.builder()
@@ -30,6 +31,7 @@ public class StudentInstallmentPlanServiceImpl implements StudentInstallmentPlan
                                 .paidAt(studentInstallmentPlan.getPaidAt())
                                 .status(studentInstallmentPlan.getStatus())
                                 .amount(studentInstallmentPlan.getInstallment().getAmount())
+                                .orderId(studentInstallmentPlan.getPayment() != null ? studentInstallmentPlan.getPayment().getPropertyId() : null)
                                 .build()
                 ).toList();
     }
