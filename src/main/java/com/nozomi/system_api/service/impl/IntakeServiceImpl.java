@@ -1,15 +1,18 @@
 package com.nozomi.system_api.service.impl;
 
+import com.nozomi.system_api.dto.request.RequestAcademicAndProfessionalBackgroundDetailDTO;
+import com.nozomi.system_api.dto.request.RequestAddressDetailDTO;
+import com.nozomi.system_api.dto.request.RequestEmploymentDetailDTO;
 import com.nozomi.system_api.dto.request.RequestIntakeDTO;
-import com.nozomi.system_api.dto.response.ResponseIntakeDTO;
-import com.nozomi.system_api.dto.response.ResponseIntakeHasInstructorDTO;
+import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginateIntakeDTO;
-import com.nozomi.system_api.entity.Course;
-import com.nozomi.system_api.entity.Enrollment;
-import com.nozomi.system_api.entity.Instructor;
-import com.nozomi.system_api.entity.Intake;
+import com.nozomi.system_api.entity.*;
+import com.nozomi.system_api.entity.core.AcademicAndProfessionalBackground;
+import com.nozomi.system_api.entity.core.Address;
+import com.nozomi.system_api.entity.core.EmploymentDetails;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.*;
+import com.nozomi.system_api.service.InstructorService;
 import com.nozomi.system_api.service.IntakeService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -24,13 +27,13 @@ import java.util.UUID;
 @Service
 @Transactional
 @RequiredArgsConstructor
-                public class IntakeServiceImpl implements IntakeService {
+public class IntakeServiceImpl implements IntakeService {
 
     private final IntakeRepository intakeRepository;
     private final CourseRepository courseRepository;
     private final InstructorIntakeAssignationRepository instructorIntakeAssignationRepository;
     private final EnrollmentRepository enrollmentRepository;
-    private final InstructorServiceImpl instructorService;
+    private final InstructorService instructorService;
 
     @Override
     public void create(RequestIntakeDTO dto) {
@@ -159,7 +162,7 @@ import java.util.UUID;
                 .build();
     }
 
-    private ResponseIntakeDTO mapToResponseIntakeDTO(Intake intake) {
+    public ResponseIntakeDTO mapToResponseIntakeDTO(Intake intake) {
 
         List<ResponseIntakeHasInstructorDTO> instructors = instructorIntakeAssignationRepository
                 .findAllByIntakePropertyId(intake.getPropertyId())
@@ -173,8 +176,8 @@ import java.util.UUID;
                             .gender(instructor.getGender())
                             .nic(instructor.getNic())
                             .dob(instructor.getDob())
-                            .applicationUser(instructorService.mapToResponseApplicationUserDTO(instructor.getApplicationUser()))
-                            .academicAndProfessionalBackground(instructorService.mapToResponseAcademicAndProfessionalBackgroundDetailDTO(instructor.getAcademicAndProfessionalBackground()))
+                            .applicationUser(mapToResponseApplicationUserDTO(instructor.getApplicationUser()))
+                            .academicAndProfessionalBackground(mapToResponseAcademicAndProfessionalBackgroundDetailDTO(instructor.getAcademicAndProfessionalBackground()))
                             .build();
                 })
                 .toList();
@@ -199,6 +202,36 @@ import java.util.UUID;
     private int generateIntakeNumber(String courseId) {
         int last = intakeRepository.getLastIntakeNumber(courseId);
         return last + 1;
+    }
+
+
+    public ResponseAcademicAndProfessionalBackgroundDetailDTO mapToResponseAcademicAndProfessionalBackgroundDetailDTO(AcademicAndProfessionalBackground academicAndProfessionalBackground){
+        if (academicAndProfessionalBackground == null) return null;
+        return ResponseAcademicAndProfessionalBackgroundDetailDTO.builder()
+                .biography(academicAndProfessionalBackground.getBiography())
+                .highestQualification(academicAndProfessionalBackground.getHighestQualification())
+                .japaneseLanguageLevel(academicAndProfessionalBackground.getJapaneseLanguageLevel())
+                .specialization(academicAndProfessionalBackground.getSpecialization())
+                .teachingExperience(academicAndProfessionalBackground.getTeachingExperience())
+                .build();
+    }
+
+    public ResponseApplicationUserDTO mapToResponseApplicationUserDTO(ApplicationUser applicationUser) {
+
+
+        return ResponseApplicationUserDTO.builder()
+                .userId(applicationUser.getUserId())
+                .username(applicationUser.getUsername())
+                .fullName(applicationUser.getFullName())
+                .phoneNumber(applicationUser.getCountryCode())
+                .phoneNumberWithCountryCode(applicationUser.getPhoneNumber())
+                .roles(applicationUser.getRoles().stream().map(
+                        userRole -> ResponseApplicationUserRoleDTO.builder()
+                                .propertyId(userRole.getRoleId())
+                                .role(userRole.getRoleName())
+                                .active(true)
+                                .build()).toList())
+                .build();
     }
 
 }

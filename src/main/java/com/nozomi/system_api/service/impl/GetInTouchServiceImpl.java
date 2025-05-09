@@ -75,9 +75,9 @@ public class GetInTouchServiceImpl implements GetInTouchService {
     }
 
     @Override
-    public PaginateGetInTouchDTO getAll(String userId, int page, int size) {
+    public PaginateGetInTouchDTO getAll(String email, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
-        Page<GetInTouch> pageResult = getInTouchRepository.findAll(pageable);
+        Page<GetInTouch> pageResult = getInTouchRepository.findGetInTouchByEmail(email,pageable);
         return buildPaginateDTO(pageResult);
     }
 
