@@ -25,7 +25,6 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment,String> {
 
     List<Enrollment> findAllByStudentPropertyIdAndCoursePropertyId(String studentId, String courseId);
     List<Enrollment> findAllByStudentPropertyId(String studentId);
-    Optional<Enrollment> findByStudentPropertyIdAndCoursePropertyId(String studentId, String courseId);
 
     @Query("""
     SELECT e FROM Enrollment e
