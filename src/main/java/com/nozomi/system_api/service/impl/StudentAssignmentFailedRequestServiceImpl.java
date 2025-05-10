@@ -1,10 +1,9 @@
 package com.nozomi.system_api.service.impl;
 
+import com.nozomi.system_api.dto.response.ResponseFailedRequestCustomDTO;
 import com.nozomi.system_api.dto.response.ResponseStudentAssignmentFailedRequestDTO;
-import com.nozomi.system_api.entity.LessonAssignment;
-import com.nozomi.system_api.entity.StudentAssignmentFailedRequest;
-import com.nozomi.system_api.entity.StudentHasAssignment;
-import com.nozomi.system_api.entity.StudentHasAssignmentStatusTracker;
+import com.nozomi.system_api.dto.response.paginate.PaginatedFailedRequestsDTO;
+import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.entity.enums.StudentHasAssignmentMarksTypes;
 import com.nozomi.system_api.exception.DuplicateEntryException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
@@ -12,11 +11,14 @@ import com.nozomi.system_api.exception.InvalidAccessException;
 import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.StudentAssignmentFailedRequestService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +26,9 @@ public class StudentAssignmentFailedRequestServiceImpl implements StudentAssignm
     private final StudentAssignmentFailedRequestRepository studentAssignmentFailedRequestRepository;
     private final StudentHasAssignmentRepository studentHasAssignmentRepository;
     private final StudentHasAssignmentStatusTrackerRepository studentHasAssignmentStatusTrackerRepository;
+    private final EnrollmentRepository enrollmentRepository;
+    private final StudentRepository studentRepository;
+    private final LessonAssignmentRepository lessonAssignmentRepository;
 
     @Override
     public void createRequest(String studentId, String assignmentId) {
@@ -31,9 +36,11 @@ public class StudentAssignmentFailedRequestServiceImpl implements StudentAssignm
         if (assignmentId.isEmpty()) throw new EntryNotFoundException("Assignment id not found");
 
         Optional<StudentHasAssignmentStatusTracker> selectedTracker = studentHasAssignmentStatusTrackerRepository.findByStudentAssignmentIdStudentIdAndStudentAssignmentIdAssignmentId(studentId, assignmentId);
-        if (selectedTracker.isEmpty()) throw new EntryNotFoundException("Student assignment tracker not found or you did not do this assignment yet");
+        if (selectedTracker.isEmpty())
+            throw new EntryNotFoundException("Student assignment tracker not found or you did not do this assignment yet");
 
-        if (selectedTracker.get().getIsRepeatedAccepted()) throw new EntryNotFoundException("You are eligible to repeat this assignment, so do it first. In this time you cannot request for another repeat");
+        if (selectedTracker.get().getIsRepeatedAccepted())
+            throw new EntryNotFoundException("You are eligible to repeat this assignment, so do it first. In this time you cannot request for another repeat");
 
         Optional<StudentHasAssignment> selectedStudentAssignment = studentHasAssignmentRepository.findFirstByStudentPropertyIdAndAssignmentPropertyIdOrderByCreatedAtDesc(studentId, assignmentId);
         if (selectedStudentAssignment.isEmpty()) throw new EntryNotFoundException("You did not do this assignment yet");
@@ -41,8 +48,9 @@ public class StudentAssignmentFailedRequestServiceImpl implements StudentAssignm
             throw new InvalidAccessException("You Did not failed this exam, so you cannot request for repeat");
 
         Optional<StudentAssignmentFailedRequest> selectedStudentAssignmentFailed = studentAssignmentFailedRequestRepository.findFirstByStudentPropertyIdAndLessonAssignmentPropertyIdOrderByCreatedAtDesc(studentId, assignmentId);
-        if (selectedStudentAssignmentFailed.isPresent()){
-            if (!selectedStudentAssignmentFailed.get().getIsRequestAccepted()) throw new DuplicateEntryException("You requested earlier, so please wait for accept it");
+        if (selectedStudentAssignmentFailed.isPresent()) {
+            if (!selectedStudentAssignmentFailed.get().getIsRequestAccepted())
+                throw new DuplicateEntryException("You requested earlier, so please wait for accept it");
         }
 
         studentAssignmentFailedRequestRepository.save(
@@ -65,10 +73,11 @@ public class StudentAssignmentFailedRequestServiceImpl implements StudentAssignm
 
         Optional<StudentHasAssignmentStatusTracker> selectedStudentAssignmentTracker = studentHasAssignmentStatusTrackerRepository.findByStudentAssignmentIdStudentIdAndStudentAssignmentIdAssignmentId
                 (selectedRequest.get().getStudent().getPropertyId(), selectedRequest.get().getLessonAssignment().getPropertyId());
-        if (selectedStudentAssignmentTracker.isEmpty()) throw new EntryNotFoundException("Student assignment tracker not found");
+        if (selectedStudentAssignmentTracker.isEmpty())
+            throw new EntryNotFoundException("Student assignment tracker not found");
 
         selectedStudentAssignmentTracker.get().setIsRepeatedAccepted(true);
-        selectedStudentAssignmentTracker.get().setAttemps(selectedStudentAssignmentTracker.get().getAttemps()+1);
+        selectedStudentAssignmentTracker.get().setAttemps(selectedStudentAssignmentTracker.get().getAttemps() + 1);
         studentHasAssignmentStatusTrackerRepository.save(selectedStudentAssignmentTracker.get());
 
         selectedRequest.get().setIsRequestAccepted(Boolean.TRUE);
@@ -76,8 +85,28 @@ public class StudentAssignmentFailedRequestServiceImpl implements StudentAssignm
     }
 
     @Override
+    public PaginatedFailedRequestsDTO findAllRequestsByCourseAndIntake(String course, String intake, String searchText, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<ResponseFailedRequestCustomDTO> resultPage =
+                enrollmentRepository.findFailedRequestsFlexible(
+                        (course == null || course.isBlank()) ? null : course,
+                        (intake == null || intake.isBlank()) ? null : intake,
+                        (searchText == null || searchText.isBlank()) ? null : searchText,
+                        pageable
+                );
+
+        return PaginatedFailedRequestsDTO.builder()
+                .count(resultPage.getTotalElements())
+                .dataList(resultPage.getContent())
+                .build();
+    }
+
+
+    @Override
     public ResponseStudentAssignmentFailedRequestDTO findByStudentAndAssignmentIds(String studentId, String assignmentId) {
-        if (studentId.isEmpty() || assignmentId.isEmpty()) throw new EntryNotFoundException("Student id or assignment id not found");
+        if (studentId.isEmpty() || assignmentId.isEmpty())
+            throw new EntryNotFoundException("Student id or assignment id not found");
 
         Optional<StudentAssignmentFailedRequest> selectedData = studentAssignmentFailedRequestRepository.findFirstByStudentPropertyIdAndLessonAssignmentPropertyIdOrderByCreatedAtDesc(studentId, assignmentId);
         if (selectedData.isEmpty()) {

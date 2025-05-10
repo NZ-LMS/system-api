@@ -93,6 +93,22 @@ public class LessonAssignmentController {
         );
     }
 
+    @GetMapping("/get-by-student-id-and-course-id")
+    public ResponseEntity<StandardResponseDTO> getIntakeIdByCourseAndStudentIds(
+            @RequestParam String studentId,
+            @RequestParam String courseId
+    ){
+        String id = lessonAssignmentService.getIntakeIdByCourseAndStudentIds(courseId, studentId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200,
+                        "Intake id found",
+                        id
+                ),
+                HttpStatus.OK
+        );
+    }
+
     @GetMapping("/{assignmentId}")
     public ResponseEntity<StandardResponseDTO> findByAssignmentId(
             @PathVariable String assignmentId
