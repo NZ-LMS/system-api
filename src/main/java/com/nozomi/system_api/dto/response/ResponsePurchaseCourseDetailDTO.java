@@ -1,0 +1,18 @@
+package com.nozomi.system_api.dto.response;
+
+import lombok.*;
+
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ResponsePurchaseCourseDetailDTO {
+
+    private String courseName;
+    private String courseThumbnail;
+    private String courseLevel;
+    private double price;
+
+
+}

@@ -84,6 +84,14 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     }
 
     @Override
+    public List<ResponsePurchaseDetailDTO> getEnrollmentPurchaseDetails(String enrollmentId) {
+        Enrollment enrollment = enrollmentRepo.findById(enrollmentId).orElseThrow(() -> new EntryNotFoundException("Enrollment detail Not Found"));
+
+
+        return List.of();
+    }
+
+    @Override
     public ResponseStudentCourseEnrollmentEligibilityDTO checkEnrollmentEligibility(String intakeId, String studentId) {
 
         Intake selectedIntake = intakeRepository.findById(intakeId).orElseThrow(() -> new EntryNotFoundException("Intake Id Not Found"));

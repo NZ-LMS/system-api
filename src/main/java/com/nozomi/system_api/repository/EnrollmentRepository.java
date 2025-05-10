@@ -99,4 +99,7 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment,String> {
             "SELECT e FROM Enrollment e WHERE e.student.propertyId = :studentId AND e.intake.propertyId = :intakeId"
     )
     Optional<Enrollment> getEnrollmentByStudentAndIntake(String studentId, String intakeId);
+
+    Optional<Enrollment> findByStudentPropertyIdAndCoursePropertyId(String studentId, String courseId);
+
 }
