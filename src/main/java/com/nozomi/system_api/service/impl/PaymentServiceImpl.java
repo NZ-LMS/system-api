@@ -254,6 +254,10 @@ public class PaymentServiceImpl implements PaymentService {
         String intake = payload.get("custom_2");
         String receivedHash = payload.get("md5sig");
 
+        String cardHolderName = payload.get("card_holder_name");
+        String cardNo = payload.get("card_no");
+        String cardExpiry = payload.get("card_expiry");
+
         String merchantId = payload.get("merchant_id");
         String currency = payload.get("payhere_currency");
 
@@ -296,6 +300,12 @@ public class PaymentServiceImpl implements PaymentService {
         }
 
         selectedPayment.get().setPayHerePaymentId(payhereRefId);
+        selectedPayment.get().setCardHolderName(cardHolderName);
+        selectedPayment.get().setCardNumber(cardNo);
+        selectedPayment.get().setCurrency(currency);
+        selectedPayment.get().setMethod(method);
+        selectedPayment.get().setExpiryDate(cardExpiry);
+
         Payment updatedPayment = paymentRepository.save(selectedPayment.get());
 
         if (updatedPayment.getStatus() == PaymentStatus.SUCCESS) {
