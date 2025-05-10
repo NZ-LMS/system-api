@@ -1,6 +1,7 @@
 package com.nozomi.system_api.api;
 
 import com.nozomi.system_api.dto.response.ResponseStudentAssignmentFailedRequestDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginatedFailedRequestsDTO;
 import com.nozomi.system_api.service.StudentAssignmentFailedRequestService;
 import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
@@ -57,6 +58,25 @@ public class StudentAssignmentFailedRequestController {
                         200,
                         "Student request data found",
                         data
+                ),
+                HttpStatus.OK
+        );
+    }
+
+    @GetMapping("/get-all-requests-by-course-and-intake")
+    public ResponseEntity<StandardResponseDTO> getFailedRequestsByCourseIdAndIntakeId(
+            @RequestParam(required = false) String courseId,
+            @RequestParam(required = false) String intakeId,
+            @RequestParam String searchText,
+            @RequestParam int page,
+            @RequestParam int size
+    ){
+        PaginatedFailedRequestsDTO allData = studentAssignmentFailedRequestService.findAllRequestsByCourseAndIntake(courseId, intakeId, searchText, page, size);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200,
+                        "Requests Found",
+                        allData
                 ),
                 HttpStatus.OK
         );
