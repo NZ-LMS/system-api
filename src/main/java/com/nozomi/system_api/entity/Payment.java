@@ -34,6 +34,16 @@ public class Payment {
 
     private int installmentNumber;
 
+    private String cardHolderName;
+
+    private String cardNumber;
+
+    private String expiryDate;
+
+    private String currency;
+
+    private String method;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "intake_id", referencedColumnName = "property_id")
     private Intake intake;
