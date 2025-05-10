@@ -21,4 +21,5 @@ public interface AssignmentQuestionTempService {
     void changeAnswerSelectState(String answerId);
     void changeAssignmentQuestionMarks(String questionId, Double marks);
     void deleteTempLessonAssignment(String assignmentTempId);
+    void changeBookmarkStatus(String assignmentTempQuestionId);
 }

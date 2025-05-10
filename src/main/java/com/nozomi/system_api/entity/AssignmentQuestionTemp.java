@@ -34,6 +34,9 @@ public class AssignmentQuestionTemp {
     @Column(name = "marks")
     private Double marks;
 
+    @Column(name = "isBookmark",columnDefinition = "TINYINT",nullable = false)
+    private Boolean isBookmark;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "filled",nullable = false)
     private LessonAssignmentTempDidTypes filled;
