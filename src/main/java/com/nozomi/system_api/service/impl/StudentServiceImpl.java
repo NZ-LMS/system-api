@@ -151,10 +151,14 @@ public class StudentServiceImpl implements StudentService {
                 .email(student.getEmail())
                 .displayName(student.getDisplayName())
                 .nic(student.getNic())
+                .firstName(student.getFirstName())
+                .lastName(student.getLastName())
                 .gender(student.getGender())
                 .userId(student.getApplicationUser().getUserId())
                 .dob(student.getDob())
                 .address(student.getAddress())
+                .city(student.getCity())
+                .country(student.getCountry())
                 .applicationUser(mapToResponseApplicationUserDTO(applicationUser))
                 .build();
     }
