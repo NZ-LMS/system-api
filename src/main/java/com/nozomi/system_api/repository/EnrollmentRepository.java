@@ -1,10 +1,14 @@
 package com.nozomi.system_api.repository;
 
+import com.nozomi.system_api.dto.response.ResponseFailedRequestCustomDTO;
 import com.nozomi.system_api.entity.Enrollment;
 import com.nozomi.system_api.entity.Intake;
 import com.nozomi.system_api.entity.Student;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -21,6 +25,65 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment,String> {
 
     List<Enrollment> findAllByStudentPropertyIdAndCoursePropertyId(String studentId, String courseId);
     List<Enrollment> findAllByStudentPropertyId(String studentId);
+    Optional<Enrollment> findByStudentPropertyIdAndCoursePropertyId(String studentId, String courseId);
+
+    @Query("""
+    SELECT e FROM Enrollment e
+    WHERE e.course.propertyId = :courseId
+      AND (
+        LOWER(e.student.firstName) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+        LOWER(e.student.lastName) LIKE LOWER(CONCAT('%', :searchText, '%'))
+      )
+""")
+    Page<Enrollment> searchByCourseAndStudentName(@Param("courseId") String courseId, @Param("searchText") String searchText,Pageable pageable);
+    @Query("""
+    SELECT e FROM Enrollment e
+    WHERE e.course.propertyId = :courseId
+      AND e.intake.propertyId = :intakeId
+      AND (
+        LOWER(e.student.firstName) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+        LOWER(e.student.lastName) LIKE LOWER(CONCAT('%', :searchText, '%'))
+      )
+      
+""")
+    Page<Enrollment> searchByCourseIntakeAndStudentName(
+            @Param("courseId") String courseId,
+            @Param("intakeId") String intakeId,
+            @Param("searchText") String searchText,
+            Pageable pageable
+    );
+
+
+    @Query("""
+    SELECT new com.nozomi.system_api.dto.response.ResponseFailedRequestCustomDTO(
+        r.propertyId,
+        CONCAT(s.firstName, ' ', s.lastName),
+        s.email,
+        a.title,
+        r.isRequestAccepted
+    )
+    FROM StudentAssignmentFailedRequest r
+    JOIN r.student s
+    JOIN Enrollment e ON e.student.propertyId = s.propertyId
+    JOIN LessonAssignment a ON a.propertyId = r.lessonAssignment.propertyId
+    WHERE r.isRequestAccepted = false
+      AND (:courseId IS NULL OR :courseId = '' OR e.course.propertyId = :courseId)
+      AND (:intakeId IS NULL OR e.intake.propertyId = :intakeId)
+      AND (
+          :searchText IS NULL OR :searchText = '' OR
+          LOWER(s.firstName) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+          LOWER(s.lastName) LIKE LOWER(CONCAT('%', :searchText, '%'))
+      )
+""")
+    Page<ResponseFailedRequestCustomDTO> findFailedRequestsFlexible(
+            @Param("courseId") String courseId,
+            @Param("intakeId") String intakeId,
+            @Param("searchText") String searchText,
+            Pageable pageable
+    );
+
+
+
 
     List<Enrollment> findAllByStudentPropertyIdAndCourseNameContainingIgnoreCase(String studentId, String searchText);
 

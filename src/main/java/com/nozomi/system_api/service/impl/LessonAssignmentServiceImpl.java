@@ -27,6 +27,7 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
     private final LessonAssignmentRepository lessonAssignmentRepo;
     private final CourseStageContentRepository courseStageContentRepository;
     private final IntakeRepository intakeRepository;
+    private final EnrollmentRepository enrollmentRepository;
 
     @Override
     public String createAssignment(RequestLessonAssignmentDTO dto, String lessonId, String intakeId) {
@@ -129,6 +130,18 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
                 .statusType(selectedAssignment.get().getStatusType())
                 .build();
     }
+
+    @Override
+    public String getIntakeIdByCourseAndStudentIds(String courseId, String studentId) {
+        if (courseId.isEmpty()) throw new EntryNotFoundException("course if not found");
+        if (studentId.isEmpty()) throw new EntryNotFoundException("Student id not found");
+
+        Optional<Enrollment> selectedData = enrollmentRepository.findByStudentPropertyIdAndCoursePropertyId(studentId, courseId);
+        if (selectedData.isEmpty()) throw new EntryNotFoundException("Enrollment data not found");
+
+        return selectedData.get().getIntake().getPropertyId();
+    }
+
     @Override
     public PaginatedLessonAssignmentDTO getAllByLessonIdAndIntake(String lessonId,String intake, int page, int size, Boolean areOnlyActivated) {
         if (size < 1) throw new EntryNotFoundException("Page Size Must Not Be Less Than 1");

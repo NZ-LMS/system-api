@@ -148,6 +148,7 @@ public class StudentServiceImpl implements StudentService {
 
         return ResponseStudentDTO.builder()
                 .propertyId(student.getPropertyId())
+
                 .email(student.getEmail() == null ? "" : student.getEmail())
                 .firstName(student.getFirstName() == null ? "" : student.getFirstName())
                 .lastName(student.getLastName() == null ? "" : student.getLastName())
