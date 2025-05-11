@@ -32,9 +32,9 @@ public class StudentController {
 
     @GetMapping("/search")
     public ResponseEntity<StandardResponseDTO> searchStudents(
-            @RequestParam(required = false) String searchText,
-            @RequestParam(required = false) String courseId,
-            @RequestParam(required = false) String intakeId,
+            @RequestParam(defaultValue = "") String searchText,
+            @RequestParam(defaultValue = "") String courseId,
+            @RequestParam(defaultValue = "") String intakeId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
