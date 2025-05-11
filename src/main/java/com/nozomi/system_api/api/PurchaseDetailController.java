@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/test/purchase-details")
+@RequestMapping("/api/v1/purchase-details")
 public class PurchaseDetailController {
 
     private final PurchaseDetailService purchaseDetailService;
