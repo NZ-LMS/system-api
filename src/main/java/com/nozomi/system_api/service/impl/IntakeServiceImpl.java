@@ -10,6 +10,7 @@ import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.entity.core.AcademicAndProfessionalBackground;
 import com.nozomi.system_api.entity.core.Address;
 import com.nozomi.system_api.entity.core.EmploymentDetails;
+import com.nozomi.system_api.entity.enums.IntakeStatus;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.InstructorService;
@@ -53,6 +54,7 @@ public class IntakeServiceImpl implements IntakeService {
                 .activeStatus(true)
                 .course(course)
                 .price(dto.getPrice())
+                .status(IntakeStatus.PENDING)
                 .build();
 
         intakeRepository.save(intake);
