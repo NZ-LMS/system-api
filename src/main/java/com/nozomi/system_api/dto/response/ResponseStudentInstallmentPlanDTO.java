@@ -20,6 +20,7 @@ public class ResponseStudentInstallmentPlanDTO {
     private BigDecimal amount;
     private Instant paidAt;
     private String orderId;
+    private boolean next;
     private PaymentStatus status;
 
 

@@ -31,6 +31,7 @@ public class StudentInstallmentPlanServiceImpl implements StudentInstallmentPlan
                                 .paidAt(studentInstallmentPlan.getPaidAt())
                                 .status(studentInstallmentPlan.getStatus())
                                 .amount(studentInstallmentPlan.getInstallment().getAmount())
+                                .next(studentInstallmentPlan.isNext())
                                 .orderId(studentInstallmentPlan.getPayment() != null ? studentInstallmentPlan.getPayment().getPropertyId() : null)
                                 .build()
                 ).toList();
