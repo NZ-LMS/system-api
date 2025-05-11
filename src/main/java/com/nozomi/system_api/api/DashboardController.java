@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/test/dashboard-details")
+@RequestMapping("/api/v1/dashboard-details")
 public class DashboardController {
 
     private final DashboardService dashboardService;
