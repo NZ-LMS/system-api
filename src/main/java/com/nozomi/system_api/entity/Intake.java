@@ -1,5 +1,6 @@
 package com.nozomi.system_api.entity;
 
+import com.nozomi.system_api.entity.enums.IntakeStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -73,4 +74,8 @@ public class Intake {
 
     @OneToMany(mappedBy = "intake",fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<StudentInstallmentPlan> studentInstallmentPlans = new HashSet<>();
+
+    @Column(name = "status")
+    @Enumerated(EnumType.STRING)
+    private IntakeStatus status;
 }

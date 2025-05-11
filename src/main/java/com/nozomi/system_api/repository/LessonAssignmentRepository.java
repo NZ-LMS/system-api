@@ -29,4 +29,23 @@ public interface LessonAssignmentRepository extends JpaRepository<LessonAssignme
     List<LessonAssignment> findByLessonAndOrderIndexGreaterThanOrderByOrderIndex(CourseStageContent courseStageContent, int orderIndexIsGreaterThan);
 
     Optional<LessonAssignment> findByPropertyIdAndStatusType(String assignmentId, LessonAssignmentStatusTypes type);
+
+
+    @Query("""
+        SELECT la
+        FROM LessonAssignment la
+        JOIN la.studentHasAssignments sha
+        JOIN la.lesson csc
+        JOIN csc.courseStage cs
+        WHERE sha.student.propertyId = :studentId
+          AND la.intake.propertyId = :intakeId
+          AND cs.courseContentType.propertyId = :courseContentTypeId
+        """)
+    List<LessonAssignment> findByStudentIdAndIntakeIdAndCourseContentType(
+            @Param("studentId") String studentId,
+            @Param("intakeId") String intakeId,
+            @Param("courseContentTypeId") String courseContentTypeId
+    );
+
+
 }
