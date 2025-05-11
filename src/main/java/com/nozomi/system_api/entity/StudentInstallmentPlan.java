@@ -30,6 +30,9 @@ public class StudentInstallmentPlan {
     @Column(name = "paid_at")
     private Instant paidAt;
 
+    @Column(name = "next",columnDefinition = "TINYINT")
+    private boolean next;
+
     @OneToOne
     @JoinColumn(name = "payment_id", referencedColumnName = "property_id")
     private Payment payment;

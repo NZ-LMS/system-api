@@ -314,9 +314,17 @@ public class PaymentServiceImpl implements PaymentService {
                 StudentInstallmentPlan installmentPlan = installmentPlanRepository.findStudentInstallmentPlanByPayment(updatedPayment.getPropertyId()).orElseThrow(() -> new EntryNotFoundException("Student installment plan not found"));
                 installmentPlan.setPaidAt(Instant.now());
                 installmentPlan.setStatus(PaymentStatus.SUCCESS);
+                installmentPlan.setNext(false);
                 installmentPlanRepository.save(installmentPlan);
+
+                StudentInstallmentPlan nextInstallment = installmentPlanRepository.findByInstallment_InstallmentNumberAndStudent_PropertyIdAndIntake_PropertyId(updatedPayment.getInstallmentNumber() + 1, student, intake).orElse(null);
+                if (nextInstallment != null) {
+                    nextInstallment.setNext(true);
+                    installmentPlanRepository.save(nextInstallment);
+                }
             }
             if (enrollmentService.createEnrollment(student,intake)) {
+                System.out.println("created");
 //                emailService.sendCourseEnrollmentSuccessEmail(
 //                        selectedStudent.getEmail(),
 //                        "Course Enrollment Successful",

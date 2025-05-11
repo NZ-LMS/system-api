@@ -26,4 +26,6 @@ public interface StudentInstallmentPlanRepository extends JpaRepository<StudentI
     List<StudentInstallmentPlan> findStudentInstallmentPlansByIntake_PropertyIdAndStudent_PropertyId(String intakePropertyId, String studentPropertyId, Sort sort);
 
     Optional<StudentInstallmentPlan> findTopByStatusOrderByPaidAtDesc(PaymentStatus status);
+
+    Optional<StudentInstallmentPlan> findByInstallment_InstallmentNumberAndStudent_PropertyIdAndIntake_PropertyId(int installmentInstallmentNumber, String studentPropertyId, String intakePropertyId);
 }
