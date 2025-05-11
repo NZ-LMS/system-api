@@ -3,9 +3,8 @@ package com.nozomi.system_api.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.Date;
+
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -31,6 +30,9 @@ public class Enrollment {
 
     @Column(name = "course_completeness", columnDefinition = "TINYINT")
     private Boolean courseCompleteness;
+
+    @Column(name = "progress")
+    private int progress;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "student_property_id", referencedColumnName = "property_id", nullable = false)
