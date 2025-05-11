@@ -6,16 +6,14 @@ import com.nozomi.system_api.dto.response.ResponsePurchaseOrderPaymentDetailDTO;
 import com.nozomi.system_api.dto.response.ResponseStudentInstallmentPlanDTO;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.exception.EntryNotFoundException;
-import com.nozomi.system_api.repository.CourseRepository;
-import com.nozomi.system_api.repository.EnrollmentRepository;
-import com.nozomi.system_api.repository.PaymentRepository;
-import com.nozomi.system_api.repository.StudentInstallmentPlanRepository;
+import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.PurchaseDetailService;
 import com.nozomi.system_api.service.StudentInstallmentPlanService;
 import com.nozomi.system_api.util.FileDataHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -25,31 +23,38 @@ public class PurchaseDetailServiceImpl implements PurchaseDetailService {
     private final EnrollmentRepository enrollmentRepository;
     private final StudentInstallmentPlanService studentInstallmentPlanService;
     private final FileDataHandler fileDataHandler;
+    private final StudentRepository studentRepository;
 
 
     @Override
-    public ResponsePurchaseDetailDTO getPurchaseDetail(String enrollmentId) {
-        Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
-                .orElseThrow(() -> new EntryNotFoundException("Enrollment not found"));
+    public List<ResponsePurchaseDetailDTO> getPurchaseDetails(String studentId) {
+        studentRepository.findById(studentId).orElseThrow(() -> new EntryNotFoundException("Student not found"));
+        List<Enrollment> enrollmentList = enrollmentRepository.findAllByStudent_PropertyId(studentId);
 
-        Course course = enrollment.getCourse();
-        Intake intake = enrollment.getIntake();
-        Student student = enrollment.getStudent();
+        List<ResponsePurchaseDetailDTO> purchaseDetailDTOS = new ArrayList<>();
 
-        // Fetch latest payment for this student & intake
-        Payment payment = intake.getPayments().stream()
-                .filter(p -> p.getStudent().getPropertyId().equals(student.getPropertyId()))
-                .findFirst()
-                .orElseThrow(() -> new EntryNotFoundException("Payment not found"));
+        for (Enrollment enrollment: enrollmentList){
+            Course course = enrollment.getCourse();
+            Intake intake = enrollment.getIntake();
+            Student student = enrollment.getStudent();
 
-        // Map to Response DTOs
-        ResponsePurchaseCourseDetailDTO courseDetailDTO = mapCourseToDTO(course, intake);
-        ResponsePurchaseOrderPaymentDetailDTO orderPaymentDetailDTO = mapPaymentToDTO(payment);
+            // Fetch latest payment for this student & intake
+            Payment payment = intake.getPayments().stream()
+                    .filter(p -> p.getStudent().getPropertyId().equals(student.getPropertyId()))
+                    .findFirst()
+                    .orElseThrow(() -> new EntryNotFoundException("Payment not found"));
 
-        return ResponsePurchaseDetailDTO.builder()
-                .courseDetailDTO(courseDetailDTO)
-                .orderPaymentDetailDTO(orderPaymentDetailDTO)
-                .build();
+            // Map to Response DTOs
+            ResponsePurchaseCourseDetailDTO courseDetailDTO = mapCourseToDTO(course, intake);
+            ResponsePurchaseOrderPaymentDetailDTO orderPaymentDetailDTO = mapPaymentToDTO(payment);
+
+            purchaseDetailDTOS.add(ResponsePurchaseDetailDTO.builder()
+                    .courseDetailDTO(courseDetailDTO)
+                    .orderPaymentDetailDTO(orderPaymentDetailDTO)
+                    .build());
+        }
+
+        return purchaseDetailDTOS;
     }
 
 
