@@ -18,6 +18,7 @@ public class ResponseAssignmentQuestionTempDTO {
     private String paragraph;
     private Long orderIndex;
     private Double marks;
+    private Boolean isBookmark;
     private LessonAssignmentTempDidTypes filled;
     private List<ResponseAssignmentSubQuestionTempDTO> assignmentSubQuestionTemps;
 }

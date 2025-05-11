@@ -11,5 +11,6 @@ import lombok.*;
 public class ResponseAssignmentQuestionTempOrderIndexDTO {
     private String propertyId;
     private int orderIndex;
+    private Boolean isBookmark;
     private LessonAssignmentTempDidTypes filled;
 }
