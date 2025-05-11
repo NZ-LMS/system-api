@@ -9,6 +9,8 @@ import lombok.*;
 @AllArgsConstructor
 public class ResponsePurchaseCourseDetailDTO {
 
+    private String intakeId;
+    private String courseId;
     private String courseName;
     private String courseThumbnail;
     private String courseLevel;
