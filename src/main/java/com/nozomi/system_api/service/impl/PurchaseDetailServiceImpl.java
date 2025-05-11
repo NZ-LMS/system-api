@@ -61,6 +61,8 @@ public class PurchaseDetailServiceImpl implements PurchaseDetailService {
 
     private ResponsePurchaseCourseDetailDTO mapCourseToDTO(Course course, Intake intake) {
         return ResponsePurchaseCourseDetailDTO.builder()
+                .courseId(course.getPropertyId())
+                .intakeId(intake.getPropertyId())
                 .courseName(course.getName())
                 .courseLevel(course.getCourseLevel().name())
                 .courseThumbnail(course.getCourseThumbnail() != null ? fileDataHandler.byteArrayToString(course.getCourseThumbnail().getResourceUrl()) : null)
