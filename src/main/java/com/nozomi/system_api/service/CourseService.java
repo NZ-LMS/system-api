@@ -17,6 +17,7 @@ public interface CourseService {
 
     int count(String searchText);
     public ResponseCourseDTO findById(String courseId);
+    public ResponseCourseDTO findByIntakeId(String intakeId);
     public List<ResponseCourseDTO> findAll(String searchText);
 
     PaginatedCourseDTO findAllCoursesByStudentId(String searchText,String studentId);
