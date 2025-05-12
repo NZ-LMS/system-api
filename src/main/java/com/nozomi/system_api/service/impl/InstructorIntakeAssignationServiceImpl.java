@@ -44,6 +44,7 @@ public class InstructorIntakeAssignationServiceImpl implements InstructorIntakeA
                 .instructor(instructor)
                 .intake(intake)
                 .activeStatus(true)
+                .progress(0)
                 .build();
 
         instructorIntakeAssignationRepository.save(assignation);
