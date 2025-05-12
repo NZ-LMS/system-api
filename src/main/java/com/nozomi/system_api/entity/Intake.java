@@ -53,13 +53,13 @@ public class Intake {
     @JoinColumn(name = "course_id", referencedColumnName = "property_id")
     private Course course;
 
-    @OneToMany(mappedBy = "intake", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "intake", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<InstructorIntakeAssignation> instructorIntakeAssignations;
 
 //    @Column(name = "is_expose_to_Client", columnDefinition = "TINYINT")
 //    private boolean isExposeToClient;
 
-    @OneToMany(mappedBy = "intake", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "intake", fetch = FetchType.EAGER, orphanRemoval = true)
     private Set<Payment> payments = new HashSet<>();
 
     @OneToMany(mappedBy = "intake", cascade = CascadeType.ALL, orphanRemoval = true)
