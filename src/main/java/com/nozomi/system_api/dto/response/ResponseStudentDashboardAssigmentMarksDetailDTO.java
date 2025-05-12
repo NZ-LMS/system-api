@@ -14,7 +14,8 @@ import java.util.ArrayList;
 public class ResponseStudentDashboardAssigmentMarksDetailDTO {
 
     private String assigmentType;
-    private ArrayList<Long> marks;
-    private ArrayList<String> name;
+    private Long marks;
+//    private ArrayList<Long> marks;
+//    private ArrayList<String> name;
 
 }

@@ -328,13 +328,13 @@ public class PaymentServiceImpl implements PaymentService {
 
                 enrollment.setCanAccessCourse(true);
                 enrollmentRepository.save(enrollment);
-                emailService.sendCourseEnrollmentSuccessEmail(
-                        selectedStudent.getEmail(),
-                        "Course Enrollment Successful",
-                        selectedIntake.getCourse().getName(),
-                        selectedIntake.getIntakeStartDate().toString(),
-                        String.valueOf(selectedIntake.getCourse().getDuration())
-                );
+//                emailService.sendCourseEnrollmentSuccessEmail(
+//                        selectedStudent.getEmail(),
+//                        "Course Enrollment Successful",
+//                        selectedIntake.getCourse().getName(),
+//                        selectedIntake.getIntakeStartDate().toString(),
+//                        String.valueOf(selectedIntake.getCourse().getDuration())
+//                );
                 return true;
             }
             if (enrollmentService.createEnrollment(student,intake)) {
