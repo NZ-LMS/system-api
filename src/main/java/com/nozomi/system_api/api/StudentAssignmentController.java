@@ -3,6 +3,7 @@ package com.nozomi.system_api.api;
 import com.nozomi.system_api.dto.request.RequestStudentHasAssignmentDTO;
 import com.nozomi.system_api.dto.request.RequestStudentHasAssignmentUpdateDTO;
 import com.nozomi.system_api.dto.response.ResponseStudentHasAssignmentDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginatedStudentHasAssignmentDTO;
 import com.nozomi.system_api.service.StudentHasAssignmentService;
 import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
@@ -58,6 +59,23 @@ public class StudentAssignmentController {
                         200,
                         "Assignment data found",
                         selectedData
+                ),
+                HttpStatus.OK
+        );
+    }
+
+    @GetMapping("/get-all-completed-assignments")
+    public ResponseEntity<StandardResponseDTO> getAllCompletedAssignmentWithStudentMarks(
+            @RequestParam String studentId,
+            @RequestParam int page,
+            @RequestParam int size
+    ){
+        PaginatedStudentHasAssignmentDTO allData = studentHasAssignmentService.getAllCompletedAssignmentWithStudentMarks(studentId, page, size);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200,
+                        "All Completed Assignments",
+                        allData
                 ),
                 HttpStatus.OK
         );

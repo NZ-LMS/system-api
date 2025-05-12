@@ -211,4 +211,19 @@ public class StudentAssignmentTempQuestionController {
                 HttpStatus.OK
         );
     }
+
+    @PatchMapping("change-bookmark/{assignmentTempQuestionId}")
+    public ResponseEntity<StandardResponseDTO> changeBookmarkStatus(
+            @PathVariable String assignmentTempQuestionId
+    ){
+        assignmentQuestionTempService.changeBookmarkStatus(assignmentTempQuestionId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        201,
+                        "Change Bookmark Status",
+                        null
+                ),
+                HttpStatus.CREATED
+        );
+    }
 }

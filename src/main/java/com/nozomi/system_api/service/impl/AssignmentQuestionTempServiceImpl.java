@@ -63,6 +63,7 @@ public class AssignmentQuestionTempServiceImpl implements AssignmentQuestionTemp
                             .assignmentQuestionRecording(item.getAssignmentQuestionRecording())
                             .paragraph(item.getParagraph())
                             .orderIndex(item.getOrderIndex())
+                            .isBookmark(Boolean.FALSE)
                             .marks(0.00)
                             .filled(item.getOrderIndex() == 1 ? LessonAssignmentTempDidTypes.CURRENT : LessonAssignmentTempDidTypes.NOT_FILLED)
                             .lessonAssignmentTemp(savedTempAssignment)
@@ -111,6 +112,7 @@ public class AssignmentQuestionTempServiceImpl implements AssignmentQuestionTemp
                 .paragraph(allData.get().getParagraph())
                 .orderIndex(allData.get().getOrderIndex())
                 .marks(allData.get().getMarks())
+                .isBookmark(allData.get().getIsBookmark())
                 .filled(allData.get().getFilled())
                 .assignmentSubQuestionTemps(convertToSubAssignmentQuestionTemp(allData.get().getAssignmentSubQuestionTemps()))
                 .build();
@@ -137,6 +139,7 @@ public class AssignmentQuestionTempServiceImpl implements AssignmentQuestionTemp
                     ResponseAssignmentQuestionTempOrderIndexDTO.builder()
                             .propertyId(item.getPropertyId())
                             .orderIndex(Math.toIntExact(item.getOrderIndex()))
+                            .isBookmark(item.getIsBookmark())
                             .filled(item.getFilled())
                             .build()
             );
@@ -239,6 +242,17 @@ public class AssignmentQuestionTempServiceImpl implements AssignmentQuestionTemp
 
         deleteTempQuestion(selectedAssignment.get().getAssignmentQuestionTemps());
         lessonAssignmentTempRepository.deleteById(selectedAssignment.get().getPropertyId());
+    }
+
+    @Override
+    public void changeBookmarkStatus(String assignmentTempQuestionId) {
+        if (assignmentTempQuestionId.isEmpty()) throw new EntryNotFoundException("Assignment temp question id not found");
+
+        Optional<AssignmentQuestionTemp> selectedData = assignmentQuestionTempRepository.findById(assignmentTempQuestionId);
+        if (selectedData.isEmpty()) throw new EntryNotFoundException("Assignment temp question not found");
+
+        selectedData.get().setIsBookmark(!selectedData.get().getIsBookmark());
+        assignmentQuestionTempRepository.save(selectedData.get());
     }
 
     private void deleteTempQuestion(List<AssignmentQuestionTemp> assignmentQuestionTemps) {
