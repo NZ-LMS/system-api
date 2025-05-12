@@ -16,8 +16,6 @@ public interface PaymentService {
     String initiateInstallmentPayment(RequestInstallmentPaymentDTO requestInstallmentPaymentDTO);
     boolean handlePaymentCallback(Map<String, String> payload);
 
-    List<MonthlyRevenue> calculateMonthlyRevenue();
-    List<YearlyRevenue> calculateYearlyRevenue();
-    BigDecimal totalRevenue();
+
 
 }

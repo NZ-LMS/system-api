@@ -323,6 +323,20 @@ public class PaymentServiceImpl implements PaymentService {
                     installmentPlanRepository.save(nextInstallment);
                 }
             }
+            if (updatedPayment.isInstallmentEnabled() && updatedPayment.getStudentInstallmentPlan().getInstallment().getInstallmentNumber() > 1){
+                Enrollment enrollment = enrollmentRepository.findByStudentPropertyIdAndCoursePropertyId(student, selectedIntake.getCourse().getPropertyId()).orElseThrow(() -> new EntryNotFoundException("Enrollment cannot found"));
+
+                enrollment.setCanAccessCourse(true);
+                enrollmentRepository.save(enrollment);
+                emailService.sendCourseEnrollmentSuccessEmail(
+                        selectedStudent.getEmail(),
+                        "Course Enrollment Successful",
+                        selectedIntake.getCourse().getName(),
+                        selectedIntake.getIntakeStartDate().toString(),
+                        String.valueOf(selectedIntake.getCourse().getDuration())
+                );
+                return true;
+            }
             if (enrollmentService.createEnrollment(student,intake)) {
                 System.out.println("created");
 //                emailService.sendCourseEnrollmentSuccessEmail(
@@ -339,20 +353,7 @@ public class PaymentServiceImpl implements PaymentService {
         return false;
     }
 
-    @Override
-    public List<MonthlyRevenue> calculateMonthlyRevenue() {
-        return paymentRepository.findMonthlyRevenue(PaymentStatus.SUCCESS.name());
-    }
 
-    @Override
-    public List<YearlyRevenue> calculateYearlyRevenue() {
-        return paymentRepository.findYearlyRevenue(PaymentStatus.SUCCESS.name());
-    }
-
-    @Override
-    public BigDecimal totalRevenue() {
-        return paymentRepository.findTotalRevenue(PaymentStatus.SUCCESS.name()).getTotalRevenue();
-    }
 
     private static String getMd5(String input) {
         try {
