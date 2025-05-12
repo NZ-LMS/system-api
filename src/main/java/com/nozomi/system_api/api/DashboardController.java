@@ -9,10 +9,11 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/dashboard-details")
+@RequestMapping("/api/v1/test/dashboard-details")
 public class DashboardController {
 
     private final DashboardService dashboardService;
+
 
     @GetMapping("/student/enrolled/list/{studentId}")
     public ResponseEntity<StandardResponseDTO> getStudentDashboardDetails(@PathVariable String studentId) {
@@ -36,6 +37,45 @@ public class DashboardController {
                                 .code(200)
                                 .message("Student dashboard details found")
                                 .data(dashboardService.getStudentDashboardDetail(studentId, intakeId))
+                                .build()
+                );
+    }
+
+    @GetMapping("/revenue/monthly/{year}")
+    public ResponseEntity<StandardResponseDTO> getMonthlyRevenue(@PathVariable String year) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Monthly revenue calculated")
+                                .data(dashboardService.calculateMonthlyRevenue(year))
+                                .build()
+                );
+    }
+
+    @GetMapping("/revenue/yearly")
+    public ResponseEntity<StandardResponseDTO> getYearlyRevenue(){
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Yearly revenue calculated")
+                                .data(dashboardService.calculateYearlyRevenue())
+                                .build()
+                );
+    }
+
+    @GetMapping("/revenue/total")
+    public ResponseEntity<StandardResponseDTO> getTotalRevenue(){
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Total revenue calculated")
+                                .data(dashboardService.totalRevenue())
                                 .build()
                 );
     }
