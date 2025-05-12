@@ -4,6 +4,8 @@ import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.converters.AssignmentMarksStats;
 import com.nozomi.system_api.dto.response.converters.MonthlyRevenue;
 import com.nozomi.system_api.dto.response.converters.YearlyRevenue;
+import com.nozomi.system_api.dto.response.util.AssignmentMarksStatsResponse;
+import com.nozomi.system_api.dto.response.util.EmptyAssignmentMarksStats;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.entity.enums.PaymentStatus;
 import com.nozomi.system_api.entity.enums.Specialization;
@@ -124,7 +126,29 @@ public class DashboardServiceImpl implements DashboardService {
     @Override
     public ResponseInstructorDashboardDetailDTO getInstructorDashboardDetail(String instructorId, String intakeId) {
         Instructor instructor = instructorRepository.findById(instructorId).orElseThrow(() -> new EntryNotFoundException("Instructor not found"));
-        Intake intake = intakeRepository.findById(intakeId).orElseThrow(() -> new EntryNotFoundException("Intake not found"));
+
+        Intake intake = null;
+
+        if (intakeId.isEmpty()) {
+            Optional<InstructorIntakeAssignation> latestAssignation = instructorIntakeAssignationRepository.findTopByInstructor_PropertyIdOrderByCreatedDateDesc(instructorId);
+            intake = latestAssignation.map(InstructorIntakeAssignation::getIntake).orElse(null);
+
+        }else {
+            intake = intakeRepository.findById(intakeId).orElseThrow(() -> new EntryNotFoundException("Intake not found"));
+        }
+
+        if (intake == null){
+            ResponseInstructorDashboardDetailDTO.builder()
+                    .assigmentMarksDetailList(List.of())
+                    .statCards(ResponseInstructorDashboardStatCardDetailDTO.builder()
+                            .assignCoursesCount(0)
+                            .progress(0)
+                            .stagesCount(0)
+                            .assigmentCount(0)
+                            .build())
+                    .build();
+        }
+
         InstructorIntakeAssignation assignations = instructorIntakeAssignationRepository.findInstructorIntakeAssignationByInstructorAndIntake(instructor, intake).orElseThrow(() -> new EntryNotFoundException("Intake assignment not found"));
 
         return ResponseInstructorDashboardDetailDTO.builder()
@@ -242,13 +266,15 @@ public class DashboardServiceImpl implements DashboardService {
             ArrayList<Long> marks = new ArrayList<>();
             ArrayList<String> name = new ArrayList<>();
 
-            AssignmentMarksStats assignmentMarksStatsByFilters = studentHasAssignmentRepository.getAssignmentMarksStatsByFilters(intake, specialization, StudentHasAssignmentTypes.COMPLETED);
-
+            AssignmentMarksStats projection  = studentHasAssignmentRepository.getAssignmentMarksStatsByFilters(intake, specialization, StudentHasAssignmentTypes.COMPLETED);
+            AssignmentMarksStatsResponse response = new AssignmentMarksStatsResponse(
+                    projection != null ? projection : new EmptyAssignmentMarksStats()
+            );
 
            assigmentMarksDetailDTOList.add(
                    ResponseInstructorDashboardAverageAssigmentMarksDetailDTO.builder()
                    .assigmentType(specialization.getType())
-                   .marks(assignmentMarksStatsByFilters)
+                   .marks(response)
                    .build()
            );
         }
