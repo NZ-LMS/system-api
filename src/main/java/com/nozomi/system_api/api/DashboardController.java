@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/dashboard-details")
+@RequestMapping("/api/v1/test/dashboard-details")
 public class DashboardController {
 
     private final DashboardService dashboardService;
@@ -76,6 +76,19 @@ public class DashboardController {
                                 .code(200)
                                 .message("Total revenue calculated")
                                 .data(dashboardService.totalRevenue())
+                                .build()
+                );
+    }
+
+    @GetMapping("/admin")
+    public ResponseEntity<StandardResponseDTO> getAdminDashboardDetails() {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Admin dashboard details found")
+                                .data(dashboardService.getAdminDashboardStatCardDetails())
                                 .build()
                 );
     }
