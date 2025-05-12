@@ -80,6 +80,19 @@ public class DashboardController {
                 );
     }
 
+    @GetMapping("/admin")
+    public ResponseEntity<StandardResponseDTO> getAdminDashboardDetails() {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Admin dashboard details found")
+                                .data(dashboardService.getAdminDashboardStatCardDetails())
+                                .build()
+                );
+    }
+
     @GetMapping("/instructor/assignation/list/{instructorId}")
     public ResponseEntity<StandardResponseDTO> getInstructorAssignedIntakeDetails(@PathVariable String instructorId) {
         return ResponseEntity
