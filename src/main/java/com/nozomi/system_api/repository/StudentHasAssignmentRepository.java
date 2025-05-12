@@ -5,6 +5,8 @@ import com.nozomi.system_api.entity.CourseContentType;
 import com.nozomi.system_api.entity.Intake;
 import com.nozomi.system_api.entity.StudentHasAssignment;
 import com.nozomi.system_api.entity.enums.StudentHasAssignmentTypes;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,6 +19,7 @@ import java.util.Optional;
 public interface StudentHasAssignmentRepository extends JpaRepository<StudentHasAssignment,String> {
     Optional<StudentHasAssignment> findFirstByStudentPropertyIdAndAssignmentPropertyIdOrderByCreatedAtDesc(String studentId, String assignmentId);
 
+  
     List<StudentHasAssignment> findStudentHasAssignmentsByAssignment_IntakeAndAssignment_Lesson_CourseStage_CourseContentTypeAndStatusType(Intake assignmentIntake, CourseContentType assignmentLessonCourseStageCourseContentType, StudentHasAssignmentTypes statusType);
 
 
@@ -37,5 +40,8 @@ public interface StudentHasAssignmentRepository extends JpaRepository<StudentHas
             @Param("statusType") StudentHasAssignmentTypes statusType
     );
 
+
+
+    Page<StudentHasAssignment> findAllByStudentPropertyIdAndStatusTypeOrderByUpdateAtDesc(String studentId, StudentHasAssignmentTypes type, Pageable pageable);
 
 }

@@ -2,7 +2,10 @@ package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.dto.request.RequestStudentHasAssignmentDTO;
 import com.nozomi.system_api.dto.request.RequestStudentHasAssignmentUpdateDTO;
+import com.nozomi.system_api.dto.response.ResponseLessonAssignmentDTO;
+import com.nozomi.system_api.dto.response.ResponseStudentHasAssignmentCustomDTO;
 import com.nozomi.system_api.dto.response.ResponseStudentHasAssignmentDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginatedStudentHasAssignmentDTO;
 import com.nozomi.system_api.entity.LessonAssignment;
 import com.nozomi.system_api.entity.Student;
 import com.nozomi.system_api.entity.StudentHasAssignment;
@@ -18,9 +21,14 @@ import com.nozomi.system_api.repository.StudentHasAssignmentStatusTrackerReposit
 import com.nozomi.system_api.repository.StudentRepository;
 import com.nozomi.system_api.service.StudentHasAssignmentService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -127,6 +135,54 @@ public class StudentHasAssignmentServiceImpl implements StudentHasAssignmentServ
                 )
                 .build();
 
+    }
+
+    @Override
+    public PaginatedStudentHasAssignmentDTO getAllCompletedAssignmentWithStudentMarks(String studentId, int page, int size) {
+        if (studentId.isEmpty()) throw new EntryNotFoundException("Student id not found");
+
+        Pageable pageable = PageRequest.of(page,size);
+
+        Page<StudentHasAssignment> allData = studentHasAssignmentRepository.findAllByStudentPropertyIdAndStatusTypeOrderByUpdateAtDesc(studentId, StudentHasAssignmentTypes.COMPLETED, pageable);
+
+        return PaginatedStudentHasAssignmentDTO.builder()
+                .count(allData.getTotalElements())
+                .dataList(convertToStudentHasAssignmentDTOs(allData))
+                .build();
+    }
+
+    private List<ResponseStudentHasAssignmentCustomDTO> convertToStudentHasAssignmentDTOs(Page<StudentHasAssignment> allData) {
+        List<ResponseStudentHasAssignmentCustomDTO> list = new ArrayList<>();
+        allData.forEach(item->{
+            list.add(
+                    ResponseStudentHasAssignmentCustomDTO.builder()
+                            .propertyId(item.getPropertyId())
+                            .assignment(convertToAssignmentDTO(item.getAssignment()))
+                            .createdAt(item.getCreatedAt())
+                            .updateAt(item.getUpdateAt())
+                            .passValue(item.getPassValue())
+                            .marksType(item.getMarksType())
+                            .statusType(item.getStatusType())
+                            .fullMarks(item.getFullMarks())
+                            .build()
+            );
+        });
+        return list;
+    }
+
+    private ResponseLessonAssignmentDTO convertToAssignmentDTO(LessonAssignment assignment) {
+        return ResponseLessonAssignmentDTO.builder()
+                .propertyId(assignment.getPropertyId())
+                .title(assignment.getTitle())
+                .description(assignment.getDescription())
+                .time(assignment.getTime())
+                .passValue(assignment.getPassValue())
+                .backwardAvailable(assignment.getBackwardAvailable())
+                .halfMarksForMultipleAnswers(assignment.getHalfMarksForMultipleAnswers())
+                .orderIndex(assignment.getOrderIndex())
+                .finalAssignment(assignment.getFinalAssignment())
+                .statusType(assignment.getStatusType())
+                .build();
     }
 
     private void changeStatus(String studentHasAssignmentId) {
