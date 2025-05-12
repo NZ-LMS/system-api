@@ -43,6 +43,19 @@ public class CourseController {
                 );
     }
 
+    @GetMapping("/by-intake/visitor/view/{intakeId}")
+    public ResponseEntity<StandardResponseDTO> getAllCoursesByIntakeIdClientExpose(@PathVariable String intakeId) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Courses found")
+                                .data(courseService.findByIntakeId(intakeId))
+                                .build()
+                );
+    }
+
     @GetMapping("/{courseId}")
     public ResponseEntity<StandardResponseDTO> getCourseById(@PathVariable String courseId) {
         return ResponseEntity

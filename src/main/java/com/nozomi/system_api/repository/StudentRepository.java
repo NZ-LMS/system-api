@@ -30,10 +30,19 @@ public interface StudentRepository extends JpaRepository<Student, String> {
             LEFT JOIN e.course c
             LEFT JOIN e.intake i
             WHERE
-            (:searchText IS NULL OR LOWER(s.email) LIKE LOWER(CONCAT('%', :searchText, '%')) 
-                                OR LOWER(s.applicationUser.fullName) LIKE LOWER(CONCAT('%', :searchText, '%')))
-            AND (:courseId IS NULL OR c.propertyId = :courseId)
-            AND (:intakeId IS NULL OR i.propertyId = :intakeId)
+            (
+                (:searchText = '' OR :searchText IS NULL)
+                OR LOWER(s.email) LIKE LOWER(CONCAT('%', :searchText, '%'))
+                OR LOWER(s.applicationUser.fullName) LIKE LOWER(CONCAT('%', :searchText, '%'))
+            )
+            AND (
+                (:courseId = '' OR :courseId IS NULL)
+                OR c.propertyId = :courseId
+            )
+            AND (
+                (:courseId = '' OR :courseId IS NULL OR :intakeId = '' OR :intakeId IS NULL)
+                OR i.propertyId = :intakeId
+            )
             """
     )
     Page<Student> searchStudentsWithFilters(
@@ -42,6 +51,7 @@ public interface StudentRepository extends JpaRepository<Student, String> {
             @Param("intakeId") String intakeId,
             Pageable pageable
     );
+
 
 
 

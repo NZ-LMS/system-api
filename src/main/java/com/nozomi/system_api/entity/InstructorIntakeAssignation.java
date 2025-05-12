@@ -30,5 +30,8 @@ public class InstructorIntakeAssignation {
     @Column(name = "active_status", nullable = false, columnDefinition = "TINYINT")
     private Boolean activeStatus;
 
+    @Column(name = "progress")
+    private double progress;
+
 
 }

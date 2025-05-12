@@ -20,13 +20,13 @@ public interface PaymentRepository extends JpaRepository<Payment, String> {
                     MONTH(p.paid_at) AS month,
                     SUM(p.amount) AS totalRevenue
                 FROM payment p
-                WHERE p.status = :status
+                WHERE p.status = :status AND YEAR(p.paid_at) = :byYear
                 GROUP BY YEAR(p.paid_at), MONTH(p.paid_at)
                 ORDER BY year DESC, month DESC
             """,
             nativeQuery = true
     )
-    List<MonthlyRevenue> findMonthlyRevenue(@Param("status") String status);
+    List<MonthlyRevenue> findMonthlyRevenue(@Param("status") String status, @Param("byYear") int byYear);
 
     // Yearly revenue
     @Query(

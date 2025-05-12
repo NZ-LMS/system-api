@@ -59,42 +59,5 @@ public class PaymentController {
                 );
     }
 
-    @GetMapping("/revenue/monthly")
-    public ResponseEntity<StandardResponseDTO> getMonthlyRevenue(){
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(
-                        StandardResponseDTO.builder()
-                                .code(200)
-                                .message("Monthly revenue calculated")
-                                .data(paymentService.calculateMonthlyRevenue())
-                                .build()
-                );
-    }
 
-    @GetMapping("/revenue/yearly")
-    public ResponseEntity<StandardResponseDTO> getYearlyRevenue(){
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(
-                        StandardResponseDTO.builder()
-                                .code(200)
-                                .message("Yearly revenue calculated")
-                                .data(paymentService.calculateYearlyRevenue())
-                                .build()
-                );
-    }
-
-    @GetMapping("/revenue/total")
-    public ResponseEntity<StandardResponseDTO> getTotalRevenue(){
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(
-                        StandardResponseDTO.builder()
-                                .code(200)
-                                .message("Total revenue calculated")
-                                .data(paymentService.totalRevenue())
-                                .build()
-                );
-    }
 }

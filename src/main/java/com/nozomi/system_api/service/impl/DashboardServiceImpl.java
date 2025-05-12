@@ -1,21 +1,25 @@
 package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.dto.response.*;
+import com.nozomi.system_api.dto.response.converters.AssignmentMarksStats;
+import com.nozomi.system_api.dto.response.converters.MonthlyRevenue;
+import com.nozomi.system_api.dto.response.converters.YearlyRevenue;
 import com.nozomi.system_api.entity.*;
+import com.nozomi.system_api.entity.enums.PaymentStatus;
 import com.nozomi.system_api.entity.enums.Specialization;
 import com.nozomi.system_api.entity.enums.StudentHasAssignmentMarksTypes;
+import com.nozomi.system_api.entity.enums.StudentHasAssignmentTypes;
 import com.nozomi.system_api.exception.EntryNotFoundException;
-import com.nozomi.system_api.repository.EnrollmentRepository;
-import com.nozomi.system_api.repository.IntakeRepository;
-import com.nozomi.system_api.repository.LessonAssignmentRepository;
-import com.nozomi.system_api.repository.StudentRepository;
+import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.DashboardService;
 import com.nozomi.system_api.service.EnrollmentService;
+import com.nozomi.system_api.service.PaymentService;
 import com.nozomi.system_api.util.FileDataHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -27,9 +31,16 @@ public class DashboardServiceImpl implements DashboardService {
 
     private final EnrollmentRepository enrollmentRepository;
     private final StudentRepository studentRepository;
+    private final InstructorRepository instructorRepository;
     private final IntakeRepository intakeRepository;
     private final LessonAssignmentRepository lessonAssignmentRepository;
     private final FileDataHandler fileDataHandler;
+    private final PaymentRepository paymentRepository;
+    private final InstructorIntakeAssignationRepository instructorIntakeAssignationRepository;
+    private final StudentHasAssignmentRepository studentHasAssignmentRepository;
+    private final CourseContentTypeRepository courseContentTypeRepository;
+
+
 
     @Override
     public List<ResponseStudentDashboardViewEnrolledCourseDTO> getStudentEnrolledCourses(String studentId) {
@@ -89,25 +100,72 @@ public class DashboardServiceImpl implements DashboardService {
                 .build();
     }
 
+    @Override
+    public List<ResponseInstructorDashboardViewAssignedCourseDTO> getInstructorAssignedCourses(String instructorId) {
+        return instructorIntakeAssignationRepository.findAllByInstructor_PropertyId(instructorId).stream().map(assignation -> ResponseInstructorDashboardViewAssignedCourseDTO.builder()
+                .courseId(assignation.getIntake().getCourse().getPropertyId())
+                .intakeId(assignation.getIntake().getPropertyId())
+                .intakeName(assignation.getIntake().getName())
+                .courseName(assignation.getIntake().getCourse().getName())
+                .build()).toList();
+    }
+
+    @Override
+    public ResponseAdminDashboardStatCardDetailDTO getAdminDashboardStatCardDetails() {
+        return ResponseAdminDashboardStatCardDetailDTO.builder()
+                .batchCount((int) intakeRepository.count())
+                .instructorCount((int) instructorRepository.count())
+                .studentCount((int) studentRepository.count())
+                .totalRevenue(totalRevenue())
+                .build();
+    }
+
+    @Override
+    public ResponseInstructorDashboardDetailDTO getInstructorDashboardDetail(String instructorId, String intakeId) {
+        Instructor instructor = instructorRepository.findById(instructorId).orElseThrow(() -> new EntryNotFoundException("Instructor not found"));
+        Intake intake = intakeRepository.findById(intakeId).orElseThrow(() -> new EntryNotFoundException("Intake not found"));
+        InstructorIntakeAssignation assignations = instructorIntakeAssignationRepository.findInstructorIntakeAssignationByInstructorAndIntake(instructor, intake).orElseThrow(() -> new EntryNotFoundException("Intake assignment not found"));
+
+        return ResponseInstructorDashboardDetailDTO.builder()
+                .assigmentMarksDetailList(getAverageAssigmentMarksDetail(intake))
+                .statCards(getInstructorStatCardDetail(instructor,intake,assignations))
+                .build();
+    }
+
+    @Override
+    public List<MonthlyRevenue> calculateMonthlyRevenue(String year) {
+        return paymentRepository.findMonthlyRevenue(PaymentStatus.SUCCESS.name(),Integer.parseInt(year));
+    }
+
+    @Override
+    public List<YearlyRevenue> calculateYearlyRevenue() {
+        return paymentRepository.findYearlyRevenue(PaymentStatus.SUCCESS.name());
+    }
+
+    @Override
+    public BigDecimal totalRevenue() {
+        return paymentRepository.findTotalRevenue(PaymentStatus.SUCCESS.name()).getTotalRevenue();
+    }
+
 
     private List<ResponseStudentDashboardAssigmentMarksDetailDTO> getAssigmentMarksDetailList(String studentId, String intakeId) {
 
         List<ResponseStudentDashboardAssigmentMarksDetailDTO> assigmentMarksDetailDTOList = new ArrayList<>();
 
-        for (Specialization specialization: Arrays.stream(Specialization.values()).toList()){
+        for (CourseContentType specialization: courseContentTypeRepository.findAll()){
             ArrayList<Long> marks = new ArrayList<>();
             ArrayList<String> name = new ArrayList<>();
 
             if (intakeId == null){
                 assigmentMarksDetailDTOList.add(
                         ResponseStudentDashboardAssigmentMarksDetailDTO.builder()
-                                .assigmentType(specialization)
+                                .assigmentType(specialization.getType())
                                 .marks(marks)
                                 .name(name)
                                 .build()
                 );
             }else {
-                for (LessonAssignment assignment : lessonAssignmentRepository.findByStudentIdAndIntakeIdAndCourseContentType(studentId, intakeId, specialization.name())) {
+                for (LessonAssignment assignment : lessonAssignmentRepository.findByStudentIdAndIntakeIdAndCourseContentType(studentId, intakeId, specialization.getPropertyId())) {
                     List<StudentHasAssignment> studentHasPassedAssignments = assignment.getStudentHasAssignments()
                             .stream()
                             .filter(
@@ -125,7 +183,7 @@ public class DashboardServiceImpl implements DashboardService {
 
                 assigmentMarksDetailDTOList.add(
                         ResponseStudentDashboardAssigmentMarksDetailDTO.builder()
-                                .assigmentType(specialization)
+                                .assigmentType(specialization.getType())
                                 .marks(marks)
                                 .name(name)
                                 .build()
@@ -148,7 +206,7 @@ public class DashboardServiceImpl implements DashboardService {
                                         instructorIntakeAssignation -> ResponseStudentDashboardViewInstructorDetailDTO.builder()
                                                 .instructorId(instructorIntakeAssignation.getInstructor().getPropertyId())
                                                 .instructorName(instructorIntakeAssignation.getInstructor().getDisplayName())
-                                                .instructorAvatar(instructorIntakeAssignation.getInstructor().getApplicationUser() != null ? fileDataHandler.byteArrayToString(instructorIntakeAssignation.getInstructor().getApplicationUser().getApplicationUserAvatar().getResourceUrl()) : null)
+                                                .instructorAvatar(instructorIntakeAssignation.getInstructor().getApplicationUser().getApplicationUserAvatar() != null ? fileDataHandler.byteArrayToString(instructorIntakeAssignation.getInstructor().getApplicationUser().getApplicationUserAvatar().getResourceUrl()) : null)
                                                 .build()
                                 ).toList()
                 )
@@ -165,6 +223,39 @@ public class DashboardServiceImpl implements DashboardService {
                 .assigmentCount(enrollment.getCourse().getAssigmentCount())
                 .progress(enrollment.getProgress())
                 .stageCount(enrollment.getCourse().getCourseStages().size())
+                .build();
+    }
+
+    private List<ResponseInstructorDashboardAverageAssigmentMarksDetailDTO> getAverageAssigmentMarksDetail(Intake intake) {
+
+        List<ResponseInstructorDashboardAverageAssigmentMarksDetailDTO> assigmentMarksDetailDTOList = new ArrayList<>();
+
+        for (CourseContentType specialization: courseContentTypeRepository.findAll()){
+
+            ArrayList<Long> marks = new ArrayList<>();
+            ArrayList<String> name = new ArrayList<>();
+
+            AssignmentMarksStats assignmentMarksStatsByFilters = studentHasAssignmentRepository.getAssignmentMarksStatsByFilters(intake, specialization, StudentHasAssignmentTypes.COMPLETED);
+
+
+           assigmentMarksDetailDTOList.add(
+                   ResponseInstructorDashboardAverageAssigmentMarksDetailDTO.builder()
+                   .assigmentType(specialization.getType())
+                   .marks(assignmentMarksStatsByFilters)
+                   .build()
+           );
+        }
+
+        return assigmentMarksDetailDTOList;
+    }
+
+    private ResponseInstructorDashboardStatCardDetailDTO getInstructorStatCardDetail(Instructor instructor, Intake intake, InstructorIntakeAssignation assignation) {
+
+        return ResponseInstructorDashboardStatCardDetailDTO.builder()
+                .assigmentCount(assignation.getIntake().getCourse().getAssigmentCount())
+                .stagesCount(assignation.getIntake().getCourse().getCourseStages().size())
+                .progress((int) assignation.getProgress())
+                .assignCoursesCount((int) instructorIntakeAssignationRepository.countInstructorIntakeAssignationByInstructor_PropertyId(instructor.getPropertyId()))
                 .build();
     }
 

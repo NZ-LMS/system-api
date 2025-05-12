@@ -84,6 +84,16 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     }
 
     @Override
+    public void changeCourseAccessStatus(String enrollmentId) {
+        if (enrollmentId.isEmpty()) throw new EntryNotFoundException("Enrollment Id Not Found");
+
+        Enrollment selectedEnrollment = enrollmentRepo.findById(enrollmentId).orElseThrow(() -> new EntryNotFoundException("Enrollment Not Found"));
+
+        selectedEnrollment.setCanAccessCourse(!selectedEnrollment.getCanAccessCourse());
+        enrollmentRepo.save(selectedEnrollment);
+    }
+
+    @Override
     public List<ResponsePurchaseDetailDTO> getEnrollmentPurchaseDetails(String enrollmentId) {
         Enrollment enrollment = enrollmentRepo.findById(enrollmentId).orElseThrow(() -> new EntryNotFoundException("Enrollment detail Not Found"));
 

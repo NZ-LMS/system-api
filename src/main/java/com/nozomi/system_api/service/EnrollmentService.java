@@ -14,6 +14,8 @@ public interface EnrollmentService {
 
     void changeActiveStatus(String enrollmentId);
 
+    void changeCourseAccessStatus(String enrollmentId);
+
     List<ResponsePurchaseDetailDTO> getEnrollmentPurchaseDetails(String enrollmentId);
 
     ResponseStudentCourseEnrollmentEligibilityDTO checkEnrollmentEligibility(String intakeId, String studentId);
