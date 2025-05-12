@@ -107,4 +107,6 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment,String> {
     long countByStudentAndIntake(Student student, Intake intake);
 
     Optional<Enrollment> getTopByStudentOrderByCreatedDateDesc(Student student);
+
+    List<Enrollment> findEnrollmentByIntake(Intake intake);
 }
