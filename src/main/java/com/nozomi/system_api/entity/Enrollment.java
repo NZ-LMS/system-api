@@ -28,6 +28,9 @@ public class Enrollment {
     @Column(name = "is_verified", columnDefinition = "TINYINT")
     private Boolean isVerified;
 
+    @Column(name = "can_access_course", columnDefinition = "TINYINT")
+    private Boolean canAccessCourse;
+
     @Column(name = "course_completeness", columnDefinition = "TINYINT")
     private Boolean courseCompleteness;
 
