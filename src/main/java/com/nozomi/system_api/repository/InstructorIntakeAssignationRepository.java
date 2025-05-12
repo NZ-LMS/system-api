@@ -1,7 +1,9 @@
 package com.nozomi.system_api.repository;
 
+import com.nozomi.system_api.entity.Instructor;
 import com.nozomi.system_api.entity.InstructorIntakeAssignation;
 import com.nozomi.system_api.entity.InstructorIntakeAssignationKey;
+import com.nozomi.system_api.entity.Intake;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -9,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 public interface InstructorIntakeAssignationRepository extends JpaRepository<InstructorIntakeAssignation, InstructorIntakeAssignationKey> {
@@ -25,6 +28,10 @@ public interface InstructorIntakeAssignationRepository extends JpaRepository<Ins
     List<InstructorIntakeAssignation> findAllByIntakePropertyId(String intakeId);
 
     List<InstructorIntakeAssignation> findAllByInstructor_PropertyId(String instructorPropertyId);
+
+    Optional<InstructorIntakeAssignation> findInstructorIntakeAssignationByInstructorAndIntake(Instructor instructor, Intake intake);
+
+    long countInstructorIntakeAssignationByInstructor_PropertyId(String instructorPropertyId);
 
 
 }
