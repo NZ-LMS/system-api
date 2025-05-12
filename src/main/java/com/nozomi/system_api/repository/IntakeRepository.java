@@ -40,5 +40,5 @@ public interface IntakeRepository extends JpaRepository<Intake, String> {
 
     Optional<Intake> findByPropertyIdOrderByIntakeStartDateDesc(String id);
 
-    Collection<Intake> findIntakesByActiveStatus(boolean activeStatus, Sort sort);
+    List<Intake> findIntakesByActiveStatus(boolean activeStatus, Sort sort);
 }
