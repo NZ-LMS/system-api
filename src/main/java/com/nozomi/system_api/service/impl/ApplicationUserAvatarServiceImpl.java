@@ -112,10 +112,10 @@ public class ApplicationUserAvatarServiceImpl implements ApplicationUserAvatarSe
     public ResponseApplicationUserAvatarDTO findByUserId(String userId) {
 
         try {
-            ApplicationUserAvatar applicationUserAvatar = applicationUserAvatarRepository.findApplicationUserAvatarByApplicationUserUserId(userId).orElseThrow(() -> new EntryNotFoundException("User %s not found"));
+            Optional<ApplicationUserAvatar> applicationUserAvatar = applicationUserAvatarRepository.findApplicationUserAvatarByApplicationUserUserId(userId);
             return ResponseApplicationUserAvatarDTO.builder()
-                    .propertyId(applicationUserAvatar.getPropertyId())
-                    .resourceUrl(fileDataHandler.blobToString(new SerialBlob(applicationUserAvatar.getResourceUrl())))
+                    .propertyId(applicationUserAvatar.map(ApplicationUserAvatar::getPropertyId).orElse(null))
+                    .resourceUrl(applicationUserAvatar.isPresent() ? fileDataHandler.blobToString(new SerialBlob(applicationUserAvatar.get().getResourceUrl())) : null)
                     .build();
         }catch (SQLException e){
             throw new InternalServerException("Error while finding an avatar");
