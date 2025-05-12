@@ -1,11 +1,9 @@
 package com.nozomi.system_api.service.impl;
 
-import com.nozomi.system_api.api.PaymentController;
-import com.nozomi.system_api.dto.request.RequestEnrollmentDTO;
+
 import com.nozomi.system_api.dto.request.RequestInstallmentPaymentDTO;
 import com.nozomi.system_api.dto.request.RequestPaymentDTO;
-import com.nozomi.system_api.dto.response.converters.MonthlyRevenue;
-import com.nozomi.system_api.dto.response.converters.YearlyRevenue;
+
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.entity.enums.PaymentStatus;
 import com.nozomi.system_api.exception.BadRequestException;
