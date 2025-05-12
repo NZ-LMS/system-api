@@ -21,9 +21,10 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 @RequiredArgsConstructor
@@ -153,18 +154,21 @@ public class DashboardServiceImpl implements DashboardService {
         List<ResponseStudentDashboardAssigmentMarksDetailDTO> assigmentMarksDetailDTOList = new ArrayList<>();
 
         for (CourseContentType specialization: courseContentTypeRepository.findAll()){
-            ArrayList<Long> marks = new ArrayList<>();
-            ArrayList<String> name = new ArrayList<>();
+//            ArrayList<Long> marks = new ArrayList<>();
+//            ArrayList<String> name = new ArrayList<>();
 
             if (intakeId == null){
                 assigmentMarksDetailDTOList.add(
                         ResponseStudentDashboardAssigmentMarksDetailDTO.builder()
                                 .assigmentType(specialization.getType())
-                                .marks(marks)
-                                .name(name)
+                                .marks(0L)
+//                                .name(name)
                                 .build()
                 );
             }else {
+                AtomicLong total = new AtomicLong(0);
+                AtomicInteger count = new AtomicInteger(0);
+
                 for (LessonAssignment assignment : lessonAssignmentRepository.findByStudentIdAndIntakeIdAndCourseContentType(studentId, intakeId, specialization.getPropertyId())) {
                     List<StudentHasAssignment> studentHasPassedAssignments = assignment.getStudentHasAssignments()
                             .stream()
@@ -174,18 +178,21 @@ public class DashboardServiceImpl implements DashboardService {
                             ).toList();
                     studentHasPassedAssignments.forEach(
                             studentHasAssignment -> {
-                                marks.add(studentHasAssignment.getFullMarks());
-                                name.add(studentHasAssignment.getAssignment().getTitle());
+                                total.addAndGet(studentHasAssignment.getFullMarks());
+                                count.incrementAndGet();
+//                                marks.add(studentHasAssignment.getFullMarks());
+//                                name.add(studentHasAssignment.getAssignment().getTitle());
                             }
                     );
 
                 }
 
+
                 assigmentMarksDetailDTOList.add(
                         ResponseStudentDashboardAssigmentMarksDetailDTO.builder()
                                 .assigmentType(specialization.getType())
-                                .marks(marks)
-                                .name(name)
+                                .marks(count.get() == 0 ? 0L : (total.get()/count.get()) * 100)
+//                                .name(name)
                                 .build()
                 );
             }
