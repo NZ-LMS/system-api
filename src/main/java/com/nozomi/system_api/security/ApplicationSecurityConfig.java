@@ -71,6 +71,7 @@ public class ApplicationSecurityConfig{
                         .requestMatchers(HttpMethod.GET, "/api/v1/faqs").permitAll()
 //                        .requestMatchers(HttpMethod.GET, "/api/v1/courses").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/courses/latest/visitor/view").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/courses/by-intake/visitor/view/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/courses/active-program-count").denyAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/courses/change-course-status/**").denyAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/courses/{courseId}").permitAll()
