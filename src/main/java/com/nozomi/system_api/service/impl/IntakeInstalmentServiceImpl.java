@@ -3,11 +3,13 @@ package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.dto.request.RequestIntakeInstalmentDTO;
 import com.nozomi.system_api.dto.response.ResponseIntakeInstallmentDTO;
+import com.nozomi.system_api.entity.Enrollment;
 import com.nozomi.system_api.entity.Intake;
 import com.nozomi.system_api.entity.IntakeInstallment;
 import com.nozomi.system_api.exception.BadRequestException;
 import com.nozomi.system_api.exception.DuplicateEntryException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
+import com.nozomi.system_api.repository.EnrollmentRepository;
 import com.nozomi.system_api.repository.IntakeInstalmentRepository;
 import com.nozomi.system_api.repository.IntakeRepository;
 import com.nozomi.system_api.service.IntakeInstalmentService;
@@ -26,6 +28,7 @@ public class IntakeInstalmentServiceImpl implements IntakeInstalmentService {
 
     private final IntakeInstalmentRepository installmentRepo;
     private final IntakeRepository intakeRepo;
+    private final EnrollmentRepository enrollmentRepository;
 
     @Override
     public void create(List<RequestIntakeInstalmentDTO> dtos, String intakeId) {
@@ -64,6 +67,9 @@ public class IntakeInstalmentServiceImpl implements IntakeInstalmentService {
         Intake intake = intakeRepo.findById(intakeId)
                 .orElseThrow(() -> new EntryNotFoundException("Intake with ID [" + intakeId + "] not found."));
 
+        List<Enrollment> enrollmentByIntake = enrollmentRepository.findEnrollmentByIntake(intake);
+        if (!enrollmentByIntake.isEmpty()) throw new BadRequestException("Cannot update installment details. Already have enrollments for this intake");
+
         if (!intake.isInstallmentEnabled()) {
             throw new BadRequestException("Installments are not enabled for this intake.");
         }
@@ -75,18 +81,23 @@ public class IntakeInstalmentServiceImpl implements IntakeInstalmentService {
 
         validateTotalAmountDoesNotExceedIntakePrice(totalInstallmentAmount, intake.getPrice());
 
-        List<IntakeInstallment> updatedInstallments = dtos.stream().map(dto -> {
-            IntakeInstallment existing = installmentRepo.findById(dto.getInstallmentId())
-                    .orElseThrow(() -> new EntryNotFoundException("Installment with ID [" + dto.getInstallmentId() + "] not found."));
+//        List<IntakeInstallment> updatedInstallments = dtos.stream().map(dto -> {
+//            IntakeInstallment existing = installmentRepo.findById(dto.getInstallmentId())
+//                    .orElseThrow(() -> new EntryNotFoundException("Installment with ID [" + dto.getInstallmentId() + "] not found."));
+//
+//            existing.setInstallmentNumber(dto.getInstallmentNumber());
+//            existing.setStartDate(dto.getStartDate());
+//            existing.setEndDate(dto.getEndDate());
+//            existing.setAmount(dto.getAmount());
+//            return existing;
+//        }).toList();
 
-            existing.setInstallmentNumber(dto.getInstallmentNumber());
-            existing.setStartDate(dto.getStartDate());
-            existing.setEndDate(dto.getEndDate());
-            existing.setAmount(dto.getAmount());
-            return existing;
-        }).toList();
-
-        installmentRepo.saveAll(updatedInstallments);
+        installmentRepo.deleteAllByIntake_PropertyId(intakeId);
+        installmentRepo.flush(); // force JPA to apply changes to DB
+        List<IntakeInstallment> installments = dtos.stream()
+                .map(dto -> mapToIntakeInstallment(dto, intake))
+                .toList();
+        installmentRepo.saveAll(installments);
     }
 
 
@@ -96,8 +107,12 @@ public class IntakeInstalmentServiceImpl implements IntakeInstalmentService {
 
         if (!installmentRepo.existsByIntake_PropertyId(intakeId)) throw new EntryNotFoundException("Installment not found");
 
+        List<Enrollment> enrollmentByIntake = enrollmentRepository.findEnrollmentByIntake(intake);
+        if (!enrollmentByIntake.isEmpty()) throw new BadRequestException("Cannot delete installment details. Already have enrollments for this intake");
+
         installmentRepo.deleteAllByIntake_PropertyId(intakeId);
         intake.setInstallmentEnabled(false);
+
         intakeRepo.save(intake);
     }
 
