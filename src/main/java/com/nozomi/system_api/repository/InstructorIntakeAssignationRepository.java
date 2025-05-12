@@ -12,7 +12,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
+
 
 public interface InstructorIntakeAssignationRepository extends JpaRepository<InstructorIntakeAssignation, InstructorIntakeAssignationKey> {
 
@@ -34,5 +34,6 @@ public interface InstructorIntakeAssignationRepository extends JpaRepository<Ins
     long countInstructorIntakeAssignationByInstructor_PropertyId(String instructorPropertyId);
 
 
+    Optional<InstructorIntakeAssignation> findTopByInstructor_PropertyIdOrderByCreatedDateDesc(String instructorPropertyId);
 }
 

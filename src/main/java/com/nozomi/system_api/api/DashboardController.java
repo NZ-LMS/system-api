@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/test/dashboard-details")
+@RequestMapping("/api/v1/dashboard-details")
 public class DashboardController {
 
     private final DashboardService dashboardService;
@@ -76,6 +76,32 @@ public class DashboardController {
                                 .code(200)
                                 .message("Total revenue calculated")
                                 .data(dashboardService.totalRevenue())
+                                .build()
+                );
+    }
+
+    @GetMapping("/instructor/assignation/list/{instructorId}")
+    public ResponseEntity<StandardResponseDTO> getInstructorAssignedIntakeDetails(@PathVariable String instructorId) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Instructor assigned intake details found")
+                                .data(dashboardService.getInstructorAssignedCourses(instructorId))
+                                .build()
+                );
+    }
+
+    @GetMapping("/instructorId")
+    public ResponseEntity<StandardResponseDTO> getInstructorDashboardDetail(@RequestParam String instructorId, @RequestParam(defaultValue = "") String intakeId) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Instructor dashboard details found")
+                                .data(dashboardService.getInstructorDashboardDetail(instructorId, intakeId))
                                 .build()
                 );
     }

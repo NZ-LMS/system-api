@@ -1,10 +1,9 @@
 package com.nozomi.system_api.dto.response;
 
 import com.nozomi.system_api.dto.response.converters.AssignmentMarksStats;
-import com.nozomi.system_api.entity.enums.Specialization;
+import com.nozomi.system_api.dto.response.util.AssignmentMarksStatsResponse;
 import lombok.*;
 
-import java.util.ArrayList;
 
 @Getter
 @Setter
@@ -14,7 +13,7 @@ import java.util.ArrayList;
 public class ResponseInstructorDashboardAverageAssigmentMarksDetailDTO {
 
     private String assigmentType;
-    private AssignmentMarksStats marks;
+    private AssignmentMarksStatsResponse marks;
 
 
 }

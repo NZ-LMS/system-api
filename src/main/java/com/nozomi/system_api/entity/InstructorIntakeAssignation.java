@@ -1,8 +1,9 @@
 package com.nozomi.system_api.entity;
 
-import com.nozomi.system_api.entity.enums.ProgramStatus;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.time.Instant;
 
 @Entity
 @Setter
@@ -32,6 +33,9 @@ public class InstructorIntakeAssignation {
 
     @Column(name = "progress")
     private double progress;
+
+    @Column(name = "created_date")
+    private Instant createdDate;
 
 
 }

@@ -17,6 +17,7 @@ import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -45,6 +46,7 @@ public class InstructorIntakeAssignationServiceImpl implements InstructorIntakeA
                 .intake(intake)
                 .activeStatus(true)
                 .progress(0)
+                .createdDate(Instant.now())
                 .build();
 
         instructorIntakeAssignationRepository.save(assignation);
