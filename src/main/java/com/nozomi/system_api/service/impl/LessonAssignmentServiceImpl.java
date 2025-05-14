@@ -148,12 +148,17 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
 
         Pageable pageable = PageRequest.of(page, size);
 
+        List<LessonAssignmentStatusTypes> types = List.of(
+                LessonAssignmentStatusTypes.ACTIVATED,
+                LessonAssignmentStatusTypes.CLOSED
+        );
+
         Page<LessonAssignment> allAssignments = null;
 
         if (!areOnlyActivated){
             allAssignments = lessonAssignmentRepo.findByLessonPropertyIdAndIntakePropertyIdOrderByOrderIndexAsc(lessonId,intake,pageable);
         }else {
-            allAssignments = lessonAssignmentRepo.findByLessonPropertyIdAndIntakePropertyIdAndStatusTypeOrderByOrderIndexAsc(lessonId,intake,LessonAssignmentStatusTypes.ACTIVATED,pageable);
+            allAssignments = lessonAssignmentRepo.findByLessonPropertyIdAndIntakePropertyIdAndStatusTypeInOrderByOrderIndexAsc(lessonId,intake,types,pageable);
         }
 
         return PaginatedLessonAssignmentDTO.builder()

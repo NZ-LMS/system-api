@@ -39,21 +39,24 @@ public class StudentHasAssignmentServiceImpl implements StudentHasAssignmentServ
     private final StudentHasAssignmentStatusTrackerRepository studentHasAssignmentStatusTrackerRepository;
     private final StudentRepository studentRepository;
     private final LessonAssignmentRepository lessonAssignmentRepository;
+
     @Override
     public String createStudentAssignment(RequestStudentHasAssignmentDTO dto) {
         if (dto == null) throw new EntryNotFoundException("Dto data not found");
 
         Optional<Student> selectedStudent = studentRepository.findById(dto.getStudentId());
-        if (selectedStudent.isEmpty()) throw new EntryNotFoundException("Student data not found and please check your student id");
+        if (selectedStudent.isEmpty())
+            throw new EntryNotFoundException("Student data not found and please check your student id");
 
         Optional<LessonAssignment> selectedAssignment = lessonAssignmentRepository.findById(dto.getAssignmentId());
-        if (selectedAssignment.isEmpty()) throw new EntryNotFoundException("Assignment data not found and please check your assignment id");
+        if (selectedAssignment.isEmpty())
+            throw new EntryNotFoundException("Assignment data not found and please check your assignment id");
 
         Optional<StudentHasAssignmentStatusTracker> selectedStudentAssignmentTracker = studentHasAssignmentStatusTrackerRepository.findByStudentAssignmentIdStudentIdAndStudentAssignmentIdAssignmentId(dto.getStudentId(), dto.getAssignmentId());
 
         String studentAssignmentId = null;
 
-        if (selectedStudentAssignmentTracker.isEmpty() || selectedStudentAssignmentTracker.get().getIsRepeatedAccepted().equals(Boolean.TRUE)){
+        if (selectedStudentAssignmentTracker.isEmpty() || selectedStudentAssignmentTracker.get().getIsRepeatedAccepted().equals(Boolean.TRUE)) {
             StudentHasAssignment savedStudentHasAssignment = StudentHasAssignment.builder()
                     .propertyId(UUID.randomUUID().toString())
                     .student(selectedStudent.get())
@@ -67,17 +70,17 @@ public class StudentHasAssignmentServiceImpl implements StudentHasAssignmentServ
 
             studentHasAssignmentRepository.save(savedStudentHasAssignment);
             studentAssignmentId = savedStudentHasAssignment.getPropertyId();
-        }else {
+        } else {
             throw new DuplicateEntryException("You cannot do this assignment again. Because you already did this assignment. " +
                     "If you need to do this assignment again, you should request first");
         }
 
-        if (selectedStudentAssignmentTracker.isPresent()){
-            if (selectedStudentAssignmentTracker.get().getIsRepeatedAccepted()){
+        if (selectedStudentAssignmentTracker.isPresent()) {
+            if (selectedStudentAssignmentTracker.get().getIsRepeatedAccepted()) {
                 selectedStudentAssignmentTracker.get().setIsRepeatedAccepted(false);
                 studentHasAssignmentStatusTrackerRepository.save(selectedStudentAssignmentTracker.get());
             }
-        }else {
+        } else {
             studentHasAssignmentStatusTrackerRepository.save(
                     StudentHasAssignmentStatusTracker.builder()
                             .studentAssignmentId(StudentAssignmentId.builder()
@@ -94,7 +97,7 @@ public class StudentHasAssignmentServiceImpl implements StudentHasAssignmentServ
     }
 
     @Override
-    public void updateStudentAssignment(RequestStudentHasAssignmentUpdateDTO dto, String studentHasAssignmentId) {
+    public void updateStudentAssignment(RequestStudentHasAssignmentUpdateDTO dto, String studentHasAssignmentId, StudentHasAssignmentTypes type) {
         if (dto == null) throw new EntryNotFoundException("Dto data not found");
         if (studentHasAssignmentId.isEmpty()) throw new EntryNotFoundException("Student has assignment id not found");
 
@@ -106,8 +109,8 @@ public class StudentHasAssignmentServiceImpl implements StudentHasAssignmentServ
         selectedStudentHasAssignment.get().setUpdateAt(Instant.now());
         studentHasAssignmentRepository.save(selectedStudentHasAssignment.get());
 
-        changeMarksType(studentHasAssignmentId,dto.getMarksType());
-        changeStatus(studentHasAssignmentId);
+        changeMarksType(studentHasAssignmentId, dto.getMarksType());
+        changeStatus(studentHasAssignmentId,type);
     }
 
     @Override
@@ -138,12 +141,14 @@ public class StudentHasAssignmentServiceImpl implements StudentHasAssignmentServ
     }
 
     @Override
-    public PaginatedStudentHasAssignmentDTO getAllCompletedAssignmentWithStudentMarks(String studentId, int page, int size) {
+    public PaginatedStudentHasAssignmentDTO getAllCompletedAssignmentWithStudentMarks(String studentId, String intakeId, String contentTypeId, int page, int size) {
         if (studentId.isEmpty()) throw new EntryNotFoundException("Student id not found");
 
-        Pageable pageable = PageRequest.of(page,size);
+        Pageable pageable = PageRequest.of(page, size);
 
-        Page<StudentHasAssignment> allData = studentHasAssignmentRepository.findAllByStudentPropertyIdAndStatusTypeOrderByUpdateAtDesc(studentId, StudentHasAssignmentTypes.COMPLETED, pageable);
+        List<StudentHasAssignmentTypes> types = List.of(StudentHasAssignmentTypes.COMPLETED, StudentHasAssignmentTypes.CLOSED);
+
+        Page<StudentHasAssignment> allData = studentHasAssignmentRepository.findAllCompletedAssignments(studentId, intakeId, contentTypeId, types,pageable);
 
         return PaginatedStudentHasAssignmentDTO.builder()
                 .count(allData.getTotalElements())
@@ -153,11 +158,12 @@ public class StudentHasAssignmentServiceImpl implements StudentHasAssignmentServ
 
     private List<ResponseStudentHasAssignmentCustomDTO> convertToStudentHasAssignmentDTOs(Page<StudentHasAssignment> allData) {
         List<ResponseStudentHasAssignmentCustomDTO> list = new ArrayList<>();
-        allData.forEach(item->{
+        allData.forEach(item -> {
             list.add(
                     ResponseStudentHasAssignmentCustomDTO.builder()
                             .propertyId(item.getPropertyId())
                             .assignment(convertToAssignmentDTO(item.getAssignment()))
+                            .studentId(item.getStudent().getPropertyId())
                             .createdAt(item.getCreatedAt())
                             .updateAt(item.getUpdateAt())
                             .passValue(item.getPassValue())
@@ -185,7 +191,8 @@ public class StudentHasAssignmentServiceImpl implements StudentHasAssignmentServ
                 .build();
     }
 
-    private void changeStatus(String studentHasAssignmentId) {
+    private void changeStatus(String studentHasAssignmentId , StudentHasAssignmentTypes type) {
+        System.out.println(type);
         if (studentHasAssignmentId.isEmpty()) throw new EntryNotFoundException("Student has assignment id not found");
 
         Optional<StudentHasAssignment> selectedStudentHasAssignment = studentHasAssignmentRepository.findById(studentHasAssignmentId);
@@ -193,7 +200,7 @@ public class StudentHasAssignmentServiceImpl implements StudentHasAssignmentServ
             throw new EntryNotFoundException("Student has assignment data not found and please check your student has assignment id");
 
 
-        selectedStudentHasAssignment.get().setStatusType(StudentHasAssignmentTypes.COMPLETED);
+        selectedStudentHasAssignment.get().setStatusType(type);
         studentHasAssignmentRepository.save(selectedStudentHasAssignment.get());
     }
 
