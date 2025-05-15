@@ -83,7 +83,7 @@ public class PaymentServiceImpl implements PaymentService {
         Payment savedPayment = null;
 
         if (requestPaymentDTO.isInstallmentEnabled()){
-            if(!installmentPlanRepository.findByInstallment_Intake(selectedIntake).isEmpty()) throw new DuplicateEntryException("Installment plan already exists");
+            if(!installmentPlanRepository.findByInstallment_IntakeAndStudent(selectedIntake,selectedStudent).isEmpty()) throw new DuplicateEntryException("Installment plan already exists");
 
             List<IntakeInstallment> definitions = intakeInstalmentRepository.findByIntake_PropertyIdOrderByInstallmentNumberAsc(selectedIntake.getPropertyId());
 

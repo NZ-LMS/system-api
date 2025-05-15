@@ -11,7 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.sql.SQLException;
 
 @RestController
-@RequestMapping("/api/v1/test/assignment-questions-image")
+@RequestMapping("/api/v1/assignment-questions-image")
 @RequiredArgsConstructor
 public class AssignmentQuestionImageController {
     private final AssignmentQuestionImageService assignmentQuestionImageService;

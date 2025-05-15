@@ -13,7 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/test/assignments")
+@RequestMapping("/api/v1/assignments")
 @RequiredArgsConstructor
 public class LessonAssignmentController {
     private final LessonAssignmentService lessonAssignmentService;
