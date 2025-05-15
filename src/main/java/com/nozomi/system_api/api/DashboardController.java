@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/dashboard-details")
+@RequestMapping("/api/v1/test/dashboard-details")
 public class DashboardController {
 
     private final DashboardService dashboardService;
@@ -54,15 +54,15 @@ public class DashboardController {
                 );
     }
 
-    @GetMapping("/revenue/yearly")
-    public ResponseEntity<StandardResponseDTO> getYearlyRevenue(){
+    @GetMapping("/revenue/yearly/{year}")
+    public ResponseEntity<StandardResponseDTO> getYearlyRevenue(@PathVariable String year){
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(
                         StandardResponseDTO.builder()
                                 .code(200)
                                 .message("Yearly revenue calculated")
-                                .data(dashboardService.calculateYearlyRevenue())
+                                .data(dashboardService.calculateYearlyRevenue(year))
                                 .build()
                 );
     }

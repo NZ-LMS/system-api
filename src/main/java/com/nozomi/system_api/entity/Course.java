@@ -58,10 +58,11 @@ public class Course {
     @OneToMany(mappedBy = "course", orphanRemoval = true, fetch = FetchType.EAGER)
     private Set<Intake> intakes = new HashSet<>();
 
-    @OneToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "course_prerequisite")
     private Course prerequisite;
 
-    @OneToOne(mappedBy = "prerequisite", fetch = FetchType.LAZY)
-    private Course course;
+    @OneToMany(mappedBy = "prerequisite")
+    private Set<Course> dependentCourses;
+
 }

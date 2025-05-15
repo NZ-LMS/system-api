@@ -3,20 +3,30 @@ package com.nozomi.system_api.service.impl;
 import com.nozomi.system_api.dto.request.RequestStudentDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserRoleDTO;
+import com.nozomi.system_api.dto.response.ResponseNonPaidStudentDetailsDTO;
 import com.nozomi.system_api.dto.response.ResponseStudentDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginateNonPaidStudentDetailDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateStudentDTO;
 import com.nozomi.system_api.entity.ApplicationUser;
 import com.nozomi.system_api.entity.Student;
+import com.nozomi.system_api.entity.StudentInstallmentPlan;
+import com.nozomi.system_api.entity.enums.PaymentStatus;
 import com.nozomi.system_api.exception.DuplicateEntryException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.ApplicationUserRepository;
+import com.nozomi.system_api.repository.EnrollmentRepository;
+import com.nozomi.system_api.repository.StudentInstallmentPlanRepository;
 import com.nozomi.system_api.repository.StudentRepository;
 import com.nozomi.system_api.service.StudentService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -27,6 +37,8 @@ import java.util.stream.Collectors;
 public class StudentServiceImpl implements StudentService {
 
     private final StudentRepository studentRepository;
+    private final EnrollmentRepository enrollmentRepository;
+    private final StudentInstallmentPlanRepository studentInstallmentPlanRepository;
     private final ApplicationUserRepository applicationUserRepository;
     private final ApplicationUserServiceImpl applicationUserService;
 
@@ -121,6 +133,29 @@ public class StudentServiceImpl implements StudentService {
         return PaginateStudentDTO.builder()
                 .dataList(studentRepository.searchStudentsWithFilters(searchText, courseId, intakeId, PageRequest.of(pageNumber,pageSize)).stream().map(this::convertToResponseStudentDTO).collect(Collectors.toList()))
                 .count(studentRepository.countStudents(searchText))
+                .build();
+    }
+
+    @Override
+    public PaginateNonPaidStudentDetailDTO findNonPaidStudents(String searchText, int pageNumber, int pageSize) {
+
+        Page<StudentInstallmentPlan> page = studentInstallmentPlanRepository.findStudentInstallmentPlansByStatusAndNextAndInstallmentEndDateBefore(PaymentStatus.PENDING, true, Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(), searchText, PageRequest.of(pageNumber, pageSize));
+
+        return PaginateNonPaidStudentDetailDTO.builder()
+                .count(page.getTotalElements())
+                .dataList(page.getContent().stream().map(studentInstallmentPlan -> ResponseNonPaidStudentDetailsDTO.builder()
+                        .student(convertToResponseStudentDTO(studentInstallmentPlan.getStudent()))
+                        .courseName(studentInstallmentPlan.getIntake().getCourse().getName())
+                        .courseId(studentInstallmentPlan.getIntake().getCourse().getPropertyId())
+                        .intakeName(studentInstallmentPlan.getIntake().getName())
+                        .intakeId(studentInstallmentPlan.getIntake().getPropertyId())
+                        .amount(studentInstallmentPlan.getInstallment().getAmount())
+                        .installmentStartDate(studentInstallmentPlan.getInstallment().getStartDate())
+                        .installmentEndDate(studentInstallmentPlan.getInstallment().getEndDate())
+                        .installmentNumber(studentInstallmentPlan.getInstallment().getInstallmentNumber())
+                        .paymentStatus(studentInstallmentPlan.getStatus())
+                        .canAccessCourse(enrollmentRepository.findByStudentPropertyIdAndCoursePropertyId(studentInstallmentPlan.getStudent().getPropertyId(), studentInstallmentPlan.getIntake().getCourse().getPropertyId()).orElseThrow(() -> new EntryNotFoundException("Enrollment not found")).getCanAccessCourse())
+                        .build()).toList())
                 .build();
     }
 

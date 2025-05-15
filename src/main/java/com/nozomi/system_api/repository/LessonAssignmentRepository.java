@@ -54,4 +54,5 @@ public interface LessonAssignmentRepository extends JpaRepository<LessonAssignme
     );
 
 
+    long countLessonAssignmentsByLesson(CourseStageContent lesson);
 }

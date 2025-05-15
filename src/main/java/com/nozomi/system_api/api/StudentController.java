@@ -142,4 +142,21 @@ public class StudentController {
                 );
     }
 
+    @GetMapping("/non-paid-students/list")
+    public ResponseEntity<StandardResponseDTO> getNonPaidStudentsList(
+            @RequestParam(defaultValue = "") String searchText,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size)
+    {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Non Paid Students found")
+                                .data(studentService.findNonPaidStudents(searchText, page, size))
+                                .build()
+                );
+    }
+
 }

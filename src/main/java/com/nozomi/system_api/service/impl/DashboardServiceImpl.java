@@ -163,8 +163,8 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
     @Override
-    public List<YearlyRevenue> calculateYearlyRevenue() {
-        return paymentRepository.findYearlyRevenue(PaymentStatus.SUCCESS.name());
+    public List<YearlyRevenue> calculateYearlyRevenue(String year) {
+        return paymentRepository.findYearlyRevenue(PaymentStatus.SUCCESS.name(), Integer.parseInt(year));
     }
 
     @Override
