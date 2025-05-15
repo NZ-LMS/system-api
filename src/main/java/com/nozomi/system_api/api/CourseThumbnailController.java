@@ -10,7 +10,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/test/course-thumbnail")
+@RequestMapping("/api/v1/course-thumbnail")
 public class CourseThumbnailController {
 
     private final CourseThumbnailService courseThumbnailService;

@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("/api/v1/test/assignment-questions")
+@RequestMapping("/api/v1/assignment-questions")
 @RequiredArgsConstructor
 public class AssignmentQuestionController {
     private final AssignmentQuestionService assignmentQuestionService;
