@@ -4,6 +4,7 @@ import com.nozomi.system_api.dto.request.RequestStudentHasAssignmentDTO;
 import com.nozomi.system_api.dto.request.RequestStudentHasAssignmentUpdateDTO;
 import com.nozomi.system_api.dto.response.ResponseStudentHasAssignmentDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginatedStudentHasAssignmentDTO;
+import com.nozomi.system_api.entity.enums.StudentHasAssignmentTypes;
 import com.nozomi.system_api.service.StudentHasAssignmentService;
 import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +21,7 @@ public class StudentAssignmentController {
     @PostMapping
     public ResponseEntity<StandardResponseDTO> createStudentAssignment(
             @RequestBody RequestStudentHasAssignmentDTO dto
-            ){
+    ) {
         String studentAssignmentId = studentHasAssignmentService.createStudentAssignment(dto);
         return new ResponseEntity<>(
                 new StandardResponseDTO(
@@ -32,12 +33,13 @@ public class StudentAssignmentController {
         );
     }
 
-    @PutMapping("/{studentHasAsignmentId}")
+    @PutMapping
     public ResponseEntity<StandardResponseDTO> updateStudentAssignment(
             @RequestBody RequestStudentHasAssignmentUpdateDTO dto,
-            @PathVariable String studentHasAsignmentId
-            ){
-        studentHasAssignmentService.updateStudentAssignment(dto,studentHasAsignmentId);
+            @RequestParam String studentHasAsignmentId,
+            @RequestParam StudentHasAssignmentTypes type
+    ) {
+        studentHasAssignmentService.updateStudentAssignment(dto, studentHasAsignmentId,type);
         return new ResponseEntity<>(
                 new StandardResponseDTO(
                         201,
@@ -52,7 +54,7 @@ public class StudentAssignmentController {
     public ResponseEntity<StandardResponseDTO> findByStudentIdAndAssignmentId(
             @RequestParam String studentId,
             @RequestParam String assignmentId
-    ){
+    ) {
         ResponseStudentHasAssignmentDTO selectedData = studentHasAssignmentService.findByStudentAndAssignmentIds(studentId, assignmentId);
         return new ResponseEntity<>(
                 new StandardResponseDTO(
@@ -67,10 +69,14 @@ public class StudentAssignmentController {
     @GetMapping("/get-all-completed-assignments")
     public ResponseEntity<StandardResponseDTO> getAllCompletedAssignmentWithStudentMarks(
             @RequestParam String studentId,
+            @RequestParam String intakeId,
+            @RequestParam String contentTypeId,
             @RequestParam int page,
             @RequestParam int size
-    ){
-        PaginatedStudentHasAssignmentDTO allData = studentHasAssignmentService.getAllCompletedAssignmentWithStudentMarks(studentId, page, size);
+    ) {
+        PaginatedStudentHasAssignmentDTO allData =
+                studentHasAssignmentService
+                        .getAllCompletedAssignmentWithStudentMarks(studentId, intakeId, contentTypeId, page, size);
         return new ResponseEntity<>(
                 new StandardResponseDTO(
                         200,
