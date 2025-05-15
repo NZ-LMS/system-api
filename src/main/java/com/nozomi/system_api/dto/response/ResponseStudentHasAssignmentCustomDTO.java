@@ -17,6 +17,7 @@ import java.time.Instant;
 public class ResponseStudentHasAssignmentCustomDTO {
     private String propertyId;
     private ResponseLessonAssignmentDTO assignment;
+    private String studentId;
     private Instant createdAt;
     private Instant updateAt;
     private int passValue;
