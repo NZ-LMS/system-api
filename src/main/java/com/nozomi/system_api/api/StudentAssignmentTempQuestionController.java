@@ -18,7 +18,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
 @RestController
-@RequestMapping("/api/v1/test/student-assignment-temp-questions")
+@RequestMapping("/api/v1/student-assignment-temp-questions")
 @RequiredArgsConstructor
 public class StudentAssignmentTempQuestionController {
     private final AssignmentQuestionTempService assignmentQuestionTempService;
