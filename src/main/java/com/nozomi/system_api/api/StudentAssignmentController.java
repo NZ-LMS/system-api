@@ -69,7 +69,7 @@ public class StudentAssignmentController {
     @GetMapping("/get-all-completed-assignments")
     public ResponseEntity<StandardResponseDTO> getAllCompletedAssignmentWithStudentMarks(
             @RequestParam String studentId,
-            @RequestParam String intakeId,
+            @RequestParam(required = false) String intakeId,
             @RequestParam String contentTypeId,
             @RequestParam int page,
             @RequestParam int size

@@ -111,6 +111,7 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment,String> {
 
     List<Enrollment> findEnrollmentByIntake(Intake intake);
 
+    Optional<Enrollment> findFirstByStudentPropertyIdOrderByCreatedDateDesc(String studentId);
+           
     List<Enrollment> findAllByStudentPropertyIdInAndCoursePropertyIdIn(Set<String> studentIds, Set<String> courseIds);
-
 }

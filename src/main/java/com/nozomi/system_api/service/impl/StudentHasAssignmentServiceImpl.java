@@ -6,19 +6,13 @@ import com.nozomi.system_api.dto.response.ResponseLessonAssignmentDTO;
 import com.nozomi.system_api.dto.response.ResponseStudentHasAssignmentCustomDTO;
 import com.nozomi.system_api.dto.response.ResponseStudentHasAssignmentDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginatedStudentHasAssignmentDTO;
-import com.nozomi.system_api.entity.LessonAssignment;
-import com.nozomi.system_api.entity.Student;
-import com.nozomi.system_api.entity.StudentHasAssignment;
-import com.nozomi.system_api.entity.StudentHasAssignmentStatusTracker;
+import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.entity.core.StudentAssignmentId;
 import com.nozomi.system_api.entity.enums.StudentHasAssignmentMarksTypes;
 import com.nozomi.system_api.entity.enums.StudentHasAssignmentTypes;
 import com.nozomi.system_api.exception.DuplicateEntryException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
-import com.nozomi.system_api.repository.LessonAssignmentRepository;
-import com.nozomi.system_api.repository.StudentHasAssignmentRepository;
-import com.nozomi.system_api.repository.StudentHasAssignmentStatusTrackerRepository;
-import com.nozomi.system_api.repository.StudentRepository;
+import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.StudentHasAssignmentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -39,6 +33,7 @@ public class StudentHasAssignmentServiceImpl implements StudentHasAssignmentServ
     private final StudentHasAssignmentStatusTrackerRepository studentHasAssignmentStatusTrackerRepository;
     private final StudentRepository studentRepository;
     private final LessonAssignmentRepository lessonAssignmentRepository;
+    private final EnrollmentRepository enrollmentRepository;
 
     @Override
     public String createStudentAssignment(RequestStudentHasAssignmentDTO dto) {
@@ -148,7 +143,16 @@ public class StudentHasAssignmentServiceImpl implements StudentHasAssignmentServ
 
         List<StudentHasAssignmentTypes> types = List.of(StudentHasAssignmentTypes.COMPLETED, StudentHasAssignmentTypes.CLOSED);
 
-        Page<StudentHasAssignment> allData = studentHasAssignmentRepository.findAllCompletedAssignments(studentId, intakeId, contentTypeId, types,pageable);
+        String intakeFinalId = null;
+
+        if (intakeId == null || intakeId.isBlank() || intakeId.isEmpty()){
+            Optional<Enrollment> enrollmentData = enrollmentRepository.findFirstByStudentPropertyIdOrderByCreatedDateDesc(studentId);
+            if (enrollmentData.isPresent()) intakeFinalId = enrollmentData.get().getIntake().getPropertyId();
+        }else {
+            intakeFinalId = intakeId;
+        }
+
+        Page<StudentHasAssignment> allData = studentHasAssignmentRepository.findAllCompletedAssignments(studentId, intakeFinalId, contentTypeId, types,pageable);
 
         return PaginatedStudentHasAssignmentDTO.builder()
                 .count(allData.getTotalElements())
