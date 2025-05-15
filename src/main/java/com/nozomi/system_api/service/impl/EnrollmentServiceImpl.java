@@ -1,25 +1,32 @@
 package com.nozomi.system_api.service.impl;
 
+
 import com.nozomi.system_api.dto.request.RequestEnrollmentDTO;
 import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginatedEnrollmentDTO;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.entity.enums.CourseLevel;
+import com.nozomi.system_api.entity.enums.PaymentStatus;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.CourseService;
 import com.nozomi.system_api.service.EnrollmentService;
+import com.nozomi.system_api.service.StudentService;
 import com.nozomi.system_api.util.FileDataHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 
 import javax.sql.rowset.serial.SerialBlob;
 import java.sql.SQLException;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -32,6 +39,8 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     private final CourseStageRepository courseStageRepository;
     private final CourseStageContentRepository courseStageContentRepository;
     private final CourseService courseService;
+    private final StudentInstallmentPlanRepository studentInstallmentPlanRepository;
+
 
     @Override
     public boolean createEnrollment(String studentId, String intakeId) {
@@ -50,6 +59,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                         .student(selectedStudent)
                         .course(selectedIntake.getCourse())
                         .intake(selectedIntake)
+                        .canAccessCourse(true)
                         .build()
         );
 
@@ -73,6 +83,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
     @Override
     public void changeActiveStatus(String enrollmentId) {
+
         if (enrollmentId.isEmpty()) throw new EntryNotFoundException("Enrollment Id Not Found");
 
         Optional<Enrollment> selectedEnrollment = enrollmentRepo.findById(enrollmentId);
@@ -84,14 +95,50 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     }
 
     @Override
-    public void changeCourseAccessStatus(String enrollmentId) {
-        if (enrollmentId.isEmpty()) throw new EntryNotFoundException("Enrollment Id Not Found");
+    public void changeCourseAccessStatus(String studentId, String intakeId) {
+        Student selectedStudent = studentRepository.findById(studentId).orElseThrow(() -> new EntryNotFoundException("Student Data Not Found And Please Check Your Student Id"));
+        Intake selectedIntake = intakeRepository.findById(intakeId).orElseThrow(() -> new EntryNotFoundException("Intake Data Not Found And Please Check Your Intake Id"));
 
-        Enrollment selectedEnrollment = enrollmentRepo.findById(enrollmentId).orElseThrow(() -> new EntryNotFoundException("Enrollment Not Found"));
+        Enrollment selectedEnrollment = enrollmentRepo.findByStudentPropertyIdAndCoursePropertyId(selectedStudent.getPropertyId(), selectedIntake.getCourse().getPropertyId()).orElseThrow(() -> new EntryNotFoundException("Enrollment Not Found"));
 
         selectedEnrollment.setCanAccessCourse(!selectedEnrollment.getCanAccessCourse());
         enrollmentRepo.save(selectedEnrollment);
     }
+
+    @Override
+    public void changeAllNonPaidStudentsCourseAccessStatus(boolean access) {
+        LocalDate today = LocalDate.now();
+
+        List<StudentInstallmentPlan> plans = studentInstallmentPlanRepository
+                .findStudentInstallmentPlansByStatusAndNextAndInstallmentEndDateBefore(PaymentStatus.PENDING, true, today);
+
+        // Collect student and course ids in bulk
+        Map<Pair<String, String>, Enrollment> enrollmentsMap = enrollmentRepo
+                .findAllByStudentPropertyIdInAndCoursePropertyIdIn(
+                        plans.stream().map(p -> p.getStudent().getPropertyId()).collect(Collectors.toSet()),
+                        plans.stream().map(p -> p.getIntake().getCourse().getPropertyId()).collect(Collectors.toSet())
+                ).stream()
+                .collect(Collectors.toMap(
+                        e -> Pair.of(e.getStudent().getPropertyId(), e.getCourse().getPropertyId()),
+                        Function.identity()
+                ));
+
+        for (StudentInstallmentPlan plan : plans) {
+            String studentId = plan.getStudent().getPropertyId();
+            String courseId = plan.getIntake().getCourse().getPropertyId();
+            Enrollment enrollment = enrollmentsMap.get(Pair.of(studentId, courseId));
+
+            if (enrollment == null) {
+                throw new EntryNotFoundException("Enrollment Not Found for student " + studentId + " and course " + courseId);
+            }
+
+            enrollment.setCanAccessCourse(access);
+        }
+
+        // Save all at once if needed
+        enrollmentRepo.saveAll(enrollmentsMap.values());
+    }
+
 
     @Override
     public List<ResponsePurchaseDetailDTO> getEnrollmentPurchaseDetails(String enrollmentId) {
