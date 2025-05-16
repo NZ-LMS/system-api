@@ -47,7 +47,7 @@ public interface PaymentRepository extends JpaRepository<Payment, String> {
     @Query(
             value = """
                 SELECT 
-                    SUM(p.amount) AS totalRevenue
+                    COALESCE(SUM(p.amount), 0) AS totalRevenue
                 FROM payment p
                 WHERE p.status = :status
             """,
