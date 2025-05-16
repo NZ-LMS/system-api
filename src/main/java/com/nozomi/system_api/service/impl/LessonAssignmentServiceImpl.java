@@ -33,9 +33,6 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
     private final CourseStageContentRepository courseStageContentRepository;
     private final IntakeRepository intakeRepository;
     private final EnrollmentRepository enrollmentRepository;
-    private final AssignmentQuestionTempService assignmentQuestionTempService;
-    private final LessonAssignmentTempRepository lessonAssignmentTempRepository;
-    private final StudentHasAssignmentRepository studentHasAssignmentRepository;
 
     @Override
     public String createAssignment(RequestLessonAssignmentDTO dto, String lessonId, String intakeId) {
@@ -100,21 +97,6 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
         lessonAssignment.setStatusType(statusType);
 
         lessonAssignmentRepo.save(lessonAssignment);
-
-//        if (statusType == LessonAssignmentStatusTypes.CLOSED) {
-//            lessonAssignmentTempRepository.deleteAllByLessonAssignmentPropertyId(selectedAssignment.get().getPropertyId());
-//
-//            List<StudentHasAssignment> allStudentAssignmentsData = studentHasAssignmentRepository.findAllByAssignmentPropertyId(selectedAssignment.get().getPropertyId());
-//            allStudentAssignmentsData.forEach(item -> {
-//                if (item.getStatusType() != StudentHasAssignmentTypes.COMPLETED && item.getStatusType() != StudentHasAssignmentTypes.REPEAT_START) {
-//                    item.setStatusType(StudentHasAssignmentTypes.CLOSED);
-//                    item.setUpdateAt(Instant.now());
-//                    item.setMarksType(StudentHasAssignmentMarksTypes.FAILED);
-//                    item.setFullMarks(0L);
-//                }
-//            });
-//            studentHasAssignmentRepository.saveAll(allStudentAssignmentsData);
-//        }
     }
 
     @Override
