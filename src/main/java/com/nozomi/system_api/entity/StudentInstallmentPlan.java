@@ -19,7 +19,7 @@ public class StudentInstallmentPlan {
     @Column(name = "property_id", length = 80)
     private String propertyId;
 
-    @OneToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "installment_id", referencedColumnName = "property_id")
     private IntakeInstallment installment;
 

@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/test/intake-installments")
+@RequestMapping("/api/v1/intake-installments")
 @RequiredArgsConstructor
 public class IntakeInstallmentController {
 

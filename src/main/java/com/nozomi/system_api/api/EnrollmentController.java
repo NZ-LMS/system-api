@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 
 @RestController
-@RequestMapping("/api/v1/test/enrollment")
+@RequestMapping("/api/v1/enrollment")
 @RequiredArgsConstructor
 public class EnrollmentController {
     private final EnrollmentService enrollmentService;
@@ -67,4 +67,26 @@ public class EnrollmentController {
                 HttpStatus.CREATED
         );
     }
+
+    @PatchMapping("/change-course-access")
+    public ResponseEntity<StandardResponseDTO> changeCourseAccessStatus(
+            @RequestParam(defaultValue = "") String studentId,
+            @RequestParam(defaultValue = "") String intakeId
+    ){
+        enrollmentService.changeCourseAccessStatus(studentId, intakeId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(201,"Status Updated",null),
+                HttpStatus.CREATED
+        );
+    }
+
+    @PatchMapping("/change-all-course-access")
+    public ResponseEntity<StandardResponseDTO> changeAllCourseAccessStatus(@RequestParam boolean access){
+       enrollmentService.changeAllNonPaidStudentsCourseAccessStatus(access);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(201,"Status Updated",null),
+                HttpStatus.CREATED
+        );
+    }
+
 }

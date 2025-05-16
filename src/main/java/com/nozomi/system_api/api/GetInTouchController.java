@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/test/get-in-touch")
+@RequestMapping("/api/v1/get-in-touch")
 public class GetInTouchController {
 
     private final GetInTouchService getInTouchService;

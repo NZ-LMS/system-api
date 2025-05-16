@@ -3,18 +3,21 @@ package com.nozomi.system_api.repository;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.entity.StudentInstallmentPlan;
 import com.nozomi.system_api.entity.enums.PaymentStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 public interface StudentInstallmentPlanRepository extends JpaRepository<StudentInstallmentPlan, String> {
 
 
-    List<StudentInstallmentPlan> findByInstallment_Intake(Intake installmentIntake);
+    List<StudentInstallmentPlan> findByInstallment_IntakeAndStudent(Intake installmentIntake, Student student);
 
     @Query(
             "select s from StudentInstallmentPlan s where s.payment.propertyId = :paymentId"
@@ -28,4 +31,20 @@ public interface StudentInstallmentPlanRepository extends JpaRepository<StudentI
     Optional<StudentInstallmentPlan> findTopByStatusOrderByPaidAtDesc(PaymentStatus status);
 
     Optional<StudentInstallmentPlan> findByInstallment_InstallmentNumberAndStudent_PropertyIdAndIntake_PropertyId(int installmentInstallmentNumber, String studentPropertyId, String intakePropertyId);
+
+
+    @Query("""
+            select s from StudentInstallmentPlan s where (s.status = :status and s.next = :next and s.installment.endDate < :installmentEndDateBefore) and s.student.email LIKE concat('%',:searchText,'%')
+           """
+    )
+    Page<StudentInstallmentPlan> findStudentInstallmentPlansByStatusAndNextAndInstallmentEndDateBefore(PaymentStatus status, boolean next, LocalDate installmentEndDateBefore,String searchText, Pageable pageable);
+
+
+
+    @Query("""
+            select s from StudentInstallmentPlan s where (s.status = :status and s.next = :next and s.installment.endDate < :installmentEndDateBefore)
+           """
+    )
+    List<StudentInstallmentPlan> findStudentInstallmentPlansByStatusAndNextAndInstallmentEndDateBefore(PaymentStatus status, boolean next, LocalDate installmentEndDateBefore);
+
 }

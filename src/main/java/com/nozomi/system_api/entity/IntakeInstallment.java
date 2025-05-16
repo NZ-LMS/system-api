@@ -5,6 +5,7 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Set;
 
 @Entity
 @Getter
@@ -38,6 +39,6 @@ public class IntakeInstallment {
     @JoinColumn(name = "intake_id", referencedColumnName = "property_id", nullable = true)
     private Intake intake;
 
-    @OneToOne(mappedBy = "installment", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private StudentInstallmentPlan installmentPlan;
+    @OneToMany(mappedBy = "installment", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private Set<StudentInstallmentPlan> installmentPlans;
 }

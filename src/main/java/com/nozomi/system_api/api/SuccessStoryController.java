@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/test/success-stories")
+@RequestMapping("/api/v1/success-stories")
 public class SuccessStoryController {
 
     private final SuccessStoryService successStoryService;
