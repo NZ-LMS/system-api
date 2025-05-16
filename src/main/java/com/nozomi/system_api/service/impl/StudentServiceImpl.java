@@ -159,7 +159,7 @@ public class StudentServiceImpl implements StudentService {
 
         // Fetch enrollments for all student+course combinations in a single batch query
         Map<String, Boolean> accessMap = enrollmentRepository
-                .findByStudentIdInAndCourseIdIn(
+                .findByStudentPropertyIdInAndIntakeCoursePropertyIdIn(
                         studentCoursePairs.stream().map(Pair::getLeft).collect(Collectors.toSet()),
                         studentCoursePairs.stream().map(Pair::getRight).collect(Collectors.toSet()))
                 .stream()
