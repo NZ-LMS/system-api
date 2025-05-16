@@ -13,6 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 public class PaginateNonPaidStudentDetailDTO {
 
+    private boolean access;
     private Long count;
     private List<ResponseNonPaidStudentDetailsDTO> dataList;
 }

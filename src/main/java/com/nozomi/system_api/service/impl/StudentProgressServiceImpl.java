@@ -7,7 +7,13 @@ import com.nozomi.system_api.entity.enums.StudentHasAssignmentTypes;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.StudentProgressService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+@Service
+@Transactional
+@RequiredArgsConstructor
 public class StudentProgressServiceImpl implements StudentProgressService {
     private LessonAssignmentRepository lessonAssignmentRepository;
     private CourseStageRepository courseStageRepository;
