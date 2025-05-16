@@ -68,6 +68,7 @@ public interface StudentHasAssignmentRepository extends JpaRepository<StudentHas
             Pageable pageable
     );
 
+    List<StudentHasAssignment> findAllByAssignmentPropertyId(String assignmentId);
 
 
     Page<StudentHasAssignment> findAllByStudentPropertyIdAndStatusTypeOrderByUpdateAtDesc(String studentId, StudentHasAssignmentTypes type, Pageable pageable);

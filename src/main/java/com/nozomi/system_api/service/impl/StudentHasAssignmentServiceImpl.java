@@ -8,10 +8,12 @@ import com.nozomi.system_api.dto.response.ResponseStudentHasAssignmentDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginatedStudentHasAssignmentDTO;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.entity.core.StudentAssignmentId;
+import com.nozomi.system_api.entity.enums.LessonAssignmentStatusTypes;
 import com.nozomi.system_api.entity.enums.StudentHasAssignmentMarksTypes;
 import com.nozomi.system_api.entity.enums.StudentHasAssignmentTypes;
 import com.nozomi.system_api.exception.DuplicateEntryException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
+import com.nozomi.system_api.exception.UnauthorizedException;
 import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.StudentHasAssignmentService;
 import lombok.RequiredArgsConstructor;
@@ -47,6 +49,9 @@ public class StudentHasAssignmentServiceImpl implements StudentHasAssignmentServ
         if (selectedAssignment.isEmpty())
             throw new EntryNotFoundException("Assignment data not found and please check your assignment id");
 
+        if (selectedAssignment.get().getStatusType() != LessonAssignmentStatusTypes.ACTIVATED)
+            throw new UnauthorizedException(String.format("This %s Has Been Closed By The Panel And Must Wait Until This Assignment Is Reactivated.",selectedAssignment.get().getTitle()));
+
         Optional<StudentHasAssignmentStatusTracker> selectedStudentAssignmentTracker = studentHasAssignmentStatusTrackerRepository.findByStudentAssignmentIdStudentIdAndStudentAssignmentIdAssignmentId(dto.getStudentId(), dto.getAssignmentId());
 
         String studentAssignmentId = null;
@@ -57,7 +62,7 @@ public class StudentHasAssignmentServiceImpl implements StudentHasAssignmentServ
                     .student(selectedStudent.get())
                     .assignment(selectedAssignment.get())
                     .createdAt(Instant.now())
-                    .fullMarks(0L)
+                    .fullMarks(null)
                     .passValue(selectedAssignment.get().getPassValue())
                     .marksType(StudentHasAssignmentMarksTypes.PENDING)
                     .statusType(StudentHasAssignmentTypes.INCOMPLETED)

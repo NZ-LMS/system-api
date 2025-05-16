@@ -6,8 +6,10 @@ import com.nozomi.system_api.dto.request.RequestLessonAssignmentTempDTO;
 import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginatedAssignmentQuestionTempOrderIndexDTO;
 import com.nozomi.system_api.entity.*;
+import com.nozomi.system_api.entity.enums.LessonAssignmentStatusTypes;
 import com.nozomi.system_api.entity.enums.LessonAssignmentTempDidTypes;
 import com.nozomi.system_api.exception.EntryNotFoundException;
+import com.nozomi.system_api.exception.UnauthorizedException;
 import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.AssignmentQuestionTempService;
 import lombok.RequiredArgsConstructor;
@@ -105,6 +107,16 @@ public class AssignmentQuestionTempServiceImpl implements AssignmentQuestionTemp
         if (allData.isEmpty())
             return ResponseAssignmentQuestionTempDTO.builder().build();
 
+        Optional<LessonAssignmentTemp> tempLessonAssignmentData
+                = lessonAssignmentTempRepository.findById(allData.get().getLessonAssignmentTemp().getPropertyId());
+        if (tempLessonAssignmentData.isEmpty())
+            throw new EntryNotFoundException("Temp assignment not found");
+
+        Optional<LessonAssignment> selectedAssignment = lessonAssignmentRepository.findById(tempLessonAssignmentData.get().getLessonAssignment().getPropertyId());
+
+        if (selectedAssignment.get().getStatusType() != LessonAssignmentStatusTypes.ACTIVATED)
+            throw new UnauthorizedException(String.format("This %s Has Been Closed By The Panel And Must Wait Until This Assignment Is Reactivated.",selectedAssignment.get().getTitle()));
+
         return ResponseAssignmentQuestionTempDTO.builder()
                 .propertyId(allData.get().getPropertyId())
                 .assignmentQuestionImage(allData.get().getAssignmentQuestionImage())
@@ -188,7 +200,7 @@ public class AssignmentQuestionTempServiceImpl implements AssignmentQuestionTemp
         List<AssignmentQuestionTemp> allData = assignmentQuestionTempRepository.findAllByLessonAssignmentTempPropertyId(assignmentTempId);
 
         AtomicReference<Double> marksCount = new AtomicReference<>(0.00);
-        allData.forEach(item->{
+        allData.forEach(item -> {
             marksCount.updateAndGet(v -> v + item.getMarks());
         });
         return marksCount;
@@ -200,7 +212,7 @@ public class AssignmentQuestionTempServiceImpl implements AssignmentQuestionTemp
         if (assignmentTempId.isEmpty()) throw new EntryNotFoundException("Assignment temp id not found");
         if (orderIndex <= 0) throw new EntryNotFoundException("Order index must be greater than 0");
 
-        Optional<AssignmentQuestionTemp> selectedData = assignmentQuestionTempRepository.findByLessonAssignmentTempPropertyIdAndOrderIndex(assignmentTempId,orderIndex);
+        Optional<AssignmentQuestionTemp> selectedData = assignmentQuestionTempRepository.findByLessonAssignmentTempPropertyIdAndOrderIndex(assignmentTempId, orderIndex);
         if (selectedData.isEmpty()) throw new EntryNotFoundException("Question data not found");
 
         selectedData.get().setFilled(type);
@@ -246,7 +258,8 @@ public class AssignmentQuestionTempServiceImpl implements AssignmentQuestionTemp
 
     @Override
     public void changeBookmarkStatus(String assignmentTempQuestionId) {
-        if (assignmentTempQuestionId.isEmpty()) throw new EntryNotFoundException("Assignment temp question id not found");
+        if (assignmentTempQuestionId.isEmpty())
+            throw new EntryNotFoundException("Assignment temp question id not found");
 
         Optional<AssignmentQuestionTemp> selectedData = assignmentQuestionTempRepository.findById(assignmentTempQuestionId);
         if (selectedData.isEmpty()) throw new EntryNotFoundException("Assignment temp question not found");
@@ -256,21 +269,21 @@ public class AssignmentQuestionTempServiceImpl implements AssignmentQuestionTemp
     }
 
     private void deleteTempQuestion(List<AssignmentQuestionTemp> assignmentQuestionTemps) {
-        assignmentQuestionTemps.forEach(item->{
+        assignmentQuestionTemps.forEach(item -> {
             deleteTempSubQuestions(item.getAssignmentSubQuestionTemps());
             assignmentQuestionTempRepository.deleteById(item.getPropertyId());
         });
     }
 
     private void deleteTempSubQuestions(List<AssignmentSubQuestionTemp> assignmentSubQuestionTemps) {
-        assignmentSubQuestionTemps.forEach(item->{
+        assignmentSubQuestionTemps.forEach(item -> {
             deleteAnswers(item.getAssignmentQuestionAnswerTemps());
             assignmentSubQuestionTempRepository.deleteById(item.getPropertyId());
         });
     }
 
     private void deleteAnswers(List<AssignmentQuestionAnswerTemp> assignmentQuestionAnswerTemps) {
-        assignmentQuestionAnswerTemps.forEach(item->{
+        assignmentQuestionAnswerTemps.forEach(item -> {
             assignmentQuestionAnswerTempRepository.deleteById(item.getPropertyId());
         });
     }

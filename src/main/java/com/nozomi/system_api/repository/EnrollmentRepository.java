@@ -25,8 +25,8 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment,String> {
 
     List<Enrollment> findAllByStudent_PropertyId(String studentPropertyId);
 
-    List<Enrollment> findAllByStudentPropertyIdAndCoursePropertyId(String studentId, String courseId);
-    List<Enrollment> findAllByStudentPropertyId(String studentId);
+    List<Enrollment> findAllByStudentPropertyIdAndCoursePropertyIdOrderByCreatedDateDesc(String studentId, String courseId);
+    List<Enrollment> findAllByStudentPropertyIdOrderByCreatedDateDesc(String studentId);
 
     @Query("""
     SELECT e FROM Enrollment e
@@ -56,7 +56,7 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment,String> {
 
 
     @Query("""
-    SELECT new com.nozomi.system_api.dto.response.ResponseFailedRequestCustomDTO(
+    SELECT DISTINCT new com.nozomi.system_api.dto.response.ResponseFailedRequestCustomDTO(
         r.propertyId,
         CONCAT(s.firstName, ' ', s.lastName),
         s.email,
@@ -65,8 +65,8 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment,String> {
     )
     FROM StudentAssignmentFailedRequest r
     JOIN r.student s
+    JOIN r.lessonAssignment a
     JOIN Enrollment e ON e.student.propertyId = s.propertyId
-    JOIN LessonAssignment a ON a.propertyId = r.lessonAssignment.propertyId
     WHERE r.isRequestAccepted = false
       AND (:courseId IS NULL OR :courseId = '' OR e.course.propertyId = :courseId)
       AND (:intakeId IS NULL OR e.intake.propertyId = :intakeId)
@@ -88,11 +88,11 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment,String> {
 
     List<Enrollment> findAllByStudentPropertyIdAndCourseNameContainingIgnoreCase(String studentId, String searchText);
 
-    default List<Enrollment> findByStudentAndOptionalCourse(String studentId, String courseId) {
+    default List<Enrollment> findByStudentAndOptionalCourseOrderByCreatedDateDesc(String studentId, String courseId) {
         if (courseId != null && !courseId.isEmpty()) {
-            return findAllByStudentPropertyIdAndCoursePropertyId(studentId, courseId);
+            return findAllByStudentPropertyIdAndCoursePropertyIdOrderByCreatedDateDesc(studentId, courseId);
         } else {
-            return findAllByStudentPropertyId(studentId);
+            return findAllByStudentPropertyIdOrderByCreatedDateDesc(studentId);
         }
     }
 

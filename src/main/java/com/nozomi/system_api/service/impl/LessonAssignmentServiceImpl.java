@@ -5,9 +5,12 @@ import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginatedLessonAssignmentDTO;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.entity.enums.LessonAssignmentStatusTypes;
+import com.nozomi.system_api.entity.enums.StudentHasAssignmentMarksTypes;
+import com.nozomi.system_api.entity.enums.StudentHasAssignmentTypes;
 import com.nozomi.system_api.exception.DuplicateEntryException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.*;
+import com.nozomi.system_api.service.AssignmentQuestionTempService;
 import com.nozomi.system_api.service.LessonAssignmentService;
 import com.nozomi.system_api.util.FileDataHandler;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +18,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -28,6 +33,9 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
     private final CourseStageContentRepository courseStageContentRepository;
     private final IntakeRepository intakeRepository;
     private final EnrollmentRepository enrollmentRepository;
+    private final AssignmentQuestionTempService assignmentQuestionTempService;
+    private final LessonAssignmentTempRepository lessonAssignmentTempRepository;
+    private final StudentHasAssignmentRepository studentHasAssignmentRepository;
     private final CourseRepository courseRepository;
 
     @Override
@@ -67,7 +75,7 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
 
     @Override
     public void updateAssignment(RequestLessonAssignmentDTO dto, String assignmentId) {
-        if (dto==null) throw new EntryNotFoundException("Dto data not found");
+        if (dto == null) throw new EntryNotFoundException("Dto data not found");
         if (assignmentId.isEmpty()) throw new EntryNotFoundException("Assignment id not found");
 
         Optional<LessonAssignment> selectedAssignment = lessonAssignmentRepo.findById(assignmentId);
@@ -85,6 +93,7 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
     }
 
     @Override
+    @Transactional
     public void changeStatus(LessonAssignmentStatusTypes statusType, String assignmentId) {
         if (statusType == null) throw new EntryNotFoundException("StatusType Not Found");
         if (assignmentId.isEmpty()) throw new EntryNotFoundException("Assignment Id not found");
@@ -98,6 +107,21 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
         lessonAssignment.setStatusType(statusType);
 
         lessonAssignmentRepo.save(lessonAssignment);
+
+//        if (statusType == LessonAssignmentStatusTypes.CLOSED) {
+//            lessonAssignmentTempRepository.deleteAllByLessonAssignmentPropertyId(selectedAssignment.get().getPropertyId());
+//
+//            List<StudentHasAssignment> allStudentAssignmentsData = studentHasAssignmentRepository.findAllByAssignmentPropertyId(selectedAssignment.get().getPropertyId());
+//            allStudentAssignmentsData.forEach(item -> {
+//                if (item.getStatusType() != StudentHasAssignmentTypes.COMPLETED && item.getStatusType() != StudentHasAssignmentTypes.REPEAT_START) {
+//                    item.setStatusType(StudentHasAssignmentTypes.CLOSED);
+//                    item.setUpdateAt(Instant.now());
+//                    item.setMarksType(StudentHasAssignmentMarksTypes.FAILED);
+//                    item.setFullMarks(0L);
+//                }
+//            });
+//            studentHasAssignmentRepository.saveAll(allStudentAssignmentsData);
+//        }
     }
 
     @Override
@@ -150,7 +174,7 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
     }
 
     @Override
-    public PaginatedLessonAssignmentDTO getAllByLessonIdAndIntake(String lessonId,String intake, int page, int size, Boolean areOnlyActivated) {
+    public PaginatedLessonAssignmentDTO getAllByLessonIdAndIntake(String lessonId, String intake, int page, int size, Boolean areOnlyActivated) {
         if (size < 1) throw new EntryNotFoundException("Page Size Must Not Be Less Than 1");
 
         Pageable pageable = PageRequest.of(page, size);
@@ -162,10 +186,10 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
 
         Page<LessonAssignment> allAssignments = null;
 
-        if (!areOnlyActivated){
-            allAssignments = lessonAssignmentRepo.findByLessonPropertyIdAndIntakePropertyIdOrderByOrderIndexAsc(lessonId,intake,pageable);
-        }else {
-            allAssignments = lessonAssignmentRepo.findByLessonPropertyIdAndIntakePropertyIdAndStatusTypeInOrderByOrderIndexAsc(lessonId,intake,types,pageable);
+        if (!areOnlyActivated) {
+            allAssignments = lessonAssignmentRepo.findByLessonPropertyIdAndIntakePropertyIdOrderByOrderIndexAsc(lessonId, intake, pageable);
+        } else {
+            allAssignments = lessonAssignmentRepo.findByLessonPropertyIdAndIntakePropertyIdAndStatusTypeInOrderByOrderIndexAsc(lessonId, intake, types, pageable);
         }
 
         return PaginatedLessonAssignmentDTO.builder()
