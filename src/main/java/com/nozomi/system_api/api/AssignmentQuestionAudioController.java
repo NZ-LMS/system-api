@@ -11,7 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.sql.SQLException;
 
 @RestController
-@RequestMapping("/api/v1/test/assignment-questions-audio")
+@RequestMapping("/api/v1/assignment-questions-audio")
 @RequiredArgsConstructor
 public class AssignmentQuestionAudioController {
     private final AssignmentQuestionAudioService assignmentQuestionAudioService;

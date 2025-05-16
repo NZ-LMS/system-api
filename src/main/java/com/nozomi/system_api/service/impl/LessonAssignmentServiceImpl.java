@@ -33,6 +33,10 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
     private final CourseStageContentRepository courseStageContentRepository;
     private final IntakeRepository intakeRepository;
     private final EnrollmentRepository enrollmentRepository;
+    private final AssignmentQuestionTempService assignmentQuestionTempService;
+    private final LessonAssignmentTempRepository lessonAssignmentTempRepository;
+    private final StudentHasAssignmentRepository studentHasAssignmentRepository;
+    private final CourseRepository courseRepository;
 
     @Override
     public String createAssignment(RequestLessonAssignmentDTO dto, String lessonId, String intakeId) {
@@ -60,6 +64,12 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
                 .build();
 
         LessonAssignment savedAssignment = lessonAssignmentRepo.save(newAssignment);
+        long assigmentCount = lessonAssignmentRepo.countLessonAssignmentsByLesson(selectedLesson.get());
+        if (assigmentCount > selectedIntake.get().getCourse().getAssigmentCount()){
+            Course selectedCourse = courseRepository.findById(selectedIntake.get().getPropertyId()).orElseThrow(() -> new EntryNotFoundException("Course Not Found"));
+            selectedCourse.setAssigmentCount((int) assigmentCount);
+            courseRepository.save(selectedCourse);
+        }
         return savedAssignment.getPropertyId();
     }
 

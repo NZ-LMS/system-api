@@ -26,28 +26,28 @@ public interface PaymentRepository extends JpaRepository<Payment, String> {
             """,
             nativeQuery = true
     )
-    List<MonthlyRevenue> findMonthlyRevenue(@Param("status") String status, @Param("byYear") int byYear);
+    List<MonthlyRevenue> findMonthlyRevenue(@Param("status") String status, @Param("byYear")int byYear);
 
     // Yearly revenue
     @Query(
             value = """
                 SELECT 
-                    YEAR(p.paid_at) AS year,
+                    CAST(YEAR(p.paid_at) AS SIGNED) AS year,
                     SUM(p.amount) AS totalRevenue
                 FROM payment p
-                WHERE p.status = :status
-                GROUP BY YEAR(p.paid_at)
+                WHERE p.status = :status AND YEAR(p.paid_at) = :byYear
+                GROUP BY CAST(YEAR(p.paid_at) AS SIGNED)
                 ORDER BY year DESC
             """,
             nativeQuery = true
     )
-    List<YearlyRevenue> findYearlyRevenue(@Param("status") String status);
+    List<YearlyRevenue> findYearlyRevenue(@Param("status") String status, @Param("byYear")int byYear);
 
     // Total revenue
     @Query(
             value = """
                 SELECT 
-                    SUM(p.amount) AS totalRevenue
+                    COALESCE(SUM(p.amount), 0) AS totalRevenue
                 FROM payment p
                 WHERE p.status = :status
             """,

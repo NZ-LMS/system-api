@@ -10,7 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/test/assignment-sub-question")
+@RequestMapping("/api/v1/assignment-sub-question")
 @RequiredArgsConstructor
 public class AssignmentSubQuestionController {
     private final AssignmentSubQuestionService assignmentSubQuestionService;

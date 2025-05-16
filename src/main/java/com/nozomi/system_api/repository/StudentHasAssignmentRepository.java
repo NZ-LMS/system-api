@@ -3,7 +3,9 @@ package com.nozomi.system_api.repository;
 import com.nozomi.system_api.dto.response.converters.AssignmentMarksStats;
 import com.nozomi.system_api.entity.CourseContentType;
 import com.nozomi.system_api.entity.Intake;
+import com.nozomi.system_api.entity.Student;
 import com.nozomi.system_api.entity.StudentHasAssignment;
+import com.nozomi.system_api.entity.enums.StudentHasAssignmentMarksTypes;
 import com.nozomi.system_api.entity.enums.StudentHasAssignmentTypes;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -67,5 +69,10 @@ public interface StudentHasAssignmentRepository extends JpaRepository<StudentHas
     );
 
     List<StudentHasAssignment> findAllByAssignmentPropertyId(String assignmentId);
+
+
+    Page<StudentHasAssignment> findAllByStudentPropertyIdAndStatusTypeOrderByUpdateAtDesc(String studentId, StudentHasAssignmentTypes type, Pageable pageable);
+
+    long countStudentHasAssignmentsByAssignment_IntakeAndStudentAndStatusTypeAndMarksType(Intake assignmentIntake, Student student, StudentHasAssignmentTypes statusType, StudentHasAssignmentMarksTypes marksType);
 
 }

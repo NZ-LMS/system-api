@@ -16,6 +16,7 @@ import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.DashboardService;
 import com.nozomi.system_api.service.EnrollmentService;
 import com.nozomi.system_api.service.PaymentService;
+import com.nozomi.system_api.service.StudentProgressService;
 import com.nozomi.system_api.util.FileDataHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
@@ -42,6 +43,7 @@ public class DashboardServiceImpl implements DashboardService {
     private final InstructorIntakeAssignationRepository instructorIntakeAssignationRepository;
     private final StudentHasAssignmentRepository studentHasAssignmentRepository;
     private final CourseContentTypeRepository courseContentTypeRepository;
+    private final StudentProgressService studentProgressService;
 
 
 
@@ -94,7 +96,8 @@ public class DashboardServiceImpl implements DashboardService {
         }
 
         Enrollment enrollment = enrollmentRepository.getEnrollmentByStudentAndIntake(student.getPropertyId(), intake.getPropertyId()).orElseThrow(() -> new EntryNotFoundException("Enrollment not found"));
-
+        enrollment.setProgress(studentProgressService.calculateStudentProgress(studentId, intake.getPropertyId()));
+        enrollmentRepository.save(enrollment);
 
         return ResponseStudentDashboardDetailDTO.builder()
                 .assigmentMarksDetailList(getAssigmentMarksDetailList(studentId, intakeId))
@@ -163,8 +166,8 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
     @Override
-    public List<YearlyRevenue> calculateYearlyRevenue() {
-        return paymentRepository.findYearlyRevenue(PaymentStatus.SUCCESS.name());
+    public List<YearlyRevenue> calculateYearlyRevenue(String year) {
+        return paymentRepository.findYearlyRevenue(PaymentStatus.SUCCESS.name(), Integer.parseInt(year));
     }
 
     @Override

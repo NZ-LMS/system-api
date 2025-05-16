@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/test/students")
+@RequestMapping("/api/v1/students")
 public class StudentController {
 
     private final StudentService studentService;
@@ -138,6 +138,23 @@ public class StudentController {
                                 .code(204)
                                 .message("Students deleted")
                                 .data(null)
+                                .build()
+                );
+    }
+
+    @GetMapping("/non-paid-students/list")
+    public ResponseEntity<StandardResponseDTO> getNonPaidStudentsList(
+            @RequestParam(defaultValue = "") String searchText,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size)
+    {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Non Paid Students found")
+                                .data(studentService.findNonPaidStudents(searchText, page, size))
                                 .build()
                 );
     }

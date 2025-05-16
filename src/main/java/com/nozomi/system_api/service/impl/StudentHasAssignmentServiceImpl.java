@@ -223,5 +223,18 @@ public class StudentHasAssignmentServiceImpl implements StudentHasAssignmentServ
 
         selectedStudentHasAssignment.get().setMarksType(marksType);
         studentHasAssignmentRepository.save(selectedStudentHasAssignment.get());
+        setCourseCompleteness(selectedStudentHasAssignment.get(), marksType);
+    }
+
+    private void setCourseCompleteness(StudentHasAssignment studentHasAssignment, StudentHasAssignmentMarksTypes marksType) {
+        if (studentHasAssignment.getAssignment().getFinalAssignment() && marksType == StudentHasAssignmentMarksTypes.PASSED){
+            Enrollment enrollment = enrollmentRepository.findByStudentPropertyIdAndCoursePropertyId(
+                    studentHasAssignment.getStudent().getPropertyId(), studentHasAssignment.getAssignment().getIntake().getCourse().getPropertyId()
+                    ).orElseThrow(() -> new EntryNotFoundException("Enrollment not found for this assigment"));
+            enrollment.setCourseCompleteness(true);
+            enrollmentRepository.save(enrollment);
+
+
+        }
     }
 }

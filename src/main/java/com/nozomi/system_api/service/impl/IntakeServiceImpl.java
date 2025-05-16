@@ -6,6 +6,7 @@ import com.nozomi.system_api.dto.request.RequestEmploymentDetailDTO;
 import com.nozomi.system_api.dto.request.RequestIntakeDTO;
 import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginateIntakeDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginateStudentIntakeEnrollmentDetailDTO;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.entity.core.AcademicAndProfessionalBackground;
 import com.nozomi.system_api.entity.core.Address;
@@ -134,31 +135,36 @@ public class IntakeServiceImpl implements IntakeService {
     }
 
     @Override
-    public PaginateIntakeDTO findAllForStudent(String courseId, String studentId) {
+    public PaginateStudentIntakeEnrollmentDetailDTO findAllForStudent(String courseId, String studentId) {
         if (studentId.isEmpty()) throw new EntryNotFoundException("Student Id Not Found");
 
         List<Enrollment> selectedEnrollments = enrollmentRepository.findByStudentAndOptionalCourseOrderByCreatedDateDesc(studentId, courseId);
 
-        List<ResponseIntakeDTO> list = new ArrayList<>();
+        List<ResponseStudentIntakeEnrollmentDetailDTO> list = new ArrayList<>();
         for (Enrollment e:selectedEnrollments){
-            Optional<Intake> selectedIntake = intakeRepository.findById(e.getIntake().getPropertyId());
-            list.add(
-                    ResponseIntakeDTO.builder()
-                            .propertyId(selectedIntake.get().getPropertyId())
-                            .name(selectedIntake.get().getName())
-                            .intakeNumber(selectedIntake.get().getIntakeNumber())
-                            .intakeStartDate(selectedIntake.get().getIntakeStartDate())
-                            .intakeEndDate(selectedIntake.get().getIntakeEndDate())
-                            .availableSeats(selectedIntake.get().getAvailableSeats())
-                            .activeStatus(selectedIntake.get().isActiveStatus())
-                            .price(selectedIntake.get().getPrice())
-                            .isInstalmentEnabled(selectedIntake.get().isInstallmentEnabled())
-                            .courseId(selectedIntake.get().getCourse().getPropertyId())
-                            .courseName(selectedIntake.get().getCourse().getName())
+            Optional<Intake> selectedIntake = intakeRepository.findByPropertyIdOrderByIntakeStartDateDesc(e.getIntake().getPropertyId());
+            list.add(ResponseStudentIntakeEnrollmentDetailDTO.builder()
+                            .intake(
+                                    ResponseIntakeDTO.builder()
+                                            .propertyId(selectedIntake.get().getPropertyId())
+                                            .name(selectedIntake.get().getName())
+                                            .intakeNumber(selectedIntake.get().getIntakeNumber())
+                                            .intakeStartDate(selectedIntake.get().getIntakeStartDate())
+                                            .intakeEndDate(selectedIntake.get().getIntakeEndDate())
+                                            .availableSeats(selectedIntake.get().getAvailableSeats())
+                                            .activeStatus(selectedIntake.get().isActiveStatus())
+                                            .price(selectedIntake.get().getPrice())
+                                            .isInstalmentEnabled(selectedIntake.get().isInstallmentEnabled())
+                                            .courseId(selectedIntake.get().getCourse().getPropertyId())
+                                            .courseName(selectedIntake.get().getCourse().getName())
+                                            .build()
+                            )
+                            .access(e.getCanAccessCourse())
                             .build()
+
             );
         }
-        return  PaginateIntakeDTO.builder()
+        return  PaginateStudentIntakeEnrollmentDetailDTO.builder()
                 .count((long) selectedEnrollments.size())
                 .dataList(list)
                 .build();

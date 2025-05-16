@@ -17,7 +17,7 @@ public interface DashboardService {
     ResponseInstructorDashboardDetailDTO getInstructorDashboardDetail(String instructorId, String intakeId);
 
     List<MonthlyRevenue> calculateMonthlyRevenue(String year);
-    List<YearlyRevenue> calculateYearlyRevenue();
+    List<YearlyRevenue> calculateYearlyRevenue(String year);
     BigDecimal totalRevenue();
 
 
