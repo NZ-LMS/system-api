@@ -96,7 +96,7 @@ public class DashboardServiceImpl implements DashboardService {
         }
 
         Enrollment enrollment = enrollmentRepository.getEnrollmentByStudentAndIntake(student.getPropertyId(), intake.getPropertyId()).orElseThrow(() -> new EntryNotFoundException("Enrollment not found"));
-        enrollment.setProgress(studentProgressService.calculateStudentProgress(studentId, intakeId));
+        enrollment.setProgress(studentProgressService.calculateStudentProgress(studentId, intake.getPropertyId()));
         enrollmentRepository.save(enrollment);
 
         return ResponseStudentDashboardDetailDTO.builder()
