@@ -38,7 +38,7 @@ public interface IntakeRepository extends JpaRepository<Intake, String> {
 
     Optional<Intake> findTopByCoursePropertyIdOrderByIntakeStartDateDesc(String courseId);
 
-    Optional<Intake> findByPropertyIdOrderByIntakeStartDateDesc(String id);
+    Optional<Intake> findByPropertyIdOrderByIntakeStartDateAsc(String id);
 
     List<Intake> findIntakesByActiveStatus(boolean activeStatus, Sort sort);
 }

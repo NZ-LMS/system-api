@@ -96,9 +96,22 @@ public class StudentAssignmentFailedRequestServiceImpl implements StudentAssignm
                         pageable
                 );
 
+        List<ResponseFailedRequestCustomDTO> list = new ArrayList<>();
+        resultPage.forEach(item->{
+            list.add(
+                    ResponseFailedRequestCustomDTO.builder()
+                            .requestId(item.getRequestId())
+                            .fullName(item.getFullName())
+                            .username(item.getUsername())
+                            .assignmentName(item.getAssignmentName())
+                            .requestState(item.getRequestState())
+                            .build()
+            );
+        });
+
         return PaginatedFailedRequestsDTO.builder()
                 .count(resultPage.getTotalElements())
-                .dataList(resultPage.getContent())
+                .dataList(list)
                 .build();
     }
 

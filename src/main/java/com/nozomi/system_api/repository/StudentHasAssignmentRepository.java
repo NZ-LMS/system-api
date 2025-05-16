@@ -66,5 +66,6 @@ public interface StudentHasAssignmentRepository extends JpaRepository<StudentHas
             Pageable pageable
     );
 
+    List<StudentHasAssignment> findAllByAssignmentPropertyId(String assignmentId);
 
 }

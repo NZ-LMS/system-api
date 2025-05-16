@@ -137,11 +137,11 @@ public class IntakeServiceImpl implements IntakeService {
     public PaginateIntakeDTO findAllForStudent(String courseId, String studentId) {
         if (studentId.isEmpty()) throw new EntryNotFoundException("Student Id Not Found");
 
-        List<Enrollment> selectedEnrollments = enrollmentRepository.findByStudentAndOptionalCourse(studentId, courseId);
+        List<Enrollment> selectedEnrollments = enrollmentRepository.findByStudentAndOptionalCourseOrderByCreatedDateDesc(studentId, courseId);
 
         List<ResponseIntakeDTO> list = new ArrayList<>();
         for (Enrollment e:selectedEnrollments){
-            Optional<Intake> selectedIntake = intakeRepository.findByPropertyIdOrderByIntakeStartDateDesc(e.getIntake().getPropertyId());
+            Optional<Intake> selectedIntake = intakeRepository.findById(e.getIntake().getPropertyId());
             list.add(
                     ResponseIntakeDTO.builder()
                             .propertyId(selectedIntake.get().getPropertyId())
