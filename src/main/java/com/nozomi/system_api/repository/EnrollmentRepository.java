@@ -115,6 +115,6 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment,String> {
            
     List<Enrollment> findAllByStudentPropertyIdInAndCoursePropertyIdIn(Set<String> studentIds, Set<String> courseIds);
 
-    List<Enrollment> findByStudentIdInAndCourseIdIn(Set<String> studentIds, Set<String> courseIds);
+    List<Enrollment> findByStudentPropertyIdInAndIntakeCoursePropertyIdIn(Set<String> studentIds, Set<String> courseIds);
 
 }
