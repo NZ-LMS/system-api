@@ -15,11 +15,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 @RequiredArgsConstructor
 public class StudentProgressServiceImpl implements StudentProgressService {
-    private LessonAssignmentRepository lessonAssignmentRepository;
-    private CourseStageRepository courseStageRepository;
-    private StudentRepository studentRepository;
-    private IntakeRepository intakeRepository;
-    private StudentHasAssignmentRepository studentHasAssignmentRepository;
+    private final LessonAssignmentRepository lessonAssignmentRepository;
+    private final CourseStageRepository courseStageRepository;
+    private final StudentRepository studentRepository;
+    private final IntakeRepository intakeRepository;
+    private final StudentHasAssignmentRepository studentHasAssignmentRepository;
 
     @Override
     public boolean verifyEligibilityForNextCourseStage(String studentId) {
