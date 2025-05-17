@@ -17,6 +17,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.Year;
 
 @Service
@@ -93,6 +94,70 @@ public class EmailServiceImpl implements EmailService {
         }
     }
 
+    @Override
+    public boolean sendInstallmentPaymentSuccessEmail(String toEmail, String subject, String courseName, BigDecimal paymentAmount, String paymentDate, String paymentMethod, String nextInstallmentDate, int installmentNumber, String courseURL, String orderId) {
+        logger.info("Sending course installment payment success email to {}", toEmail);
+
+        String htmlBody = emailTemplateHelper.loadHtmlTemplate("templates/nozomi-course-installment-success-email-template.html")
+                .orElseThrow(() -> new EmailServiceException("Failed to load course installment payment success email template"));
+
+        htmlBody = replaceInstallmentDetailsPlaceholders(htmlBody,courseName,paymentAmount,paymentDate,paymentMethod,nextInstallmentDate,installmentNumber,courseURL,orderId);
+
+        Email from = new Email(sendGridConfig.getFromEmail());
+        Email to = new Email(toEmail);
+        Content content = new Content("text/html", htmlBody);
+        Mail mail = new Mail(from, subject, to, content);
+
+        SendGrid sg = new SendGrid(sendGridConfig.getEmailKey());
+        Request request = new Request();
+
+        try {
+            request.setMethod(Method.POST);
+            request.setEndpoint("mail/send");
+            request.setBody(mail.build());
+
+            Response response = sg.api(request);
+            logger.info("Course installment payment success email sent to {} with status code: {}", toEmail, response.getStatusCode());
+
+            return response.getStatusCode() >= 200 && response.getStatusCode() < 300;
+        } catch (IOException ex) {
+            logger.error("Course installment payment success email sending failed: {}", ex.getMessage());
+            throw new EmailServiceException("Course enrollment email sending failed.");
+        }
+    }
+
+    @Override
+    public boolean sendUserAccountCredentialsEmail(String toEmail, String subject, String fullName, String role, String email, String password, String loginUrl) {
+        logger.info("Sending user account credentials email to {}", toEmail);
+
+        String htmlBody = emailTemplateHelper.loadHtmlTemplate("templates/nozomi-user-account-credentials-email-template.html")
+                .orElseThrow(() -> new EmailServiceException("Failed to load user account credentials email template"));
+
+        htmlBody = replaceUserCredentialsPlaceholders(htmlBody,fullName,role,email,password,loginUrl);
+
+        Email from = new Email(sendGridConfig.getFromEmail());
+        Email to = new Email(toEmail);
+        Content content = new Content("text/html", htmlBody);
+        Mail mail = new Mail(from, subject, to, content);
+
+        SendGrid sg = new SendGrid(sendGridConfig.getEmailKey());
+        Request request = new Request();
+
+        try {
+            request.setMethod(Method.POST);
+            request.setEndpoint("mail/send");
+            request.setBody(mail.build());
+
+            Response response = sg.api(request);
+            logger.info("User account credentials email sent to {} with status code: {}", toEmail, response.getStatusCode());
+
+            return response.getStatusCode() >= 200 && response.getStatusCode() < 300;
+        } catch (IOException ex) {
+            logger.error("User account credentials email sending failed: {}", ex.getMessage());
+            throw new EmailServiceException("User account credentials email sending failed.");
+        }
+    }
+
 
 
     private String replaceTemplatePlaceholders(String htmlBody, String otp) {
@@ -106,6 +171,29 @@ public class EmailServiceImpl implements EmailService {
                 .replace("${courseName}", courseName)
                 .replace("${startDate}", startDate)
                 .replace("${duration}", duration + " months")
+                .replace("${year}", String.valueOf(Year.now().getValue()));
+    }
+
+    private String replaceInstallmentDetailsPlaceholders(String htmlBody, String courseName,BigDecimal paymentAmount, String paymentDate, String paymentMethod, String nextInstallmentDate, int installmentNumber, String courseURL, String orderId) {
+        return htmlBody
+                .replace("${courseName}", courseName)
+                .replace("${paymentAmount}", paymentAmount + "")
+                .replace("${paymentDate}", paymentDate)
+                .replace("${paymentMethod}", paymentMethod)
+                .replace("${installmentNumber}", installmentNumber + "")
+                .replace("${nextInstallmentDate}", nextInstallmentDate)
+                .replace("${courseURL}", courseURL)
+                .replace("${orderId}", orderId)
+                .replace("${year}", String.valueOf(Year.now().getValue()));
+    }
+
+    private String replaceUserCredentialsPlaceholders(String htmlBody, String fullName, String role, String email, String password, String loginUrl) {
+        return htmlBody
+                .replace("${fullName}", fullName)
+                .replace("${role}", role)
+                .replace("${email}", email)
+                .replace("${password}", password)
+                .replace("${loginUrl}", loginUrl)
                 .replace("${year}", String.valueOf(Year.now().getValue()));
     }
 
