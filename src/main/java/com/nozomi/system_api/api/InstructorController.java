@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -75,6 +76,7 @@ public class InstructorController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> createInstructor(@Valid @RequestBody RequestInstructorDTO dto) {
         instructorService.create(dto);
         return ResponseEntity
@@ -89,6 +91,7 @@ public class InstructorController {
     }
 
     @PutMapping("/{instructorId}")
+    @PreAuthorize("hasAnyRole('ADMIN','TRAINER')")
     public ResponseEntity<StandardResponseDTO> updateInstructor(@PathVariable String instructorId,
                                                                 @Valid @RequestBody RequestInstructorDTO dto) {
         instructorService.update(dto, instructorId);
@@ -104,6 +107,7 @@ public class InstructorController {
     }
 
     @DeleteMapping("/{instructorId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> deleteInstructor(@PathVariable String instructorId) {
         instructorService.delete(instructorId);
         return ResponseEntity
@@ -118,6 +122,7 @@ public class InstructorController {
     }
 
     @PatchMapping("/change-status/{instructorId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> changeInstructorStatus(@PathVariable String instructorId) {
         instructorService.changeStatus(instructorId);
         return ResponseEntity
@@ -132,6 +137,7 @@ public class InstructorController {
     }
 
     @PostMapping("/role/assign")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> changeUserRoleOfInstructor(@RequestParam String roleId, @RequestParam String userId, @RequestParam boolean active) {
 
         applicationUserService.changeRoleForApplicationUser(roleId, userId, active);

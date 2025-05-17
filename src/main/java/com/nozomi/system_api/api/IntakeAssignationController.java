@@ -6,6 +6,7 @@ import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,6 +17,7 @@ public class IntakeAssignationController {
     private final InstructorIntakeAssignationService instructorIntakeAssignationService;
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> assignIntakeToInstructor(
             @RequestBody RequestInstructorIntakeAssignationDTO dto) {
 
@@ -30,6 +32,7 @@ public class IntakeAssignationController {
                         .build());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{instructorId}/{intakeId}")
     public ResponseEntity<StandardResponseDTO> updateAssignation(
             @RequestBody RequestInstructorIntakeAssignationDTO dto,
@@ -47,6 +50,8 @@ public class IntakeAssignationController {
                         .build());
     }
 
+
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{instructorId}/{intakeId}")
     public ResponseEntity<StandardResponseDTO> deleteAssignation(
             @PathVariable String instructorId,
@@ -77,6 +82,8 @@ public class IntakeAssignationController {
                         .build());
     }
 
+
+    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{instructorId}/{intakeId}")
     public ResponseEntity<StandardResponseDTO> changeAssignationStatus(
             @PathVariable String instructorId,

@@ -10,6 +10,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -24,6 +25,7 @@ public class LectureRecordController {
     private final LectureRecordService lectureRecordService;
 
     @PostMapping("/trainer/create")
+    @PreAuthorize("hasAnyRole('ADMIN','TRAINER')")
     public ResponseEntity<StandardResponseDTO> addRecord(@ModelAttribute RequestLectureRecordDTO dto) throws SQLException, JsonProcessingException {
 
         lectureRecordService.addRecord(dto);
@@ -143,6 +145,7 @@ public class LectureRecordController {
     }
 
     @PutMapping("/trainer/update-availability/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','TRAINER')")
     public ResponseEntity<StandardResponseDTO> updateFreeAvailability(@RequestParam boolean status, @PathVariable String id) {
         lectureRecordService.updateFreeAvailability(id, status);
         return new ResponseEntity<>(
@@ -153,6 +156,7 @@ public class LectureRecordController {
     }
 
     @DeleteMapping("/trainer/delete/{recordId}")
+    @PreAuthorize("hasAnyRole('ADMIN','TRAINER')")
     public ResponseEntity<StandardResponseDTO> delete(@PathVariable String recordId) throws SQLException, UnsupportedEncodingException {
         lectureRecordService.delete(recordId);
         return new ResponseEntity<>(

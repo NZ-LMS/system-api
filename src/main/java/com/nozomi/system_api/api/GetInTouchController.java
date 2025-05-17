@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -32,6 +33,7 @@ public class GetInTouchController {
     }
 
     @DeleteMapping("/{messageId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> deleteMessage(@PathVariable String messageId) {
         getInTouchService.delete(messageId);
         return ResponseEntity
@@ -46,6 +48,7 @@ public class GetInTouchController {
     }
 
     @PatchMapping("/change-status")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> changeMessageStatus(
             @RequestParam GetInTouchStatus status,
             @RequestParam String messageId

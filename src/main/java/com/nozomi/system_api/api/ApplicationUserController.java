@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -82,6 +83,7 @@ public class ApplicationUserController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> getAllApplicationUsers(@RequestParam String searchText, int page, int size) {
         return ResponseEntity.ok(
                 StandardResponseDTO.builder()
@@ -93,6 +95,7 @@ public class ApplicationUserController {
     }
 
     @GetMapping("/role/{username}")
+    @PreAuthorize("hasAnyRole('ADMIN','TRAINER','STUDENT')")
     public ResponseEntity<StandardResponseDTO> getApplicationUserRoleByUsername(@PathVariable String username) {
         return ResponseEntity.ok(
                 StandardResponseDTO.builder()

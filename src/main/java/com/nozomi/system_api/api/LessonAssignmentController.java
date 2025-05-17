@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -19,6 +20,7 @@ public class LessonAssignmentController {
     private final LessonAssignmentService lessonAssignmentService;
 
     @PostMapping()
+    @PreAuthorize("hasAnyRole('ADMIN','TRAINER')")
     public ResponseEntity<StandardResponseDTO> createAssignment(
             @Valid @RequestBody RequestLessonAssignmentDTO dto,
             @RequestParam String lessonId,
@@ -32,6 +34,7 @@ public class LessonAssignmentController {
     }
 
     @PutMapping("/{assignmentId}")
+    @PreAuthorize("hasAnyRole('ADMIN','TRAINER')")
     public ResponseEntity<StandardResponseDTO> updateAssignment(
             @RequestBody RequestLessonAssignmentDTO dto,
             @PathVariable String assignmentId
@@ -48,6 +51,7 @@ public class LessonAssignmentController {
     }
 
     @PatchMapping
+    @PreAuthorize("hasAnyRole('ADMIN','TRAINER')")
     public ResponseEntity<StandardResponseDTO> changeStatus(
             @Valid @RequestParam LessonAssignmentStatusTypes statusType,
             @RequestParam String assignmentId
@@ -60,6 +64,7 @@ public class LessonAssignmentController {
     }
 
     @DeleteMapping("/{assignmentId}")
+    @PreAuthorize("hasAnyRole('ADMIN','TRAINER')")
     public ResponseEntity<StandardResponseDTO> deleteAssignment(
             @PathVariable String assignmentId
     ){

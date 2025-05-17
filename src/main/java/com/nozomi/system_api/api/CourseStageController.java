@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,6 +22,7 @@ public class CourseStageController {
     private final CourseStageService courseStageService;
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> createCourseStage(@Valid @RequestBody RequestCourseStageDTO dto) {
         courseStageService.create(dto);
         return ResponseEntity
@@ -33,6 +35,7 @@ public class CourseStageController {
     }
 
     @PutMapping("/{courseStageId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> updateCourseStage(@Valid @RequestBody RequestCourseStageDTO dto, @PathVariable String courseStageId) {
         courseStageService.update(dto, courseStageId);
         return ResponseEntity
@@ -45,6 +48,7 @@ public class CourseStageController {
     }
 
     @DeleteMapping("/{courseStageId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> deleteCourseStage(@PathVariable String courseStageId) {
         courseStageService.delete(courseStageId);
         return ResponseEntity
