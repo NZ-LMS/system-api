@@ -9,6 +9,8 @@ import com.nozomi.system_api.entity.enums.StudentHasAssignmentMarksTypes;
 import com.nozomi.system_api.entity.enums.StudentHasAssignmentTypes;
 import com.nozomi.system_api.exception.DuplicateEntryException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
+import com.nozomi.system_api.exception.InvalidAccessException;
+import com.nozomi.system_api.exception.UnauthorizedException;
 import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.AssignmentQuestionTempService;
 import com.nozomi.system_api.service.LessonAssignmentService;
@@ -159,8 +161,18 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
     }
 
     @Override
-    public PaginatedLessonAssignmentDTO getAllByLessonIdAndIntake(String lessonId, String intake, int page, int size, Boolean areOnlyActivated) {
+    public PaginatedLessonAssignmentDTO getAllByLessonIdAndIntake(String lessonId, String intake, String studentId, int page, int size, Boolean areOnlyActivated) {
         if (size < 1) throw new EntryNotFoundException("Page Size Must Not Be Less Than 1");
+        if (studentId != null && !studentId.isBlank()) {
+            Optional<Enrollment> selectedEnrollment = enrollmentRepository.getEnrollmentByStudentAndIntake(studentId, intake);
+
+            if (selectedEnrollment.isPresent()) {
+                Enrollment enrollment = selectedEnrollment.get();
+                if (!enrollment.getCanAccessCourse()) {
+                    throw new InvalidAccessException("Please pay your installment before making assignments.");
+                }
+            }
+        }
 
         Pageable pageable = PageRequest.of(page, size);
 

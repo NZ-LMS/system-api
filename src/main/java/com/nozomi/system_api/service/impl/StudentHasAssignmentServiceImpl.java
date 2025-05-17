@@ -13,6 +13,7 @@ import com.nozomi.system_api.entity.enums.StudentHasAssignmentMarksTypes;
 import com.nozomi.system_api.entity.enums.StudentHasAssignmentTypes;
 import com.nozomi.system_api.exception.DuplicateEntryException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
+import com.nozomi.system_api.exception.InvalidAccessException;
 import com.nozomi.system_api.exception.UnauthorizedException;
 import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.StudentHasAssignmentService;
@@ -50,7 +51,7 @@ public class StudentHasAssignmentServiceImpl implements StudentHasAssignmentServ
             throw new EntryNotFoundException("Assignment data not found and please check your assignment id");
 
         if (selectedAssignment.get().getStatusType() != LessonAssignmentStatusTypes.ACTIVATED)
-            throw new UnauthorizedException(String.format("This %s Has Been Closed By The Panel And Must Wait Until This Assignment Is Reactivated.",selectedAssignment.get().getTitle()));
+            throw new InvalidAccessException(String.format("This %s Has Been Closed By The Panel And Must Wait Until This Assignment Is Reactivated.",selectedAssignment.get().getTitle()));
 
         Optional<StudentHasAssignmentStatusTracker> selectedStudentAssignmentTracker = studentHasAssignmentStatusTrackerRepository.findByStudentAssignmentIdStudentIdAndStudentAssignmentIdAssignmentId(dto.getStudentId(), dto.getAssignmentId());
 

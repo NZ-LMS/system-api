@@ -20,7 +20,7 @@ public interface CourseStageRepository extends JpaRepository<CourseStage, String
 
     List<CourseStage> findByCourseAndCourseContentTypeAndOrderIndexGreaterThanOrderByOrderIndex(Course course, CourseContentType courseContentType, int orderIndexIsGreaterThan);
 
-    List<CourseStage> findAllByCoursePropertyIdAndCourseContentTypePropertyIdAndActiveStatusOrderByOrderIndexAsc(String courseId,String typeId,boolean status);
+    List<CourseStage> findAllByCoursePropertyIdAndCourseContentTypePropertyIdAndActiveStatusOrderByOrderIndexAsc(String courseId,String typeId,Boolean status);
 
     @Query("SELECT COUNT(cs) FROM CourseStage cs WHERE cs.course.propertyId = :courseId")
     long countCourseStagesByCourseId(@Param("courseId") String courseId);
