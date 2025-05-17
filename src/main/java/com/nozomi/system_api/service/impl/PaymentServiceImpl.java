@@ -68,6 +68,9 @@ public class PaymentServiceImpl implements PaymentService {
     @Value("${payhere.target_url}")
     private String targetUrl;
 
+    @Value("${client.app.origin}")
+    private String clientOrigin;
+
 
 
 
@@ -326,13 +329,18 @@ public class PaymentServiceImpl implements PaymentService {
 
                 enrollment.setCanAccessCourse(true);
                 enrollmentRepository.save(enrollment);
-//                emailService.sendCourseEnrollmentSuccessEmail(
-//                        selectedStudent.getEmail(),
-//                        "Course Enrollment Successful",
-//                        selectedIntake.getCourse().getName(),
-//                        selectedIntake.getIntakeStartDate().toString(),
-//                        String.valueOf(selectedIntake.getCourse().getDuration())
-//                );
+                emailService.sendInstallmentPaymentSuccessEmail(
+                        selectedStudent.getEmail(),
+                        "Installment Payment Successful",
+                        selectedIntake.getCourse().getName(),
+                        updatedPayment.getAmount(),
+                        updatedPayment.getPaidAt().toString(),
+                        updatedPayment.getMethod(),
+                        updatedPayment.getStudentInstallmentPlan().getInstallment().getEndDate().toString(),
+                        updatedPayment.getInstallmentNumber(),
+                        clientOrigin + "/#/lms/process/my-courses/details?courseId=" + selectedIntake.getCourse().getPropertyId(),
+                        updatedPayment.getPropertyId()
+                );
                 return true;
             }
             if (enrollmentService.createEnrollment(student,intake)) {
