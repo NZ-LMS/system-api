@@ -76,8 +76,19 @@ public class DashboardServiceImpl implements DashboardService {
         }
 
         if (intake == null){
+
+            List<ResponseStudentDashboardAssigmentMarksDetailDTO> assigmentMarksDetailDTOS = new ArrayList<>();
+            for (CourseContentType specialization: courseContentTypeRepository.findAll()){
+                assigmentMarksDetailDTOS.add(
+                        ResponseStudentDashboardAssigmentMarksDetailDTO.builder()
+                                .assigmentType(specialization.getType())
+                                .marks(0L)
+                                .build()
+                );
+
+            }
             return ResponseStudentDashboardDetailDTO.builder()
-                    .assigmentMarksDetailList(List.of())
+                    .assigmentMarksDetailList(assigmentMarksDetailDTOS)
                     .courseOverview(ResponseStudentDashboardCourseOverviewDTO.builder()
                             .courseName("")
                             .progress(0)
