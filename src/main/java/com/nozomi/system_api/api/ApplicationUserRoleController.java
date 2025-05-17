@@ -6,6 +6,7 @@ import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,6 +31,7 @@ public class ApplicationUserRoleController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> createRole(
             @Validated @RequestBody RequestApplicationRoleDTO requestDTO
     ) {
@@ -46,6 +48,7 @@ public class ApplicationUserRoleController {
     }
 
     @PutMapping("/{roleId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> updateRole(
             @PathVariable String roleId,
             @Validated @RequestBody RequestApplicationRoleDTO requestDTO
@@ -63,6 +66,7 @@ public class ApplicationUserRoleController {
     }
 
     @DeleteMapping("/{roleId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> deleteRole(@PathVariable String roleId) {
         applicationUserRoleService.delete(roleId);
         return ResponseEntity

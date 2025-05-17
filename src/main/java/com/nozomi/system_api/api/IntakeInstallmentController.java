@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,6 +21,7 @@ public class IntakeInstallmentController {
     private final IntakeInstalmentService installmentService;
 
     @PostMapping("/{intakeId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> createInstallment(@Valid @RequestBody List<RequestIntakeInstalmentDTO> dto, @PathVariable String intakeId) {
         installmentService.create(dto, intakeId);
         return ResponseEntity
@@ -32,6 +34,7 @@ public class IntakeInstallmentController {
     }
 
     @PutMapping("/{intakeId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> updateInstallment(@Valid @RequestBody List<RequestIntakeInstalmentDTO> dto,
                                                                  @PathVariable String intakeId) {
         installmentService.update(dto, intakeId);
@@ -45,6 +48,7 @@ public class IntakeInstallmentController {
     }
 
     @DeleteMapping("/{intakeId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> deleteInstallment(@PathVariable String intakeId) {
         installmentService.delete(intakeId);
         return ResponseEntity
@@ -57,6 +61,7 @@ public class IntakeInstallmentController {
     }
 
     @PatchMapping("/change-status/{installmentId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> changeStatus(@PathVariable String installmentId) {
         installmentService.changeStatus(installmentId);
         return ResponseEntity

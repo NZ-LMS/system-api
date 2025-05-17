@@ -7,6 +7,7 @@ import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -18,6 +19,7 @@ public class CourseController {
     private final CourseService courseService;
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN','TRAINER')")
     public ResponseEntity<StandardResponseDTO> getAllCourses(@RequestParam(defaultValue = "") String searchText) {
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -96,6 +98,7 @@ public class CourseController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> createCourse(@ModelAttribute RequestCourseDTO dto) {
         courseService.create(dto);
         return ResponseEntity
@@ -110,6 +113,7 @@ public class CourseController {
     }
 
     @PutMapping("/{courseId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> updateCourse(@ModelAttribute RequestCourseDTO dto, @PathVariable String courseId) {
         courseService.update(dto,courseId);
         return ResponseEntity
@@ -124,6 +128,7 @@ public class CourseController {
     }
 
     @DeleteMapping("/{courseId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> deleteCourse(@PathVariable String courseId) {
         courseService.delete(courseId);
         return ResponseEntity

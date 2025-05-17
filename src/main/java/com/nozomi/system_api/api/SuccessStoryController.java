@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -48,6 +49,7 @@ public class SuccessStoryController {
     }
 
     @DeleteMapping("/{userId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> deleteSuccessStory(@PathVariable String userId) {
         successStoryService.delete(userId);
         return ResponseEntity
@@ -62,6 +64,7 @@ public class SuccessStoryController {
     }
 
     @PatchMapping("/change-status")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> changeSuccessStoryStatus(
             @RequestParam SuccessStoryStatus status,
             @RequestParam String storyId

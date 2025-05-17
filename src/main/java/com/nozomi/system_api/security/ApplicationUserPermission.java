@@ -9,18 +9,16 @@ public enum ApplicationUserPermission {
     STUDENT_READ("student:read"),
     TRAINER_WRITE("trainer:write"),
     TRAINER_READ("trainer:read"),
-    LECTURE_READ("lecture:read"),
-    LECTURE_WRITE("lecture:write"),
-    EXAM_READ("exam:read"),
-    EXAM_WRITE("exam:write"),
+    LECTURE_READ("instructor:read"),
+    LECTURE_WRITE("instructor:write"),
+    EXAM_READ("assigment:read"),
+    EXAM_WRITE("assigment:write"),
     ASSIGNMENT_READ("assignment:read"),
     ASSIGNMENT_WRITE("assignment:write"),
     ASSIGNMENT_SUBMISSION_READ("assignment_submission:read"),
     ASSIGNMENT_SUBMISSION_WRITE("assignment_submission:write"),
     PAYMENT_READ("payment:read"),
-    PAYMENT_WRITE("payment:write"),
-    VIVA_READ("viva:read"),
-    VIVA_WRITE("viva:write");
+    PAYMENT_WRITE("payment:write");
 
 
 

@@ -23,6 +23,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -62,6 +63,9 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
     private final OTPGenerator otpGenerator;
     private final EmailService emailService;
     private final FileDataHandler fileDataHandler;
+
+    @Value("${admin.app.origin}")
+    private String adminOrigin;
 
 
     @Override
@@ -443,7 +447,16 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
     private ApplicationUser createApplicationUser(RequestApplicationUserByAdminDTO dto) {
         if (dto == null) throw new BadRequestException("Invalid request data");
         String generatedPassword = generatePassword();
-        System.out.println("generated user password: "+generatedPassword);
+
+        emailService.sendUserAccountCredentialsEmail(
+                dto.getUsername(),
+                "Account Credentials",
+                dto.getFullName(),
+                dto.getRole(),
+                dto.getUsername(),
+                generatedPassword,
+                adminOrigin
+        );
         // You can email this password to the user here if needed.
         return createApplicationUserBase(
                 dto.getUsername(),

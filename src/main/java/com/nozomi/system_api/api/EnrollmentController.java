@@ -7,6 +7,7 @@ import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -58,6 +59,7 @@ public class EnrollmentController {
     }
 
     @PatchMapping("/{enrollmentId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> changeActiveStatus(
             @PathVariable String enrollmentId
     ){
@@ -69,6 +71,7 @@ public class EnrollmentController {
     }
 
     @PatchMapping("/change-course-access")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> changeCourseAccessStatus(
             @RequestParam(defaultValue = "") String studentId,
             @RequestParam(defaultValue = "") String intakeId
@@ -81,6 +84,7 @@ public class EnrollmentController {
     }
 
     @PatchMapping("/change-all-course-access")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> changeAllCourseAccessStatus(@RequestParam boolean access){
        enrollmentService.changeAllNonPaidStudentsCourseAccessStatus(access);
         return new ResponseEntity<>(
