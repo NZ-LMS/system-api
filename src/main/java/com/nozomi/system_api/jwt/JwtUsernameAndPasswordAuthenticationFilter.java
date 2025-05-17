@@ -57,7 +57,7 @@ public class JwtUsernameAndPasswordAuthenticationFilter extends UsernamePassword
             ApplicationUser applicationUser = applicationUserService.findById(supportSpringApplicationUser.getUserId());
 
 
-            if (appType.equals("client") && applicationUser.getRoles().stream().noneMatch(r -> r.getRoleName().equals("STUDENT") || r.getRoleName().equals("ADMIN") || r.getRoleName().equals("TRAINER"))) {
+            if (appType.equals("client") && applicationUser.getRoles().stream().noneMatch(r -> r.getRoleName().equals("STUDENT"))) {
                 writeResponse(response,"Login Failed...Only STUDENT role users can access the client application",HttpStatus.FORBIDDEN,null);
                 return null;
             }
