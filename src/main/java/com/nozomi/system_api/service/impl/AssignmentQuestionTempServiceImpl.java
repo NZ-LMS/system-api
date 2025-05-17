@@ -9,6 +9,7 @@ import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.entity.enums.LessonAssignmentStatusTypes;
 import com.nozomi.system_api.entity.enums.LessonAssignmentTempDidTypes;
 import com.nozomi.system_api.exception.EntryNotFoundException;
+import com.nozomi.system_api.exception.InvalidAccessException;
 import com.nozomi.system_api.exception.UnauthorizedException;
 import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.AssignmentQuestionTempService;
@@ -115,7 +116,7 @@ public class AssignmentQuestionTempServiceImpl implements AssignmentQuestionTemp
         Optional<LessonAssignment> selectedAssignment = lessonAssignmentRepository.findById(tempLessonAssignmentData.get().getLessonAssignment().getPropertyId());
 
         if (selectedAssignment.get().getStatusType() != LessonAssignmentStatusTypes.ACTIVATED)
-            throw new UnauthorizedException(String.format("This %s Has Been Closed By The Panel And Must Wait Until This Assignment Is Reactivated.",selectedAssignment.get().getTitle()));
+            throw new InvalidAccessException(String.format("This %s Has Been Closed By The Panel And Must Wait Until This Assignment Is Reactivated.",selectedAssignment.get().getTitle()));
 
         return ResponseAssignmentQuestionTempDTO.builder()
                 .propertyId(allData.get().getPropertyId())

@@ -78,11 +78,12 @@ public class LessonAssignmentController {
     public ResponseEntity<StandardResponseDTO> getAllAssignments(
             @RequestParam String lessonId,
             @RequestParam String intakeId,
+            @RequestParam(required = false) String studentId,
             @RequestParam int page,
             @RequestParam int size,
             @RequestParam(defaultValue = "false") Boolean areOnlyActivated
     ){
-        PaginatedLessonAssignmentDTO allData = lessonAssignmentService.getAllByLessonIdAndIntake(lessonId,intakeId, page, size,areOnlyActivated);
+        PaginatedLessonAssignmentDTO allData = lessonAssignmentService.getAllByLessonIdAndIntake(lessonId,intakeId, studentId, page, size,areOnlyActivated);
         return new ResponseEntity<>(
                 new StandardResponseDTO(
                         200,

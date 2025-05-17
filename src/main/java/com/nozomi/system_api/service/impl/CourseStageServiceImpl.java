@@ -89,7 +89,7 @@ public class CourseStageServiceImpl implements CourseStageService {
 
         for (CourseContentType s:allTypes){
             List<CourseStage> allData
-                    = courseStageRepository.findAllByCoursePropertyIdAndCourseContentTypePropertyIdAndActiveStatusOrderByOrderIndexAsc(courseId,s.getPropertyId(),true);
+                    = courseStageRepository.findAllByCoursePropertyIdAndCourseContentTypePropertyIdAndActiveStatusOrderByOrderIndexAsc(courseId,s.getPropertyId(),Boolean.TRUE);
 
                 responseClientCourseStageTypeDTOS.add(
                         ResponseClientCourseStageTypeDTO.builder()
@@ -111,7 +111,7 @@ public class CourseStageServiceImpl implements CourseStageService {
 
         for (CourseContentType s:allTypes){
             List<CourseStage> allData
-                    = courseStageRepository.findAllByCoursePropertyIdAndCourseContentTypePropertyIdAndActiveStatusOrderByOrderIndexAsc(courseId,s.getPropertyId(),true);
+                    = courseStageRepository.findAllByCoursePropertyIdAndCourseContentTypePropertyIdAndActiveStatusOrderByOrderIndexAsc(courseId,s.getPropertyId(),Boolean.TRUE);
 
             responseClientCourseStageTypeDTOS.add(
                     ResponseAuthenticatedCourseStageTypeDTO.builder()
