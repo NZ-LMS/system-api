@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -18,6 +19,7 @@ public class FAQController {
     private final FAQService faqService;
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> createFAQ(@Valid @RequestBody RequestFAQDTO dto) {
         faqService.create(dto);
         return ResponseEntity
@@ -32,6 +34,7 @@ public class FAQController {
     }
 
     @PutMapping("/{faqId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> updateFAQ(@Valid @RequestBody RequestFAQDTO dto, @PathVariable String faqId) {
         faqService.update(dto, faqId);
         return ResponseEntity
@@ -46,6 +49,7 @@ public class FAQController {
     }
 
     @DeleteMapping("/{faqId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> deleteFAQ(@Valid @PathVariable String faqId) {
         faqService.delete(faqId);
         return ResponseEntity
@@ -60,6 +64,7 @@ public class FAQController {
     }
 
     @PatchMapping("/change-status/{faqId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> changeFAQStatus(@PathVariable String faqId) {
         faqService.changeStatus(faqId);
         return ResponseEntity

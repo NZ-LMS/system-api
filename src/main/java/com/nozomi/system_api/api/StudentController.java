@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -115,6 +116,7 @@ public class StudentController {
     }
 
     @PutMapping("/{studentId}")
+    @PreAuthorize("hasAnyRole('ADMIN','TRAINER','STUDENT')")
     public ResponseEntity<StandardResponseDTO> updateStudent(@Valid @RequestBody RequestStudentDTO dto, @PathVariable String studentId) {
         studentService.update(dto,studentId);
         return ResponseEntity
@@ -129,6 +131,7 @@ public class StudentController {
     }
 
     @DeleteMapping("/{studentId}")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> deleteStudent(@PathVariable String studentId) {
         studentService.delete(studentId);
         return ResponseEntity
