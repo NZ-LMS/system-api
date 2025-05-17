@@ -17,7 +17,7 @@ public class DashboardController {
 
 
     @GetMapping("/student/enrolled/list/{studentId}")
-    @PreAuthorize("hasRole('STUDENT')")
+    @PreAuthorize("hasAnyRole('STUDENT','ADMIN','TRAINER')")
     public ResponseEntity<StandardResponseDTO> getStudentDashboardDetails(@PathVariable String studentId) {
         return ResponseEntity
                 .status(HttpStatus.OK)
