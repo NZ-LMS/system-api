@@ -12,6 +12,7 @@ import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.ApplicationUserAvatarRepository;
 import com.nozomi.system_api.repository.ApplicationUserRepository;
 import com.nozomi.system_api.service.ApplicationUserAvatarService;
+import com.nozomi.system_api.service.FileService;
 import com.nozomi.system_api.util.FileDataHandler;
 import com.nozomi.system_api.util.UploadedResourceBinaryDataDTO;
 import lombok.RequiredArgsConstructor;
@@ -34,7 +35,7 @@ public class ApplicationUserAvatarServiceImpl implements ApplicationUserAvatarSe
 
     private final ApplicationUserAvatarRepository applicationUserAvatarRepository;
     private final ApplicationUserRepository applicationUserRepository;
-    private final FileServiceImpl fileService;
+    private final FileService fileService;
     private final FileDataHandler fileDataHandler;
 
     @Override
