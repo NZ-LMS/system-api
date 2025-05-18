@@ -1,13 +1,11 @@
 package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.dto.request.RequestLectureRecordDTO;
-import com.nozomi.system_api.dto.response.ResponseLectureRecordDetailsDTO;
-import com.nozomi.system_api.dto.response.ResponsePlayerDataDTO;
-import com.nozomi.system_api.dto.response.ResponseRecordDataDto;
-import com.nozomi.system_api.dto.response.ResponseRecordPlayDto;
+import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginatedResponseLectureRecordDetailsDTO;
 import com.nozomi.system_api.entity.Intake;
 import com.nozomi.system_api.entity.LectureRecord;
+import com.nozomi.system_api.entity.LectureResourceLink;
 import com.nozomi.system_api.entity.core.ThumbnailFileResource;
 import com.nozomi.system_api.entity.core.VideoResource;
 import com.nozomi.system_api.exception.EntryNotFoundException;
@@ -25,14 +23,19 @@ import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.sql.rowset.serial.SerialBlob;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -50,20 +53,18 @@ public class LectureRecordServiceImpl implements LectureRecordService {
 
 
     @Override
-    public void addRecord(RequestLectureRecordDTO dto) throws SQLException {
+    public void addRecord(RequestLectureRecordDTO dto, MultipartFile thumbnail1, MultipartFile video1) throws SQLException {
         UploadedResourceBinaryDataDTO video = null;
         UploadedResourceBinaryDataDTO thumbnail = null;
-
         try {
-            Intake selectedIntake = intakeRepo.findById(dto.getIntakeId()).orElseThrow(() ->new EntryNotFoundException("Intake Data was not found") );
-
-            thumbnail = fileService.create(dto.getThumbnail() , bucket,"lecture-record/" + selectedIntake.getCourse().getPropertyId() + "/" + selectedIntake.getPropertyId() + "/thumbnail/");
-
-            video = fileService.create(dto.getVideo(), bucket, "lecture-record/" + selectedIntake.getCourse().getPropertyId() + "/" + selectedIntake.getPropertyId() + "/record/" + UUID.randomUUID() + "/");
-
+            Intake selectedIntake = intakeRepo.findById(dto.getIntakeId()).orElseThrow(() -> new EntryNotFoundException("Intake Data was not found"));
+            thumbnail = fileService.create(thumbnail1, bucket, "lecture-record/" + selectedIntake.getCourse().getPropertyId() + "/" + selectedIntake.getPropertyId() + "/thumbnail/");
+            video = fileService.create(video1, bucket, "lecture-record/" + selectedIntake.getCourse().getPropertyId() + "/" + selectedIntake.getPropertyId() + "/record/" + UUID.randomUUID() + "/");
             LectureRecord lectureRecord = LectureRecord.builder()
                     .propertyId(UUID.randomUUID().toString())
-                    .createdDate(dto.getDate())
+                    .createdDate(dto.getDate().toInstant()
+                            .atZone(ZoneId.systemDefault())
+                            .toLocalDate())
                     .freeAvailability(dto.isFreeAvailability())
                     .title(dto.getTitle())
                     .length(dto.getLength())
@@ -92,7 +93,6 @@ public class LectureRecordServiceImpl implements LectureRecordService {
             assert video != null;
             fileService.delete(fileDataHandler.extractActualFileName(new InputStreamReader(thumbnail.getFilename().getBinaryStream())), bucket, thumbnail.getDirectory());
             fileService.delete(fileDataHandler.extractActualFileName(new InputStreamReader(video.getFilename().getBinaryStream())), bucket, video.getDirectory());
-
             throw new InternalServerException(e.getMessage());
         }
     }
@@ -139,7 +139,41 @@ public class LectureRecordServiceImpl implements LectureRecordService {
 
     @Override
     public List<ResponseLectureRecordDetailsDTO> findAllForStudent(String intakeId, String content) {
-        return List.of();
+        return lectureRecordRepository.findByIntakeAndContentId(intakeId, content).stream().map(this::toResponseLectureDetails).collect(Collectors.toList());
+    }
+
+    private ResponseLectureRecordDetailsDTO toResponseLectureDetails(LectureRecord e) {
+
+        if (e == null) {
+            return null;
+        }
+
+        return ResponseLectureRecordDetailsDTO.builder()
+                .propertyId(e.getPropertyId())
+                .date(Date.from(e.getCreatedDate().atStartOfDay(ZoneId.systemDefault()).toInstant()))
+                .freeAvailability(e.isFreeAvailability())
+                .title(e.getTitle())
+                .length(e.getLength())
+                .activeState(e.getActiveState())
+                .thumbnailFileResource(e.getThumbnailFileResource().getThumbnailResourceUrl() == null ? null : fileDataHandler.blobToString(e.getThumbnailFileResource().getThumbnailResourceUrl()))
+                .intakeId(e.getIntake().getPropertyId())
+                .stageContentDTO(null)
+                .responseLectureResourceLinkDTOS(
+                        e.getLectureResourceLinks()
+                                .stream()
+                                .map(this::toResponseLectureResourceLinkDTO)
+                                .collect(Collectors.toList())
+                )
+                .build();
+    }
+
+    private ResponseLectureResourceLinkDTO toResponseLectureResourceLinkDTO(LectureResourceLink e) {
+        if (e == null) return null;
+        return ResponseLectureResourceLinkDTO.builder()
+                .propertyId(e.getPropertyId())
+                .resourceUrl(fileDataHandler.blobToString(e.getResourceUrl()))
+                .resourceDate(LocalDate.from(e.getResourceDate()))
+                .build();
     }
 
     @Override

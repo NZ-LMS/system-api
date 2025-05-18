@@ -1,6 +1,7 @@
 package com.nozomi.system_api.api;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nozomi.system_api.dto.request.RequestLectureRecordDTO;
 import com.nozomi.system_api.service.LectureRecordService;
 import com.nozomi.system_api.util.StandardResponseDTO;
@@ -12,6 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
@@ -26,9 +28,15 @@ public class LectureRecordController {
 
     @PostMapping("/trainer/create")
     @PreAuthorize("hasAnyRole('ADMIN','TRAINER')")
-    public ResponseEntity<StandardResponseDTO> addRecord(@ModelAttribute RequestLectureRecordDTO dto) throws SQLException, JsonProcessingException {
+    public ResponseEntity<StandardResponseDTO> addRecord(
+            @RequestParam("data") String data,
+            @RequestParam("thumbnail") MultipartFile thumbnail,
+            @RequestParam("video") MultipartFile video
+            ) throws SQLException, JsonProcessingException {
+        ObjectMapper objectMapper = new ObjectMapper();
+        RequestLectureRecordDTO dto = objectMapper.readValue(data, RequestLectureRecordDTO.class);
+        lectureRecordService.addRecord(dto, thumbnail, video);
 
-        lectureRecordService.addRecord(dto);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(
@@ -109,14 +117,15 @@ public class LectureRecordController {
         );
     }
 
-    @GetMapping("/user/record-list/{intakeId}")
+    @GetMapping("/user/record-list/{lessonId}")
+    @PreAuthorize("hasAnyRole('STUDENT')")
     public ResponseEntity<StandardResponseDTO> getAll(
-            @PathVariable String intakeId,
-            @RequestParam String content
+            @PathVariable String lessonId,
+            @RequestParam String intakeId
     ) {
         return new ResponseEntity<>(
                 new StandardResponseDTO(200,
-                        "Record Details List!", lectureRecordService.findAllForStudent(intakeId,content)),
+                        "Record Details List!", lectureRecordService.findAllForStudent(intakeId,lessonId)),
                 HttpStatus.OK
         );
     }
