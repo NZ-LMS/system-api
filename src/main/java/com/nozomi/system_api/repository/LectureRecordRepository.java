@@ -21,4 +21,7 @@ public interface LectureRecordRepository extends JpaRepository<LectureRecord, St
     @Query(nativeQuery = true, value = "SELECT * FROM lecture_record WHERE intake_property_id IN (?1) ORDER BY date ASC LIMIT 20")
     List<LectureRecord> getLatestRecordsForStudents(List<String> intakeIds);
 
+    @Query(nativeQuery = true, value = "SELECT * FROM lecture_recording WHERE intake_id=?1 AND course_stage_conent=?2")
+    List<LectureRecord> findByIntakeAndContentId(String intakeId, String contentId);
+
 }

@@ -3,6 +3,7 @@ package com.nozomi.system_api.dto.response;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 
 @AllArgsConstructor
@@ -13,7 +14,7 @@ import java.util.List;
 public class ResponseLectureRecordDetailsDTO {
     private String propertyId;
 
-    private LocalDate date;
+    private Date date;
 
     private boolean freeAvailability;
 

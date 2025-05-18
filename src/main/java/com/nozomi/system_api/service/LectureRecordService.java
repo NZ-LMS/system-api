@@ -18,7 +18,7 @@ import java.util.List;
 
 public interface LectureRecordService {
 
-    void addRecord(RequestLectureRecordDTO dto) throws SQLException;
+    void addRecord(RequestLectureRecordDTO dto, MultipartFile thumbnail, MultipartFile video) throws SQLException;
 
     ResponseRecordDataDto getLectureRecordData(String intakeId) throws SQLException;
 
@@ -36,7 +36,7 @@ public interface LectureRecordService {
 
     void delete(String recordId) throws SQLException, UnsupportedEncodingException;
 
-    List<ResponseLectureRecordDetailsDTO> findAllForStudent(String intakeId, String content);
+    List<ResponseLectureRecordDetailsDTO> findAllForStudent(String intakeId, String lessonId);
 
     ResponsePlayerDataDTO loadPlayerData(String recordId);
 

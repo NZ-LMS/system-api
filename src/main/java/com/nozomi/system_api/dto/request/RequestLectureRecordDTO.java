@@ -13,10 +13,9 @@ import java.util.Date;
 @NoArgsConstructor
 @Builder
 public class RequestLectureRecordDTO {
-
     private String title;
     private String length;
-    private LocalDate date;
+    private Date date;
     private boolean freeAvailability;
     private String courseStageContentId;
     private String intakeId;
