@@ -87,9 +87,12 @@ public class CourseStageController {
 
     @GetMapping("/all-stages-for-authenticated/{courseId}")
     public ResponseEntity<StandardResponseDTO> getAllStagesAndDataByCourseIdAuthenticated(
-            @PathVariable String courseId
+            @PathVariable String courseId,
+            @RequestParam(required = false) String studentId,
+            @RequestParam(required = false) String intakeId
     ){
-        List<ResponseAuthenticatedCourseStageTypeDTO> allData = courseStageService.getAllStagesWithDataForAuthenticated(courseId);
+        List<ResponseAuthenticatedCourseStageTypeDTO> allData
+                = courseStageService.getAllStagesWithDataForAuthenticated(courseId,studentId,intakeId);
         return new ResponseEntity<>(
                 new StandardResponseDTO(
                         200,

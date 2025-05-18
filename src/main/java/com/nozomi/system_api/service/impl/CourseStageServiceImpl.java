@@ -3,14 +3,11 @@ package com.nozomi.system_api.service.impl;
 import com.nozomi.system_api.dto.request.RequestCourseStageDTO;
 import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginateResponseCourseStageDTO;
-import com.nozomi.system_api.entity.Course;
-import com.nozomi.system_api.entity.CourseContentType;
-import com.nozomi.system_api.entity.CourseStage;
-import com.nozomi.system_api.entity.CourseStageContent;
+import com.nozomi.system_api.entity.*;
+import com.nozomi.system_api.entity.enums.LessonAssignmentStatusTypes;
+import com.nozomi.system_api.entity.enums.StudentHasAssignmentTypes;
 import com.nozomi.system_api.exception.EntryNotFoundException;
-import com.nozomi.system_api.repository.CourseRepository;
-import com.nozomi.system_api.repository.CourseContentTypeRepository;
-import com.nozomi.system_api.repository.CourseStageRepository;
+import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.CourseStageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -21,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 @Service
@@ -31,6 +29,9 @@ public class CourseStageServiceImpl implements CourseStageService {
     private final CourseStageRepository courseStageRepository;
     private final CourseRepository courseRepository;
     private final CourseContentTypeRepository courseContentTypeRepository;
+    private final EnrollmentRepository enrollmentRepository;
+    private final LessonAssignmentRepository lessonAssignmentRepository;
+    private final StudentHasAssignmentRepository studentHasAssignmentRepository;
 
     @Override
     public void create(RequestCourseStageDTO requestCourseStageDTO) {
@@ -87,35 +88,36 @@ public class CourseStageServiceImpl implements CourseStageService {
 
         List<ResponseClientCourseStageTypeDTO> responseClientCourseStageTypeDTOS = new ArrayList<>();
 
-        for (CourseContentType s:allTypes){
+        for (CourseContentType s : allTypes) {
             List<CourseStage> allData
-                    = courseStageRepository.findAllByCoursePropertyIdAndCourseContentTypePropertyIdAndActiveStatusOrderByOrderIndexAsc(courseId,s.getPropertyId(),Boolean.TRUE);
+                    = courseStageRepository.findAllByCoursePropertyIdAndCourseContentTypePropertyIdAndActiveStatusOrderByOrderIndexAsc(courseId, s.getPropertyId(), Boolean.TRUE);
 
-                responseClientCourseStageTypeDTOS.add(
-                        ResponseClientCourseStageTypeDTO.builder()
-                                .contentType(s.getType())
-                                .stages(convertToResponseCourseStageDTO(allData))
-                                .build()
-                );
+            responseClientCourseStageTypeDTOS.add(
+                    ResponseClientCourseStageTypeDTO.builder()
+                            .contentType(s.getType())
+                            .stages(convertToResponseCourseStageDTO(allData))
+                            .build()
+            );
         }
         return responseClientCourseStageTypeDTOS;
     }
 
     @Override
-    public List<ResponseAuthenticatedCourseStageTypeDTO> getAllStagesWithDataForAuthenticated(String courseId) {
+    public List<ResponseAuthenticatedCourseStageTypeDTO> getAllStagesWithDataForAuthenticated(String courseId, String studentId, String intakeId) {
         if (courseId.isEmpty()) throw new EntryNotFoundException("Course id not found");
 
         List<CourseContentType> allTypes = courseContentTypeRepository.findAll();
 
         List<ResponseAuthenticatedCourseStageTypeDTO> responseClientCourseStageTypeDTOS = new ArrayList<>();
 
-        for (CourseContentType s:allTypes){
+        for (CourseContentType s : allTypes) {
             List<CourseStage> allData
-                    = courseStageRepository.findAllByCoursePropertyIdAndCourseContentTypePropertyIdAndActiveStatusOrderByOrderIndexAsc(courseId,s.getPropertyId(),Boolean.TRUE);
+                    = courseStageRepository.findAllByCoursePropertyIdAndCourseContentTypePropertyIdAndActiveStatusOrderByOrderIndexAsc(courseId, s.getPropertyId(), Boolean.TRUE);
 
             responseClientCourseStageTypeDTOS.add(
                     ResponseAuthenticatedCourseStageTypeDTO.builder()
                             .contentType(s.getType())
+                            .remainingAssignmentCount(setRemainingAssignmentsCount(s, studentId, intakeId))
                             .stages(convertToResponseCourseStageAuthenticatedDTO(allData))
                             .build()
             );
@@ -123,9 +125,33 @@ public class CourseStageServiceImpl implements CourseStageService {
         return responseClientCourseStageTypeDTOS;
     }
 
-    private List<ResponseClientCourseStageDTO> convertToResponseCourseStageDTO(List<CourseStage> allData){
+    private AtomicInteger setRemainingAssignmentsCount(CourseContentType s, String studentId, String intakeId) {
+        AtomicInteger count = new AtomicInteger();
+        if (studentId != null && intakeId != null) {
+            Optional<Enrollment> selectedEnrolment
+                    = enrollmentRepository.getEnrollmentByStudentAndIntake(studentId, intakeId);
+            if (selectedEnrolment.isPresent()) {
+                List<LessonAssignment> allAssignments
+                        = lessonAssignmentRepository.findAllByLessonCourseStageCourseContentTypePropertyIdAndIntakePropertyId(s.getPropertyId(), selectedEnrolment.get().getIntake().getPropertyId());
+                allAssignments.forEach(item -> {
+                    if (item.getStatusType() == LessonAssignmentStatusTypes.ACTIVATED) {
+                        Optional<StudentHasAssignment> selectedStudentAssignment
+                                = studentHasAssignmentRepository.findFirstByStudentPropertyIdAndAssignmentPropertyIdOrderByCreatedAtDesc(studentId, item.getPropertyId());
+                        if (selectedStudentAssignment.isPresent() && selectedStudentAssignment.get().getStatusType() != StudentHasAssignmentTypes.COMPLETED) {
+                            count.addAndGet(1);
+                        } else if (selectedStudentAssignment.isEmpty()) {
+                            count.addAndGet(1);
+                        }
+                    }
+                });
+            }
+        }
+        return count;
+    }
+
+    private List<ResponseClientCourseStageDTO> convertToResponseCourseStageDTO(List<CourseStage> allData) {
         List<ResponseClientCourseStageDTO> list = new ArrayList<>();
-        for (CourseStage s:allData){
+        for (CourseStage s : allData) {
             list.add(
                     ResponseClientCourseStageDTO.builder()
                             .title(s.getTitle())
@@ -138,9 +164,9 @@ public class CourseStageServiceImpl implements CourseStageService {
         return list;
     }
 
-    private List<ResponseAuthnticatedCourseStageDTO> convertToResponseCourseStageAuthenticatedDTO(List<CourseStage> allData){
+    private List<ResponseAuthnticatedCourseStageDTO> convertToResponseCourseStageAuthenticatedDTO(List<CourseStage> allData) {
         List<ResponseAuthnticatedCourseStageDTO> list = new ArrayList<>();
-        for (CourseStage s:allData){
+        for (CourseStage s : allData) {
             list.add(
                     ResponseAuthnticatedCourseStageDTO.builder()
                             .title(s.getTitle())
@@ -153,10 +179,10 @@ public class CourseStageServiceImpl implements CourseStageService {
         return list;
     }
 
-    private List<ResponseClientCourseStageLessonDTO> convertToResponseCourseStageLesson(Set<CourseStageContent> contentHashSet){
+    private List<ResponseClientCourseStageLessonDTO> convertToResponseCourseStageLesson(Set<CourseStageContent> contentHashSet) {
         List<ResponseClientCourseStageLessonDTO> list = new ArrayList<>();
-        for (CourseStageContent c:contentHashSet){
-            if (c.getActiveStatus()){
+        for (CourseStageContent c : contentHashSet) {
+            if (c.getActiveStatus()) {
                 list.add(
                         ResponseClientCourseStageLessonDTO.builder()
                                 .title(c.getTitle())
@@ -170,10 +196,10 @@ public class CourseStageServiceImpl implements CourseStageService {
         return list;
     }
 
-    private List<ResponseAuthenticatedCourseStageLessonDTO> convertToResponseCourseStageAuthenticatedLesson(Set<CourseStageContent> contentHashSet){
+    private List<ResponseAuthenticatedCourseStageLessonDTO> convertToResponseCourseStageAuthenticatedLesson(Set<CourseStageContent> contentHashSet) {
         List<ResponseAuthenticatedCourseStageLessonDTO> list = new ArrayList<>();
-        for (CourseStageContent c:contentHashSet){
-            if (c.getActiveStatus()){
+        for (CourseStageContent c : contentHashSet) {
+            if (c.getActiveStatus()) {
                 list.add(
                         ResponseAuthenticatedCourseStageLessonDTO.builder()
                                 .propertyId(c.getPropertyId())
@@ -194,7 +220,7 @@ public class CourseStageServiceImpl implements CourseStageService {
                 .orElseThrow(() -> new EntryNotFoundException("Course not found"));
 
         CourseContentType courseContentType = courseContentTypeRepository.findById(courseContentTypeId)
-                .orElseThrow(() ->new EntryNotFoundException("Course content type not found"));
+                .orElseThrow(() -> new EntryNotFoundException("Course content type not found"));
 
         Page<CourseStage> page = courseStageRepository.findAllByCourseAndCourseContentType(
                 course, courseContentType, PageRequest.of(pageNo, pageSize, Sort.by("orderIndex").ascending())
@@ -215,12 +241,12 @@ public class CourseStageServiceImpl implements CourseStageService {
 
 
     private int generateOrderIndex(Course course, CourseContentType courseContentType) {
-        return (int) (courseStageRepository.countCourseStageByCourseAndCourseContentType(course,courseContentType) + 1);
+        return (int) (courseStageRepository.countCourseStageByCourseAndCourseContentType(course, courseContentType) + 1);
     }
 
-    private CourseStage createCourseStage(RequestCourseStageDTO requestCourseStageDTO){
+    private CourseStage createCourseStage(RequestCourseStageDTO requestCourseStageDTO) {
         Course course = courseRepository.findById(requestCourseStageDTO.getCourseId())
-                .orElseThrow(() ->new EntryNotFoundException("Course not found"));
+                .orElseThrow(() -> new EntryNotFoundException("Course not found"));
 
         CourseContentType courseContentType = courseContentTypeRepository.findById(requestCourseStageDTO.getCourseContentType())
                 .orElseThrow(() -> new EntryNotFoundException("Course content type not found"));
