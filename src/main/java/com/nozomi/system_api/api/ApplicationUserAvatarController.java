@@ -18,7 +18,7 @@ public class ApplicationUserAvatarController {
 
     @GetMapping("/{userId}")
     @PreAuthorize("hasAnyRole('ADMIN','TRAINER','STUDENT')")
-    private ResponseEntity<StandardResponseDTO> getUserAvatarByUserId(@PathVariable String userId) {
+    public ResponseEntity<StandardResponseDTO> getUserAvatarByUserId(@PathVariable String userId) {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(
@@ -32,7 +32,7 @@ public class ApplicationUserAvatarController {
 
     @PostMapping("/{userId}")
     @PreAuthorize("hasAnyRole('ADMIN','TRAINER','STUDENT')")
-    private ResponseEntity<StandardResponseDTO> createUserAvatar(@RequestParam("userAvatar") MultipartFile file, @PathVariable String userId) {
+    public ResponseEntity<StandardResponseDTO> createUserAvatar(@RequestParam("userAvatar") MultipartFile file, @PathVariable String userId) {
         applicationUserAvatarService.create(file, userId);
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -47,7 +47,7 @@ public class ApplicationUserAvatarController {
 
     @PutMapping("/{userId}")
     @PreAuthorize("hasAnyRole('ADMIN','TRAINER','STUDENT')")
-    private ResponseEntity<StandardResponseDTO> updateUserAvatar(@RequestParam("userAvatar") MultipartFile file, @PathVariable String userId) {
+    public ResponseEntity<StandardResponseDTO> updateUserAvatar(@RequestParam("userAvatar") MultipartFile file, @PathVariable String userId) {
         applicationUserAvatarService.update(file, userId);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -62,7 +62,7 @@ public class ApplicationUserAvatarController {
 
     @DeleteMapping("/{userId}")
     @PreAuthorize("hasAnyRole('ADMIN','TRAINER','STUDENT')")
-    private ResponseEntity<StandardResponseDTO> deleteUserAvatar(@PathVariable String userId) {
+    public ResponseEntity<StandardResponseDTO> deleteUserAvatar(@PathVariable String userId) {
         applicationUserAvatarService.delete(userId);
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)
