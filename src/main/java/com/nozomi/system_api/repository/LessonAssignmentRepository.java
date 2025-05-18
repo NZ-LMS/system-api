@@ -55,4 +55,6 @@ public interface LessonAssignmentRepository extends JpaRepository<LessonAssignme
 
 
     long countLessonAssignmentsByLesson(CourseStageContent lesson);
+
+    List<LessonAssignment> findAllByLessonCourseStageCourseContentTypePropertyIdAndIntakePropertyId(String contentTypeId, String intakeId);
 }

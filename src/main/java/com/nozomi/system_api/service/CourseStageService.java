@@ -16,7 +16,7 @@ public interface CourseStageService {
     void update(@Valid RequestCourseStageDTO requestCourseStageDTO, String courseStageId);
     void delete(String courseStageId);
     public List<ResponseClientCourseStageTypeDTO> getAllStagesWithData(String courseId);
-    public List<ResponseAuthenticatedCourseStageTypeDTO> getAllStagesWithDataForAuthenticated(String courseId);
+    public List<ResponseAuthenticatedCourseStageTypeDTO> getAllStagesWithDataForAuthenticated(String courseId,String studentId,String intakeId);
 
     PaginateResponseCourseStageDTO findAllByCourseAndStageContentType(String courseId, String CourseStageContentTypeId, int pageNo, int pageSize);
 
