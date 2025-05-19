@@ -8,11 +8,13 @@ import com.nozomi.system_api.entity.LectureRecord;
 import com.nozomi.system_api.entity.LectureResourceLink;
 import com.nozomi.system_api.entity.core.ThumbnailFileResource;
 import com.nozomi.system_api.entity.core.VideoResource;
+import com.nozomi.system_api.exception.BadRequestException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.exception.InternalServerException;
 import com.nozomi.system_api.repository.CourseStageContentRepository;
 import com.nozomi.system_api.repository.IntakeRepository;
 import com.nozomi.system_api.repository.LectureRecordRepository;
+import com.nozomi.system_api.repository.LectureResourceLinkRepo;
 import com.nozomi.system_api.service.FileService;
 import com.nozomi.system_api.service.LectureRecordService;
 import com.nozomi.system_api.util.FileDataHandler;
@@ -34,6 +36,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -47,6 +50,8 @@ public class LectureRecordServiceImpl implements LectureRecordService {
     private final CourseStageContentRepository courseStageContentRepository;
     private final LectureRecordRepository lectureRecordRepository;
     private final FileDataHandler fileDataHandler;
+    private final LectureResourceLinkRepo lectureResourceLinkRepo;
+
 
     @Value("${aws.bucketName}")
     private String bucket;
@@ -88,11 +93,19 @@ public class LectureRecordServiceImpl implements LectureRecordService {
 
             lectureRecordRepository.save(lectureRecord);
 
-        } catch (Exception e) {
-            assert thumbnail != null;
-            assert video != null;
-            fileService.delete(fileDataHandler.extractActualFileName(new InputStreamReader(thumbnail.getFilename().getBinaryStream())), bucket, thumbnail.getDirectory());
-            fileService.delete(fileDataHandler.extractActualFileName(new InputStreamReader(video.getFilename().getBinaryStream())), bucket, video.getDirectory());
+        } catch (EntryNotFoundException | NullPointerException | SQLException e) {
+
+            if (thumbnail != null) {
+                fileService.delete(fileDataHandler.extractActualFileName(new InputStreamReader(thumbnail.getFilename().getBinaryStream())), bucket, thumbnail.getDirectory());
+
+            }
+            if (video != null) {
+                fileService.delete(fileDataHandler.extractActualFileName(new InputStreamReader(video.getFilename().getBinaryStream())), bucket, video.getDirectory());
+
+            }
+            if (e instanceof EntryNotFoundException) {
+                throw new EntryNotFoundException("Intake Data was not found");
+            }
             throw new InternalServerException(e.getMessage());
         }
     }
@@ -134,7 +147,34 @@ public class LectureRecordServiceImpl implements LectureRecordService {
 
     @Override
     public void delete(String recordId) throws SQLException, UnsupportedEncodingException {
+        List<LectureResourceLink> lectureResourceLinks = lectureResourceLinkRepo.findByRecordId(recordId);
+        if (!lectureResourceLinks.isEmpty()) {
+            throw new BadRequestException("Please Delete Lecture Resource Link ");
+        }
+        Optional<LectureRecord> lectureRecord = lectureRecordRepository.findById(recordId);
+        if (lectureRecord.isEmpty()) {
+            throw new EntryNotFoundException("Lecture Record not found.");
+        }
+        LectureRecord selectedRecord = lectureRecord.get();
+        fileService.delete(
+                fileDataHandler.extractActualFileName(
+                        new InputStreamReader(
+                                selectedRecord.getThumbnailFileResource().getThumbnailFileName().getBinaryStream())),
+                bucket,
+                new String(selectedRecord.getThumbnailFileResource().getThumbnailDirectory().getBytes(1,
+                        (int) selectedRecord.getThumbnailFileResource().getThumbnailDirectory().length()))
 
+        );
+        fileService.delete(
+                fileDataHandler.extractActualFileName(
+                        new InputStreamReader(
+                                selectedRecord.getVideoResource().getVideoFileName().getBinaryStream())),
+                bucket,
+                new String(selectedRecord.getVideoResource().getVideoDirectory().getBytes(1,
+                        (int) selectedRecord.getVideoResource().getVideoDirectory().length()))
+
+        );
+        lectureRecordRepository.delete(selectedRecord);
     }
 
     @Override

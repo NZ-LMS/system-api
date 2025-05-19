@@ -118,7 +118,7 @@ public class LectureRecordController {
     }
 
     @GetMapping("/user/record-list/{lessonId}")
-    @PreAuthorize("hasAnyRole('STUDENT')")
+    @PreAuthorize("hasAnyRole('STUDENT','TRAINER','ADMIN')")
     public ResponseEntity<StandardResponseDTO> getAll(
             @PathVariable String lessonId,
             @RequestParam String intakeId

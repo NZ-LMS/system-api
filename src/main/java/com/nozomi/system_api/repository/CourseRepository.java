@@ -2,6 +2,7 @@ package com.nozomi.system_api.repository;
 
 
 import com.nozomi.system_api.entity.Course;
+import com.nozomi.system_api.entity.enums.CourseLevel;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -15,6 +16,8 @@ public interface CourseRepository extends JpaRepository<Course, String> {
 
     @Query("SELECT COUNT(c) FROM Course c WHERE c.name LIKE %:searchText% OR c.description LIKE :searchText")
     int countCourses(@Param("searchText") String searchText);
+
+    List<Course> findByCourseLevel(CourseLevel courseLevel);
 
 
 

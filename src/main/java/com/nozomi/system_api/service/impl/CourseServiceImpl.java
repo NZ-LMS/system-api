@@ -5,6 +5,7 @@ import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginatedCourseDTO;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.entity.core.AcademicAndProfessionalBackground;
+import com.nozomi.system_api.entity.enums.CourseLevel;
 import com.nozomi.system_api.exception.BadRequestException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.exception.InternalServerException;
@@ -57,6 +58,10 @@ public class CourseServiceImpl implements CourseService {
         Course course = createCourse(requestCourseDTO);
         UploadedResourceBinaryDataDTO uploadedResourceBinaryDataDTO = null;
 
+
+        if (courseRepository.findByCourseLevel(CourseLevel.VERY_BEGINNER).isEmpty()){
+            throw new BadRequestException("Cannot add course without adding a VERY_BEGINNER course");
+        }
 
         try {
             if (requestCourseDTO.getCourseThumbnail() != null && !requestCourseDTO.getCourseThumbnail().isEmpty()) {

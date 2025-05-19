@@ -78,6 +78,7 @@ public class ApplicationSecurityConfig{
                         .requestMatchers(HttpMethod.GET, "/api/v1/courses/{courseId}").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/course-stages").permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/v1/intake-installments/by-intake/").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/api/v1/success-stories").permitAll()
                         .requestMatchers("/api/v1/instructors/visitors/**").permitAll()
                         .requestMatchers("/api/v1/instructors/visitors/**").permitAll()
                         .requestMatchers("/api/v1/test/**").permitAll()
