@@ -61,6 +61,7 @@ public class ApplicationSecurityConfig{
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/v1/users/visitor/**").permitAll()
                         .requestMatchers("/api/v1/roles/visitor/**").permitAll()
+                        .requestMatchers("/api/v1/statistics/visitors/**").permitAll()
                         .requestMatchers("/api/v1/course-content-types").permitAll()
                         .requestMatchers("/api/v1/course-stages/all-stages/**").permitAll()
                         .requestMatchers("/api/v1/users/forgot-password-request-code/**").permitAll()
