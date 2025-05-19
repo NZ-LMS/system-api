@@ -185,6 +185,7 @@ public class CourseStageServiceImpl implements CourseStageService {
             if (c.getActiveStatus()) {
                 list.add(
                         ResponseClientCourseStageLessonDTO.builder()
+                                .propertyId(c.getPropertyId())
                                 .title(c.getTitle())
                                 .description(c.getDescription())
                                 .orderIndex(c.getOrderIndex())

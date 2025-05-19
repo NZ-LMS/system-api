@@ -8,6 +8,7 @@ import lombok.*;
 @Setter
 @Builder
 public class ResponseClientCourseStageLessonDTO {
+    private String propertyId;
     private String title;
     private String description;
     private int orderIndex;
