@@ -117,10 +117,10 @@ public class LectureRecordController {
         );
     }
 
-    @GetMapping("/user/record-list/{lessonId}")
+    @GetMapping("/user/record-list")
     @PreAuthorize("hasAnyRole('STUDENT','TRAINER','ADMIN')")
     public ResponseEntity<StandardResponseDTO> getAll(
-            @PathVariable String lessonId,
+            @RequestParam String lessonId,
             @RequestParam String intakeId
     ) {
         return new ResponseEntity<>(
