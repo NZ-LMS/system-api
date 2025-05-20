@@ -67,24 +67,27 @@ public class AssignmentQuestionAudioServiceImpl implements AssignmentQuestionAud
     }
 
     @Override
-    public void updateAudio(MultipartFile audio, String audioId) throws SQLException {
-        if (audio.isEmpty()) throw new EntryNotFoundException("Audio not found");
+    public void updateAudio(MultipartFile audioFile, String audioId) throws SQLException {
+        if (audioFile.isEmpty()) throw new EntryNotFoundException("Audio file is empty");
         if (audioId.isEmpty()) throw new EntryNotFoundException("Audio id not found");
 
         Optional<AssignmentQuestionRecording> selectedAudioData = assignmentQuestionAudioRepository.findById(audioId);
         if (selectedAudioData.isEmpty()) throw new EntryNotFoundException("Audio data not found and please check your question id");
 
-        fileService.delete(
-                fileDataHandler.blobToString(new SerialBlob(selectedAudioData.get().getFileName())),
-                bucket,
-                fileDataHandler.blobToString(new SerialBlob(selectedAudioData.get().getDirectory()))
-        );
-        UploadedResourceBinaryDataDTO uploadedResourceBinaryDataDTO = fileService.create(audio, bucket, "assignments/question-audios");
+        AssignmentQuestionRecording audio = selectedAudioData.get();
+        String originalDirectory = fileDataHandler.blobToString(new SerialBlob(audio.getDirectory()));
+        String originalFileName = fileDataHandler.blobToString(new SerialBlob(audio.getFileName()));
 
-        selectedAudioData.get().setCreatedDate(Instant.now().toString());
-        selectedAudioData.get().setHash(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getHash()));
-        selectedAudioData.get().setFileName(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getFilename()));
-        selectedAudioData.get().setDirectory(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getResourceUrl()));
-        selectedAudioData.get().setResourceUrl(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getResourceUrl()));
+        fileService.delete(originalFileName, bucket, originalDirectory);
+
+        UploadedResourceBinaryDataDTO uploadedResource = fileService.create(audioFile, bucket, originalDirectory);
+
+        audio.setCreatedDate(Instant.now().toString());
+        audio.setHash(fileDataHandler.blobToByteArray(uploadedResource.getHash()));
+        audio.setFileName(fileDataHandler.blobToByteArray(uploadedResource.getFilename()));
+        audio.setDirectory(fileDataHandler.stringToByteArray(uploadedResource.getDirectory()));
+        audio.setResourceUrl(fileDataHandler.blobToByteArray(uploadedResource.getResourceUrl()));
+
+        assignmentQuestionAudioRepository.save(audio);
     }
 }

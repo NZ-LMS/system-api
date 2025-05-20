@@ -23,7 +23,6 @@ import java.security.NoSuchAlgorithmException;
 import java.sql.SQLException;
 import java.util.Base64;
 
-
 @Service
 @RequiredArgsConstructor
 public class FileServiceImpl implements FileService {
@@ -36,14 +35,19 @@ public class FileServiceImpl implements FileService {
     @Override
     public UploadedResourceBinaryDataDTO create(MultipartFile file, String bucket, String directory) {
         try {
+            // Normalize directory path - ensure it ends with a slash
+            String normalizedDirectory = directory.endsWith("/") ? directory : directory + "/";
 
+            // Generate new file name
             String newFileName = resourceNameGenerator.generateResourceName(file.getOriginalFilename());
-            String filePath = directory.endsWith("/") ? directory + newFileName : directory + "/" + newFileName;
+            String filePath = normalizedDirectory + newFileName;
 
-            // Base64 encode the MD5 hash for the contentMD5 field in the request
-            String contentMd5Base64 = Base64.getEncoder().encodeToString(calculateMD5(file.getInputStream()).getBytes());
+            // Calculate MD5 hash
+            byte[] fileBytes = file.getBytes(); // Read file content once
+            byte[] md5Digest = calculateMD5(fileBytes);
+            String contentMd5Base64 = Base64.getEncoder().encodeToString(md5Digest);
 
-            // Create PutObjectRequest with the contentMD5 and metadata
+            // Create PutObjectRequest
             PutObjectRequest putObjectRequest = PutObjectRequest.builder()
                     .bucket(bucket)
                     .key(filePath)
@@ -51,9 +55,8 @@ public class FileServiceImpl implements FileService {
 
             // Upload the file to S3
             PutObjectResponse putObjectResponse = s3Client.putObject(
-                    putObjectRequest, RequestBody.fromInputStream(file.getInputStream(), file.getSize())
+                    putObjectRequest, RequestBody.fromBytes(fileBytes)
             );
-
 
             logger.info("Successfully uploaded file to S3. Bucket: {}, File: {}", bucket, filePath);
 
@@ -63,13 +66,14 @@ public class FileServiceImpl implements FileService {
             // Create and return the response DTO with serial blobs for database storage
             return UploadedResourceBinaryDataDTO.builder()
                     .hash(new SerialBlob(contentMd5Base64.getBytes()))
-                    .directory(directory)
+                    .directory(new SerialBlob(normalizedDirectory.getBytes()).toString())
                     .filename(new SerialBlob(newFileName.getBytes()))
                     .resourceUrl(new SerialBlob(fileUrl.getBytes()))
                     .build();
 
         } catch (S3Exception | IOException | SQLException | NoSuchAlgorithmException e) {
-            logger.error("Failed to upload file to S3. File: {}, Bucket: {}, Error: {}", file.getOriginalFilename(), bucket, e.getMessage());
+            logger.error("Failed to upload file to S3. File: {}, Bucket: {}, Error: {}",
+                    file.getOriginalFilename(), bucket, e.getMessage());
             throw new AmazonS3ServiceException("Failed to upload file to S3.");
         }
     }
@@ -77,7 +81,9 @@ public class FileServiceImpl implements FileService {
     @Override
     public void delete(String fileName, String bucket, String directory) {
         try {
-            String filePath = directory.endsWith("/") ? directory + fileName : directory + "/" + fileName;
+            // Normalize directory path
+            String normalizedDirectory = directory.endsWith("/") ? directory : directory + "/";
+            String filePath = normalizedDirectory + fileName;
 
             // Delete the file from S3
             s3Client.deleteObject(builder -> builder
@@ -87,18 +93,18 @@ public class FileServiceImpl implements FileService {
 
             logger.info("Successfully deleted file from S3. Bucket: {}, File: {}", bucket, filePath);
         } catch (Exception e) {
-
-            logger.error("Failed to delete file from S3. Bucket: {}, File: {}, Error: {}", bucket, fileName, e.getMessage());
+            logger.error("Failed to delete file from S3. Bucket: {}, File: {}, Error: {}",
+                    bucket, fileName, e.getMessage());
             throw new AmazonS3ServiceException("Failed to delete file from S3.");
         }
     }
 
-
     @Override
     public byte[] download(String fileName, String bucket, String directory) {
         try {
-
-            String filePath = directory.endsWith("/") ? directory + fileName : directory + "/" + fileName;
+            // Normalize directory path
+            String normalizedDirectory = directory.endsWith("/") ? directory : directory + "/";
+            String filePath = normalizedDirectory + fileName;
 
             // Get the object from S3
             ResponseInputStream<GetObjectResponse> object = s3Client.getObject(builder -> builder
@@ -112,25 +118,27 @@ public class FileServiceImpl implements FileService {
             logger.info("Successfully downloaded file from S3. Bucket: {}, File: {}", bucket, filePath);
 
             return content;
-
         } catch (IOException e) {
-
-            logger.error("Failed to download file from S3. Bucket: {}, File: {}, Error: {}", bucket, fileName, e.getMessage());
+            logger.error("Failed to download file from S3. Bucket: {}, File: {}, Error: {}",
+                    bucket, fileName, e.getMessage());
             throw new AmazonS3ServiceException("Failed to download file from S3.");
         }
     }
 
-
     // Helper method to calculate the MD5 hash of the file
-    private String calculateMD5(InputStream inputStream) throws NoSuchAlgorithmException, IOException {
+    private byte[] calculateMD5(byte[] data) throws NoSuchAlgorithmException {
+        MessageDigest md = MessageDigest.getInstance("MD5");
+        return md.digest(data);
+    }
+
+    // Overload to calculate MD5 from an input stream
+    private byte[] calculateMD5(InputStream inputStream) throws NoSuchAlgorithmException, IOException {
         MessageDigest md = MessageDigest.getInstance("MD5");
         byte[] buffer = new byte[8192];
         int bytesRead;
         while ((bytesRead = inputStream.read(buffer)) != -1) {
             md.update(buffer, 0, bytesRead);
         }
-        byte[] digest = md.digest();
-        return new String(digest);  // Return MD5 hash as a string (or Base64 if you want)
+        return md.digest();
     }
 }
-

@@ -84,4 +84,12 @@ public class FileDataHandler {
         if (byteArray == null || byteArray.length == 0) throw new BadRequestException( "blob is empty");
         return new String(byteArray, StandardCharsets.UTF_8);
     }
+
+    public byte[] stringToByteArray(String input) {
+        if (input == null || input.isEmpty()) {
+            throw new BadRequestException("Input string is empty");
+        }
+
+        return input.getBytes(StandardCharsets.UTF_8);
+    }
 }
