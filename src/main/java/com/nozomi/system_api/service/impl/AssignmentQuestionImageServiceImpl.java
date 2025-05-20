@@ -66,24 +66,27 @@ public class AssignmentQuestionImageServiceImpl implements AssignmentQuestionIma
     }
 
     @Override
-    public void updateImage(MultipartFile audio, String imageId) throws SQLException {
-        if (audio.isEmpty()) throw new EntryNotFoundException("Image not found");
+    public void updateImage(MultipartFile imageFile, String imageId) throws SQLException {
+        if (imageFile.isEmpty()) throw new EntryNotFoundException("Image file is empty");
         if (imageId.isEmpty()) throw new EntryNotFoundException("Image id not found");
 
         Optional<AssignmentQuestionImage> selectedImageData = assignmentQuestionImageRepository.findById(imageId);
         if (selectedImageData.isEmpty()) throw new EntryNotFoundException("Image data not found and please check your question id");
 
-        fileService.delete(
-                fileDataHandler.blobToString(new SerialBlob(selectedImageData.get().getFileName())),
-                bucket,
-                fileDataHandler.blobToString(new SerialBlob(selectedImageData.get().getDirectory()))
-        );
-        UploadedResourceBinaryDataDTO uploadedResourceBinaryDataDTO = fileService.create(audio, bucket, "assignments/question-images");
+        AssignmentQuestionImage image = selectedImageData.get();
+        String originalDirectory = fileDataHandler.blobToString(new SerialBlob(image.getDirectory()));
+        String originalFileName = fileDataHandler.blobToString(new SerialBlob(image.getFileName()));
 
-        selectedImageData.get().setCreatedDate(Instant.now().toString());
-        selectedImageData.get().setHash(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getHash()));
-        selectedImageData.get().setFileName(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getFilename()));
-        selectedImageData.get().setDirectory(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getResourceUrl()));
-        selectedImageData.get().setResourceUrl(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getResourceUrl()));
+        fileService.delete(originalFileName, bucket, originalDirectory);
+
+        UploadedResourceBinaryDataDTO uploadedResource = fileService.create(imageFile, bucket, originalDirectory);
+
+        image.setCreatedDate(Instant.now().toString());
+        image.setHash(fileDataHandler.blobToByteArray(uploadedResource.getHash()));
+        image.setFileName(fileDataHandler.blobToByteArray(uploadedResource.getFilename()));
+        image.setDirectory(fileDataHandler.stringToByteArray(uploadedResource.getDirectory()));
+        image.setResourceUrl(fileDataHandler.blobToByteArray(uploadedResource.getResourceUrl()));
+
+        assignmentQuestionImageRepository.save(image);
     }
 }
