@@ -162,7 +162,6 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
 
     @Override
     public PaginatedLessonAssignmentDTO getAllByLessonIdAndIntake(String lessonId, String intake, String studentId, int page, int size, Boolean areOnlyActivated) {
-        if (size < 1) throw new EntryNotFoundException("Page Size Must Not Be Less Than 1");
         if (studentId != null && !studentId.isBlank()) {
             Optional<Enrollment> selectedEnrollment = enrollmentRepository.getEnrollmentByStudentAndIntake(studentId, intake);
 
@@ -174,30 +173,68 @@ public class LessonAssignmentServiceImpl implements LessonAssignmentService {
             }
         }
 
-        Pageable pageable = PageRequest.of(page, size);
-
         List<LessonAssignmentStatusTypes> types = List.of(
                 LessonAssignmentStatusTypes.ACTIVATED,
                 LessonAssignmentStatusTypes.CLOSED
         );
 
-        Page<LessonAssignment> allAssignments = null;
+        if (page == -1 && size == -1) {
+            List<LessonAssignment> allAssignmentsList = null;
 
-        if (!areOnlyActivated) {
-            allAssignments = lessonAssignmentRepo.findByLessonPropertyIdAndIntakePropertyIdOrderByOrderIndexAsc(lessonId, intake, pageable);
+            if (!areOnlyActivated) {
+                allAssignmentsList = lessonAssignmentRepo.findByLessonPropertyIdAndIntakePropertyIdOrderByOrderIndexAsc(lessonId, intake);
+            } else {
+                allAssignmentsList = lessonAssignmentRepo.findByLessonPropertyIdAndIntakePropertyIdAndStatusTypeInOrderByOrderIndexAsc(lessonId, intake, types);
+            }
+
+            return PaginatedLessonAssignmentDTO.builder()
+                    .count(lessonAssignmentRepo.findAllCount(lessonId))
+                    .dataList(
+                            convertToLessonAssignmentList(allAssignmentsList)
+                    )
+                    .build();
         } else {
-            allAssignments = lessonAssignmentRepo.findByLessonPropertyIdAndIntakePropertyIdAndStatusTypeInOrderByOrderIndexAsc(lessonId, intake, types, pageable);
-        }
+            Page<LessonAssignment> allAssignments = null;
 
-        return PaginatedLessonAssignmentDTO.builder()
-                .count(lessonAssignmentRepo.findAllCount(lessonId))
-                .dataList(
-                        convertToLessonAssignment(allAssignments)
-                )
-                .build();
+            Pageable pageable = PageRequest.of(page, size);
+
+            if (!areOnlyActivated) {
+                allAssignments = lessonAssignmentRepo.findByLessonPropertyIdAndIntakePropertyIdOrderByOrderIndexAsc(lessonId, intake, pageable);
+            } else {
+                allAssignments = lessonAssignmentRepo.findByLessonPropertyIdAndIntakePropertyIdAndStatusTypeInOrderByOrderIndexAsc(lessonId, intake, types, pageable);
+            }
+
+            return PaginatedLessonAssignmentDTO.builder()
+                    .count(lessonAssignmentRepo.findAllCount(lessonId))
+                    .dataList(
+                            convertToLessonAssignment(allAssignments)
+                    )
+                    .build();
+        }
     }
 
     private List<ResponseLessonAssignmentDTO> convertToLessonAssignment(Page<LessonAssignment> allAssignments) {
+        List<ResponseLessonAssignmentDTO> finalList = new ArrayList<>();
+        for (LessonAssignment l : allAssignments) {
+            ResponseLessonAssignmentDTO assignment = ResponseLessonAssignmentDTO.builder()
+                    .propertyId(l.getPropertyId())
+                    .title(l.getTitle())
+                    .description(l.getDescription())
+                    .time(l.getTime())
+                    .passValue(l.getPassValue())
+                    .backwardAvailable(l.getBackwardAvailable())
+                    .halfMarksForMultipleAnswers(l.getHalfMarksForMultipleAnswers())
+                    .orderIndex(l.getOrderIndex())
+                    .finalAssignment(l.getFinalAssignment())
+                    .statusType(l.getStatusType())
+                    .build();
+
+            finalList.add(assignment);
+        }
+        return finalList;
+    }
+
+    private List<ResponseLessonAssignmentDTO> convertToLessonAssignmentList(List<LessonAssignment> allAssignments) {
         List<ResponseLessonAssignmentDTO> finalList = new ArrayList<>();
         for (LessonAssignment l : allAssignments) {
             ResponseLessonAssignmentDTO assignment = ResponseLessonAssignmentDTO.builder()
