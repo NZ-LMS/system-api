@@ -1,9 +1,17 @@
 package com.nozomi.system_api.service;
 
-import java.io.IOException;
+
+import java.math.BigDecimal;
 
 public interface EmailService {
 
-    public boolean sendPasswordResetVerificationCode(String toEmail, String subject, String otp);
+    boolean sendPasswordResetVerificationCode(String toEmail, String subject, String otp);
+
+    boolean sendCourseEnrollmentSuccessEmail(String toEmail, String subject, String courseName, String startDate, String duration);
+
+    boolean sendInstallmentPaymentSuccessEmail(String toEmail, String subject, String courseName, BigDecimal paymentAmount, String paymentDate, String paymentMethod, String nextInstallmentDate, int installmentNumber, String courseURL, String orderId);
+
+    boolean sendUserAccountCredentialsEmail(String toEmail, String subject,String fullName, String role, String email, String password, String loginUrl);
 
 }
+

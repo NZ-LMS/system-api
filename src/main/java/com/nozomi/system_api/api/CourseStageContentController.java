@@ -8,6 +8,7 @@ import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,6 +21,7 @@ public class CourseStageContentController {
     private final CourseStageContentService courseStageContentService;
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> create(@RequestBody RequestCourseStageContentDTO dto) {
         courseStageContentService.create(dto);
         return ResponseEntity
@@ -34,6 +36,7 @@ public class CourseStageContentController {
     }
 
     @PutMapping("/{propertyId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> update(@RequestBody RequestUpdateCourseStageContentDTO dto, @PathVariable String propertyId) {
         courseStageContentService.update(dto, propertyId);
         return ResponseEntity
@@ -48,6 +51,7 @@ public class CourseStageContentController {
     }
 
     @DeleteMapping("/{propertyId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> delete(@PathVariable String propertyId) {
         courseStageContentService.delete(propertyId);
         return ResponseEntity
@@ -62,6 +66,7 @@ public class CourseStageContentController {
     }
 
     @PatchMapping("/change-status/{propertyId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> changeStatus(@PathVariable String propertyId) {
         courseStageContentService.changeStatus(propertyId);
         return ResponseEntity

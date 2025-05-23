@@ -3,11 +3,14 @@ package com.nozomi.system_api.repository;
 import com.nozomi.system_api.entity.Intake;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface IntakeRepository extends JpaRepository<Intake, String> {
 
@@ -33,7 +36,9 @@ public interface IntakeRepository extends JpaRepository<Intake, String> {
     List<Intake> findAllByCoursePropertyId(@Param("courseId") String courseId);
 
 
-    Intake findTopByOrderByIntakeStartDateDesc();
+    Optional<Intake> findTopByCoursePropertyIdOrderByIntakeStartDateDesc(String courseId);
 
+    Optional<Intake> findByPropertyIdOrderByIntakeStartDateDesc(String id);
 
+    List<Intake> findIntakesByActiveStatus(boolean activeStatus, Sort sort);
 }

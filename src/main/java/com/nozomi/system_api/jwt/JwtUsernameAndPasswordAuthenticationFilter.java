@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nozomi.system_api.config.JwtConfig;
 import com.nozomi.system_api.dto.request.RequestApplicationUserLoginDTO;
 import com.nozomi.system_api.entity.ApplicationUser;
-import com.nozomi.system_api.exception.InvalidLoginAccessException;
+import com.nozomi.system_api.exception.InvalidAccessException;
 import com.nozomi.system_api.security.SupportSpringApplicationUser;
 import com.nozomi.system_api.service.impl.ApplicationUserServiceImpl;
 import com.nozomi.system_api.util.StandardResponseDTO;
@@ -57,7 +57,7 @@ public class JwtUsernameAndPasswordAuthenticationFilter extends UsernamePassword
             ApplicationUser applicationUser = applicationUserService.findById(supportSpringApplicationUser.getUserId());
 
 
-            if (appType.equals("client") && applicationUser.getRoles().stream().noneMatch(r -> r.getRoleName().equals("STUDENT") || r.getRoleName().equals("ADMIN") || r.getRoleName().equals("TRAINER"))) {
+            if (appType.equals("client") && applicationUser.getRoles().stream().noneMatch(r -> r.getRoleName().equals("STUDENT"))) {
                 writeResponse(response,"Login Failed...Only STUDENT role users can access the client application",HttpStatus.FORBIDDEN,null);
                 return null;
             }
@@ -74,7 +74,7 @@ public class JwtUsernameAndPasswordAuthenticationFilter extends UsernamePassword
 
             return authResult;
         } catch (IOException e) {
-            throw new InvalidLoginAccessException(e.getMessage());
+            throw new InvalidAccessException(e.getMessage());
         }
     }
 

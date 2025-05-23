@@ -1,22 +1,24 @@
 package com.nozomi.system_api.service.impl;
 
 import com.nozomi.system_api.dto.request.RequestCourseDTO;
-import com.nozomi.system_api.dto.response.ResponseCourseDTO;
-import com.nozomi.system_api.dto.response.ResponseIntakeDTO;
-import com.nozomi.system_api.dto.response.ResponseIntakeHasInstructorDTO;
-import com.nozomi.system_api.dto.response.ResponsePrerequisitesCourseDTO;
+import com.nozomi.system_api.dto.response.*;
+import com.nozomi.system_api.dto.response.paginate.PaginatedCourseDTO;
 import com.nozomi.system_api.entity.*;
+import com.nozomi.system_api.entity.core.AcademicAndProfessionalBackground;
+import com.nozomi.system_api.entity.enums.CourseLevel;
 import com.nozomi.system_api.exception.BadRequestException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.exception.InternalServerException;
 import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.CourseService;
 import com.nozomi.system_api.service.FileService;
+import com.nozomi.system_api.service.InstructorService;
 import com.nozomi.system_api.util.FileDataHandler;
 import com.nozomi.system_api.util.UploadedResourceBinaryDataDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -37,10 +39,13 @@ import java.util.stream.Collectors;
 public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository courseRepository;
+    private final CourseStageRepository courseStageRepository;
+    private final CourseStageContentRepository courseStageContentRepository;
     private final IntakeRepository intakeRepository;
     private final InstructorIntakeAssignationRepository instructorIntakeAssignationRepository;
     private final CourseThumbnailRepository courseThumbnailRepository;
     private final CoursePrerequisiteRepository coursePrerequisiteRepository;
+    private final EnrollmentRepository enrollmentRepository;
     private final FileService fileService;
     private final FileDataHandler fileDataHandler;
 
@@ -53,6 +58,10 @@ public class CourseServiceImpl implements CourseService {
         Course course = createCourse(requestCourseDTO);
         UploadedResourceBinaryDataDTO uploadedResourceBinaryDataDTO = null;
 
+
+        if (courseRepository.findByCourseLevel(CourseLevel.VERY_BEGINNER).isEmpty()){
+            throw new BadRequestException("Cannot add course without adding a VERY_BEGINNER course");
+        }
 
         try {
             if (requestCourseDTO.getCourseThumbnail() != null && !requestCourseDTO.getCourseThumbnail().isEmpty()) {
@@ -76,26 +85,6 @@ public class CourseServiceImpl implements CourseService {
                 course.setCourseThumbnail(courseThumbnail);
                 courseRepository.save(course);
 
-                if (requestCourseDTO.getPrerequisites() != null && !requestCourseDTO.getPrerequisites().isEmpty()) {
-                    List<Course> prerequisitesCourses = requestCourseDTO.getPrerequisites().stream().map(s -> courseRepository.findById(s).orElseThrow(() -> new EntryNotFoundException("Course not found"))).toList();
-
-                    for (Course prerequisite : prerequisitesCourses) {
-                        CoursePrerequisiteKey coursePrerequisite = CoursePrerequisiteKey.builder()
-                                .courseId(course.getPropertyId())
-                                .prerequisiteId(prerequisite.getPropertyId())
-                                .build();
-
-
-                        CoursePrerequisite courseHasPrerequisiteCourse = CoursePrerequisite.builder()
-                                .coursePrerequisiteKey(coursePrerequisite)
-                                .course(course)
-                                .prerequisiteCourse(prerequisite)
-                                .build();
-
-                        coursePrerequisiteRepository.save(courseHasPrerequisiteCourse);
-                    }
-
-                }
 
             } else {
                 throw new BadRequestException("Course thumbnail is empty");
@@ -179,48 +168,14 @@ public class CourseServiceImpl implements CourseService {
             selectedCourse.setName(requestCourseDTO.getName());
             selectedCourse.setDescription(requestCourseDTO.getDescription());
             selectedCourse.setDuration(requestCourseDTO.getDuration());
-            selectedCourse.setPrice(requestCourseDTO.getPrice());
+            selectedCourse.setAssigmentCount(requestCourseDTO.getAssigmentCount());
             selectedCourse.setIntroVideoUrl(requestCourseDTO.getIntroVideoUrl());
             selectedCourse.setUpdatedAt(Instant.now());
             selectedCourse.setCourseLevel(requestCourseDTO.getCourseLevel());
             selectedCourse.setCourseThumbnail(courseThumbnail);
+            selectedCourse.setPrerequisite(courseRepository.findById(requestCourseDTO.getPrerequisite()).orElseThrow(() -> new EntryNotFoundException("pre requisite course not found")));
 
-            List<CoursePrerequisite> courseHasPrerequisiteCourses = coursePrerequisiteRepository.findAllByCoursePropertyId(courseId);
-            CoursePrerequisiteKey coursePrerequisiteKey = (courseHasPrerequisiteCourses != null && !courseHasPrerequisiteCourses.isEmpty()) ? courseHasPrerequisiteCourses.get(0).getCoursePrerequisiteKey() : null;
-
-
-            List<Course> courseList = requestCourseDTO.getPrerequisites().stream().map(
-                    prerequisite -> courseRepository.findById(courseId).orElseThrow(() -> new EntryNotFoundException(String.format("%s Course not found", courseId)))
-            ).toList();
-
-
-            if (courseHasPrerequisiteCourses != null) {
-
-                CoursePrerequisiteKey newKey = null;
-                if (coursePrerequisiteKey != null) {
-                    newKey = CoursePrerequisiteKey.builder()
-                            .courseId(coursePrerequisiteKey.getCourseId())
-                            .prerequisiteId(coursePrerequisiteKey.getPrerequisiteId())
-                            .build();
-                }
-
-                List<CoursePrerequisite> newCourseHasPrerequisiteCourseList = new ArrayList<>();
-
-                for (int i = 0; i < courseHasPrerequisiteCourses.size(); i++) {
-                    newCourseHasPrerequisiteCourseList.add(
-                            CoursePrerequisite.builder()
-                                    .coursePrerequisiteKey(newKey)
-                                    .course(selectedCourse)
-                                    .prerequisiteCourse(courseList.get(i))
-                                    .build()
-                    );
-                }
-
-
-
-                coursePrerequisiteRepository.deleteCoursePrerequisitesByCoursePropertyId(courseId);
-                coursePrerequisiteRepository.saveAll(newCourseHasPrerequisiteCourseList);
-            }
+            courseRepository.save(selectedCourse);
 
 
         } catch ( SQLException e) {
@@ -293,8 +248,210 @@ public class CourseServiceImpl implements CourseService {
     }
 
     @Override
+    public ResponseCourseDTO findByIntakeId(String intakeId) {
+        Intake itk = intakeRepository.findById(intakeId).orElseThrow(() -> new EntryNotFoundException("Intake not found for this course"));
+
+        try {
+
+            List<ResponseIntakeDTO> responseIntakeDTOS = intakeRepository.findAllByCoursePropertyId(itk.getCourse().getPropertyId()).stream().map(
+                    intake -> ResponseIntakeDTO.builder()
+                            .propertyId(intake.getPropertyId())
+                            .name(intake.getName())
+                            .intakeNumber(intake.getIntakeNumber())
+                            .availableSeats(intake.getAvailableSeats())
+                            .intakeStartDate(intake.getIntakeStartDate())
+                            .intakeEndDate(intake.getIntakeEndDate())
+                            .activeStatus(intake.isActiveStatus())
+                            .courseId(intake.getCourse().getPropertyId())
+                            .courseName(intake.getCourse().getName())
+                            .isInstalmentEnabled(intake.isInstallmentEnabled())
+                            .price(intake.getPrice())
+                            .build()
+            ).toList();
+
+            List<ResponseIntakeHasInstructorDTO> instructors = null;
+
+            instructors = instructorIntakeAssignationRepository
+                    .findAllByIntakePropertyId(itk.getPropertyId())
+                    .stream()
+                    .map(assignation -> {
+                        Instructor instructor = assignation.getInstructor();
+                        return ResponseIntakeHasInstructorDTO.builder()
+                                .instructorId(instructor.getPropertyId())
+                                .instructorName(instructor.getDisplayName())
+                                .email(instructor.getEmail())
+                                .gender(instructor.getGender())
+                                .nic(instructor.getNic())
+                                .dob(instructor.getDob())
+                                .applicationUser(mapToResponseApplicationUserDTO(instructor.getApplicationUser()))
+                                .academicAndProfessionalBackground(mapToResponseAcademicAndProfessionalBackgroundDetailDTO(instructor.getAcademicAndProfessionalBackground()))
+                                .build();
+                    })
+                    .toList();
+
+            return ResponseCourseDTO.builder()
+                    .propertyId(itk.getCourse().getPropertyId())
+                    .name(itk.getCourse().getName())
+                    .description(itk.getCourse().getDescription())
+                    .duration(itk.getCourse().getDuration())
+                    .assignmentCount(itk.getCourse().getAssigmentCount())
+                    .activeStatus(itk.getCourse().getActiveStatus())
+                    .introVideoUrl(itk.getCourse().getIntroVideoUrl())
+                    .createdAt(itk.getCourse().getCreatedAt())
+                    .updatedAt(itk.getCourse().getUpdatedAt())
+                    .courseLevel(itk.getCourse().getCourseLevel().toString())
+                    .courseThumbnail(fileDataHandler.blobToString(new SerialBlob(itk.getCourse().getCourseThumbnail().getResourceUrl())))
+                    .prerequisite(itk.getCourse().getPrerequisite() != null ? ResponsePrerequisitesCourseDTO.builder()
+                            .propertyId(itk.getCourse().getPrerequisite().getPropertyId())
+                            .name(itk.getCourse().getPrerequisite().getName())
+                            .courseLevel(itk.getCourse().getPrerequisite().getCourseLevel())
+                            .build() : null)
+                    .intakes(responseIntakeDTOS)
+                    .latestIntake(
+                            ResponseIntakeDTO.builder()
+                                                                .propertyId(itk.getPropertyId())
+                                                                .name(itk.getName())
+                                                                .intakeNumber(itk.getIntakeNumber())
+                                                                .availableSeats(itk.getAvailableSeats())
+                                                                .intakeStartDate(itk.getIntakeStartDate())
+                                                                .intakeEndDate(itk.getIntakeEndDate())
+                                                                .activeStatus(itk.isActiveStatus())
+                                                                .courseId(itk.getCourse().getPropertyId())
+                                                                .courseName(itk.getCourse().getName())
+                                                                .isInstalmentEnabled(itk.isInstallmentEnabled())
+                                                                .price(itk.getPrice())
+                                                                .instructors(instructors)
+                                                                .build())
+                    .stagesCount(courseStageRepository.countCourseStagesByCourseId(itk.getCourse().getPropertyId()))
+                    .lessonsCount(courseStageContentRepository.countCourseStagesContentByCourseId(itk.getCourse().getPropertyId()))
+                    .assignmentCount(itk.getCourse().getAssigmentCount())
+                    .build();
+        } catch (SQLException e) {
+            throw new InternalServerException("Error while converting course to DTO: " + e.getMessage());
+        }
+
+
+    }
+
+    @Override
     public List<ResponseCourseDTO> findAll(String searchText) {
         return courseRepository.findAllCourses(searchText).stream().map(this::convertToResponseCourseDto).collect(Collectors.toList());
+    }
+
+    @Override
+    public PaginatedCourseDTO findAllCoursesByStudentId(String searchText, String studentId) {
+        if (studentId.isEmpty()) throw new EntryNotFoundException("Student id not found");
+
+        List<Enrollment> selectedEnrollments = enrollmentRepository.findAllByStudentPropertyIdAndCourseNameContainingIgnoreCase(studentId,searchText);
+
+        List<ResponseCourseDTO> list = new ArrayList<>();
+        selectedEnrollments.forEach(item->{
+            System.out.println(item.getCourse().getPropertyId());
+            Optional<Course> selectedCourse = courseRepository.findById(item.getCourse().getPropertyId());
+            list.add(
+                    ResponseCourseDTO.builder()
+                            .propertyId(selectedCourse.get().getPropertyId())
+                            .name(selectedCourse.get().getName())
+                            .description(selectedCourse.get().getDescription())
+                            .duration(selectedCourse.get().getDuration())
+                            .activeStatus(selectedCourse.get().getActiveStatus())
+                            .build()
+            );
+        });
+        return PaginatedCourseDTO.builder()
+                .count((long) selectedEnrollments.size())
+                .dataList(list)
+                .build();
+    }
+
+    @Override
+    public List<ResponseCourseDTO> findLatestCourseslist() {
+        return intakeRepository.findIntakesByActiveStatus(true, Sort.by("intakeStartDate").descending()).stream().map(itk ->{
+
+
+                    List<ResponseIntakeDTO> responseIntakeDTOS = intakeRepository.findAllByCoursePropertyId(itk.getCourse().getPropertyId()).stream().map(
+                            intake -> ResponseIntakeDTO.builder()
+                                    .propertyId(intake.getPropertyId())
+                                    .name(intake.getName())
+                                    .intakeNumber(intake.getIntakeNumber())
+                                    .availableSeats(intake.getAvailableSeats())
+                                    .intakeStartDate(intake.getIntakeStartDate())
+                                    .intakeEndDate(intake.getIntakeEndDate())
+                                    .activeStatus(intake.isActiveStatus())
+                                    .courseId(intake.getCourse().getPropertyId())
+                                    .courseName(intake.getCourse().getName())
+                                    .isInstalmentEnabled(intake.isInstallmentEnabled())
+                                    .price(intake.getPrice())
+                                    .build()
+                    ).toList();
+
+
+
+            List<ResponseIntakeHasInstructorDTO> instructors = null;
+
+            instructors = instructorIntakeAssignationRepository
+                    .findAllByIntakePropertyId(itk.getPropertyId())
+                    .stream()
+                    .map(assignation -> {
+                        Instructor instructor = assignation.getInstructor();
+                        return ResponseIntakeHasInstructorDTO.builder()
+                                .instructorId(instructor.getPropertyId())
+                                .instructorName(instructor.getDisplayName())
+                                .email(instructor.getEmail())
+                                .gender(instructor.getGender())
+                                .nic(instructor.getNic())
+                                .dob(instructor.getDob())
+                                .applicationUser(mapToResponseApplicationUserDTO(instructor.getApplicationUser()))
+                                .academicAndProfessionalBackground(mapToResponseAcademicAndProfessionalBackgroundDetailDTO(instructor.getAcademicAndProfessionalBackground()))
+                                .build();
+                    })
+                    .toList();
+
+            try {
+                return ResponseCourseDTO.builder()
+                        .propertyId(itk.getCourse().getPropertyId())
+                        .name(itk.getCourse().getName())
+                        .description(itk.getCourse().getDescription())
+                        .duration(itk.getCourse().getDuration())
+                        .assignmentCount(itk.getCourse().getAssigmentCount())
+                        .activeStatus(itk.getCourse().getActiveStatus())
+                        .introVideoUrl(itk.getCourse().getIntroVideoUrl())
+                        .createdAt(itk.getCourse().getCreatedAt())
+                        .updatedAt(itk.getCourse().getUpdatedAt())
+                        .courseLevel(itk.getCourse().getCourseLevel().toString())
+                        .courseThumbnail(fileDataHandler.blobToString(new SerialBlob(itk.getCourse().getCourseThumbnail().getResourceUrl())))
+                        .prerequisite(itk.getCourse().getPrerequisite() != null ? ResponsePrerequisitesCourseDTO.builder()
+                                .propertyId(itk.getCourse().getPrerequisite().getPropertyId())
+                                .name(itk.getCourse().getPrerequisite().getName())
+                                .courseLevel(itk.getCourse().getPrerequisite().getCourseLevel())
+                                .build() : null)
+                        .intakes(responseIntakeDTOS)
+                        .latestIntake(
+                                ResponseIntakeDTO.builder()
+                                                                        .propertyId(itk.getPropertyId())
+                                                                        .name(itk.getName())
+                                                                        .intakeNumber(itk.getIntakeNumber())
+                                                                        .availableSeats(itk.getAvailableSeats())
+                                                                        .intakeStartDate(itk.getIntakeStartDate())
+                                                                        .intakeEndDate(itk.getIntakeEndDate())
+                                                                        .activeStatus(itk.isActiveStatus())
+                                                                        .courseId(itk.getCourse().getPropertyId())
+                                                                        .courseName(itk.getCourse().getName())
+                                                                        .isInstalmentEnabled(itk.isInstallmentEnabled())
+                                                                        .price(itk.getPrice())
+                                                                        .instructors(instructors)
+                                                                        .build())
+                        .stagesCount(courseStageRepository.countCourseStagesByCourseId(itk.getCourse().getPropertyId()))
+                        .lessonsCount(courseStageContentRepository.countCourseStagesContentByCourseId(itk.getCourse().getPropertyId()))
+                        .assignmentCount(itk.getCourse().getAssigmentCount())
+                        .build();
+            } catch (SQLException e) {
+                throw new InternalServerException("Error while converting course to DTO: " + e.getMessage());
+            }
+        }).toList();
+
+
+
     }
 
     private Course createCourse(RequestCourseDTO dto) {
@@ -304,24 +461,18 @@ public class CourseServiceImpl implements CourseService {
                     .name(dto.getName())
                     .description(dto.getDescription())
                     .duration(dto.getDuration())
-                    .price(dto.getPrice())
+                    .assigmentCount(dto.getAssigmentCount())
                     .activeStatus(true)
                     .introVideoUrl(dto.getIntroVideoUrl())
                     .createdAt(Instant.now())
                     .updatedAt(null)
                     .courseLevel(dto.getCourseLevel())
+                    .prerequisite(dto.getPrerequisite() != null ? courseRepository.findById(dto.getPrerequisite()).orElseThrow(() -> new EntryNotFoundException("prerequisite course not found")):null)
                     .build();
     }
 
     private ResponseCourseDTO convertToResponseCourseDto(Course course) {
         try {
-
-            List<ResponsePrerequisitesCourseDTO> prerequisitesCourseDTOList = coursePrerequisiteRepository.findAllByCoursePropertyId(course.getPropertyId()).stream().map(
-                    courseHasPrerequisiteCourse -> ResponsePrerequisitesCourseDTO.builder()
-                            .propertyId(courseHasPrerequisiteCourse.getPrerequisiteCourse().getPropertyId())
-                            .name(courseHasPrerequisiteCourse.getPrerequisiteCourse().getName())
-                            .build()
-            ).toList();
 
             List<ResponseIntakeDTO> responseIntakeDTOS = intakeRepository.findAllByCoursePropertyId(course.getPropertyId()).stream().map(
                     intake -> ResponseIntakeDTO.builder()
@@ -339,34 +490,47 @@ public class CourseServiceImpl implements CourseService {
                             .build()
             ).toList();
 
-            Intake latestIntake = intakeRepository.findTopByOrderByIntakeStartDateDesc();
+            Intake latestIntake = intakeRepository.findTopByCoursePropertyIdOrderByIntakeStartDateDesc(course.getPropertyId()).orElse(null);
 
-            List<ResponseIntakeHasInstructorDTO> instructors = instructorIntakeAssignationRepository
-                    .findAllByIntakePropertyId(latestIntake.getPropertyId())
-                    .stream()
-                    .map(assignation -> {
-                        Instructor instructor = assignation.getInstructor();
-                        return ResponseIntakeHasInstructorDTO.builder()
-                                .instructorId(instructor.getPropertyId())
-                                .instructorName(instructor.getDisplayName())
-                                .email(instructor.getEmail())
-                                .build();
-                    })
-                    .toList();
+            List<ResponseIntakeHasInstructorDTO> instructors = null;
+
+            if (latestIntake != null) {
+                instructors = instructorIntakeAssignationRepository
+                        .findAllByIntakePropertyId(latestIntake.getPropertyId())
+                        .stream()
+                        .map(assignation -> {
+                            Instructor instructor = assignation.getInstructor();
+                            return ResponseIntakeHasInstructorDTO.builder()
+                                    .instructorId(instructor.getPropertyId())
+                                    .instructorName(instructor.getDisplayName())
+                                    .email(instructor.getEmail())
+                                    .gender(instructor.getGender())
+                                    .nic(instructor.getNic())
+                                    .dob(instructor.getDob())
+                                    .applicationUser(mapToResponseApplicationUserDTO(instructor.getApplicationUser()))
+                                    .academicAndProfessionalBackground(mapToResponseAcademicAndProfessionalBackgroundDetailDTO(instructor.getAcademicAndProfessionalBackground()))
+                                    .build();
+                        })
+                        .toList();
+            }
 
             return ResponseCourseDTO.builder()
                     .propertyId(course.getPropertyId())
                     .name(course.getName())
                     .description(course.getDescription())
                     .duration(course.getDuration())
-                    .price(course.getPrice())
+                    .assignmentCount(course.getAssigmentCount())
                     .activeStatus(course.getActiveStatus())
                     .introVideoUrl(course.getIntroVideoUrl())
                     .createdAt(course.getCreatedAt())
                     .updatedAt(course.getUpdatedAt())
                     .courseLevel(course.getCourseLevel().toString())
                     .courseThumbnail(fileDataHandler.blobToString(new SerialBlob(course.getCourseThumbnail().getResourceUrl())))
-                    .prerequisites(prerequisitesCourseDTOList)
+                    .prerequisite(course.getPrerequisite() != null ? ResponsePrerequisitesCourseDTO.builder()
+                            .propertyId(course.getPrerequisite().getPropertyId())
+                            .name(course.getPrerequisite().getName())
+                            .courseLevel(course.getPrerequisite().getCourseLevel())
+                            .build() : null)
 //                    .courseStages(course.getCourseStages().stream().map((courseStage) -> ResponseCourseStageDTO.builder()
 //                            .propertyId(courseStage.getPropertyId())
 //                            .title(courseStage.getTitle())
@@ -376,7 +540,8 @@ public class CourseServiceImpl implements CourseService {
 //                            .orderIndex(courseStage.getOrderIndex())
 //                            .build()).collect(Collectors.toList()))
                     .intakes(responseIntakeDTOS)
-                    .latestIntake(ResponseIntakeDTO.builder()
+                    .latestIntake(
+                            latestIntake != null ? ResponseIntakeDTO.builder()
                             .propertyId(latestIntake.getPropertyId())
                             .name(latestIntake.getName())
                             .intakeNumber(latestIntake.getIntakeNumber())
@@ -389,10 +554,45 @@ public class CourseServiceImpl implements CourseService {
                             .isInstalmentEnabled(latestIntake.isInstallmentEnabled())
                             .price(latestIntake.getPrice())
                             .instructors(instructors)
-                            .build())
+                            .build():null)
+                    .stagesCount(courseStageRepository.countCourseStagesByCourseId(course.getPropertyId()))
+                    .lessonsCount(courseStageContentRepository.countCourseStagesContentByCourseId(course.getPropertyId()))
+                    .assignmentCount(course.getAssigmentCount())
                     .build();
         } catch (SQLException e) {
             throw new InternalServerException("Error while converting course to DTO: " + e.getMessage());
         }
     }
+
+
+    public ResponseApplicationUserDTO mapToResponseApplicationUserDTO(ApplicationUser applicationUser) {
+
+
+        return ResponseApplicationUserDTO.builder()
+                .userId(applicationUser.getUserId())
+                .username(applicationUser.getUsername())
+                .fullName(applicationUser.getFullName())
+                .phoneNumber(applicationUser.getCountryCode())
+                .phoneNumberWithCountryCode(applicationUser.getPhoneNumber())
+                .roles(applicationUser.getRoles().stream().map(
+                        userRole -> ResponseApplicationUserRoleDTO.builder()
+                                .propertyId(userRole.getRoleId())
+                                .role(userRole.getRoleName())
+                                .active(true)
+                                .build()).toList())
+                .build();
+    }
+
+    public ResponseAcademicAndProfessionalBackgroundDetailDTO mapToResponseAcademicAndProfessionalBackgroundDetailDTO(AcademicAndProfessionalBackground academicAndProfessionalBackground){
+        if (academicAndProfessionalBackground == null) return null;
+        return ResponseAcademicAndProfessionalBackgroundDetailDTO.builder()
+                .biography(academicAndProfessionalBackground.getBiography())
+                .highestQualification(academicAndProfessionalBackground.getHighestQualification())
+                .japaneseLanguageLevel(academicAndProfessionalBackground.getJapaneseLanguageLevel())
+                .specialization(academicAndProfessionalBackground.getSpecialization())
+                .teachingExperience(academicAndProfessionalBackground.getTeachingExperience())
+                .build();
+    }
+
+
 }

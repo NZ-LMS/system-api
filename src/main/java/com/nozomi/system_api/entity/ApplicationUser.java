@@ -76,5 +76,8 @@ public class ApplicationUser {
     )
     private Set<UserRole> roles;
 
+    @OneToOne(mappedBy = "applicationUser", cascade = CascadeType.ALL, orphanRemoval = true)
+    private SuccessStory successStory;
+
 
 }

@@ -2,7 +2,6 @@ package com.nozomi.system_api.dto.response;
 
 import lombok.*;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
@@ -17,14 +16,16 @@ public class ResponseCourseDTO {
     private String name;
     private String description;
     private int duration;
-    private BigDecimal price;
     private Boolean activeStatus;
     private String introVideoUrl;
     private Instant createdAt;
     private Instant updatedAt;
     private String courseLevel;
     private String courseThumbnail;
-    private List<ResponsePrerequisitesCourseDTO> prerequisites;
+    private long stagesCount;
+    private long lessonsCount;
+    private long assignmentCount;
+    private ResponsePrerequisitesCourseDTO prerequisite;
     private List<ResponseIntakeDTO> intakes;
     private ResponseIntakeDTO latestIntake;
 //    private List<ResponseCourseStageDTO> courseStages;

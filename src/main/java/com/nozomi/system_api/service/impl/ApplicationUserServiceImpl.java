@@ -8,6 +8,7 @@ import com.nozomi.system_api.dto.response.ResponseApplicationUserDTO;
 import com.nozomi.system_api.dto.response.ResponseApplicationUserRoleDTO;
 import com.nozomi.system_api.dto.response.paginate.PaginateApplicationUserDTO;
 import com.nozomi.system_api.entity.*;
+import com.nozomi.system_api.entity.core.EmploymentDetails;
 import com.nozomi.system_api.exception.BadRequestException;
 import com.nozomi.system_api.exception.DuplicateEntryException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
@@ -22,6 +23,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -61,6 +63,9 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
     private final OTPGenerator otpGenerator;
     private final EmailService emailService;
     private final FileDataHandler fileDataHandler;
+
+    @Value("${admin.app.origin}")
+    private String adminOrigin;
 
 
     @Override
@@ -109,7 +114,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
         Set<UserRole> selectedRoles = new HashSet<>();
         selectedRoles.add(userRoleRepository.findByRoleName("ADMIN").orElseThrow(() -> new EntryNotFoundException("admin role not found")));
 
-        applicationUserRepository.save(
+        ApplicationUser savedUser = applicationUserRepository.save(
                 ApplicationUser.builder()
                         .userId(UUID.randomUUID().toString())
                         .username("hasikasandaruwan@nozomi.com")
@@ -124,6 +129,18 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                         .isCredentialsNonExpired(true)
                         .isEnabled(true).build()
         );
+
+        adminRepository.save(
+                Admin.builder()
+                        .propertyId(UUID.randomUUID().toString())
+                        .displayName(savedUser.getFullName())
+                        .applicationUser(savedUser)
+                        .email(savedUser.getUsername())
+                        .employmentDetails(EmploymentDetails.builder().activeStatus(true).build())
+                        .build()
+        );
+
+
     }
 
     @Override
@@ -346,7 +363,7 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
                             .displayName(savedUser.getFullName())
                             .applicationUser(savedUser)
                             .email(savedUser.getUsername())
-                            .employmentDetails(EmploymentDetails.builder().activeStatus(true).build())
+                            .employmentDetails(EmploymentDetails.builder().activeStatus(true).dateJoined(java.time.LocalDate.now()).build())
                             .build()
             );
         }
@@ -430,7 +447,16 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
     private ApplicationUser createApplicationUser(RequestApplicationUserByAdminDTO dto) {
         if (dto == null) throw new BadRequestException("Invalid request data");
         String generatedPassword = generatePassword();
-        System.out.println("generated user password: "+generatedPassword);
+
+        emailService.sendUserAccountCredentialsEmail(
+                dto.getUsername(),
+                "Account Credentials",
+                dto.getFullName(),
+                dto.getRole(),
+                dto.getUsername(),
+                generatedPassword,
+                adminOrigin
+        );
         // You can email this password to the user here if needed.
         return createApplicationUserBase(
                 dto.getUsername(),

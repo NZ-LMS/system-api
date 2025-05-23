@@ -1,0 +1,35 @@
+package com.nozomi.system_api.dto.response;
+
+import lombok.*;
+
+import java.time.LocalDate;
+import java.util.Date;
+import java.util.List;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+@Builder
+public class ResponseLectureRecordDetailsDTO {
+    private String propertyId;
+
+    private Date date;
+
+    private boolean freeAvailability;
+
+    private String title;
+
+    private String length;
+
+    private Boolean activeState;
+
+    private String thumbnailFileResource;
+
+    private String intakeId;
+
+    private ResponseCourseStageContentDTO stageContentDTO;
+
+    private List<ResponseLectureResourceLinkDTO> responseLectureResourceLinkDTOS;
+
+}

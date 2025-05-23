@@ -3,9 +3,11 @@ package com.nozomi.system_api.service.impl;
 import com.nozomi.system_api.dto.request.RequestAddressDetailDTO;
 import com.nozomi.system_api.dto.request.RequestAdminDTO;
 import com.nozomi.system_api.dto.request.RequestEmploymentDetailDTO;
-import com.nozomi.system_api.entity.Address;
+import com.nozomi.system_api.dto.response.*;
+import com.nozomi.system_api.entity.core.Address;
 import com.nozomi.system_api.entity.Admin;
-import com.nozomi.system_api.entity.EmploymentDetails;
+import com.nozomi.system_api.entity.ApplicationUser;
+import com.nozomi.system_api.entity.core.EmploymentDetails;
 import com.nozomi.system_api.exception.DuplicateEntryException;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.AdminRepository;
@@ -62,6 +64,11 @@ public class AdminServiceImpl implements AdminService {
         adminRepository.save(selectedAdmin);
     }
 
+    @Override
+    public ResponseAdminDTO getByApplicationUserId(String userId) {
+        return mapToResponseAdminDTO(adminRepository.findAdminByApplicationUser_UserId(userId).orElseThrow(() -> new EntryNotFoundException("Admin not found")));
+    }
+
     private Address mapToAddress(RequestAddressDetailDTO dto) {
         return Address.builder()
                 .street(dto.getStreet())
@@ -81,4 +88,62 @@ public class AdminServiceImpl implements AdminService {
                 .dateJoined(java.time.LocalDate.now())
                 .build();
     }
+
+    private ResponseAdminDTO mapToResponseAdminDTO(Admin admin) {
+        return ResponseAdminDTO.builder()
+                .propertyId(admin.getPropertyId())
+                .userId(admin.getApplicationUser().getUserId())
+                .displayName(admin.getDisplayName())
+                .dob(admin.getDob())
+                .nic(admin.getNic())
+                .email(admin.getEmail())
+                .gender(admin.getGender())
+                .activeStatus(admin.getEmploymentDetails().getActiveStatus())
+                .address(mapToResponseAddressDetailDTO(admin.getAddress()))
+                .employment(mapToResponseEmploymentDetailDTO(admin.getEmploymentDetails()))
+                .applicationUser(mapToResponseApplicationUserDTO(admin.getApplicationUser()))
+                .build();
+    }
+
+
+    private ResponseApplicationUserDTO mapToResponseApplicationUserDTO(ApplicationUser applicationUser) {
+
+        return ResponseApplicationUserDTO.builder()
+                .userId(applicationUser.getUserId())
+                .username(applicationUser.getUsername())
+                .fullName(applicationUser.getFullName())
+                .phoneNumber(applicationUser.getCountryCode())
+                .phoneNumberWithCountryCode(applicationUser.getPhoneNumber())
+                .roles(applicationUser.getRoles().stream().map(
+                        userRole -> ResponseApplicationUserRoleDTO.builder()
+                                .propertyId(userRole.getRoleId())
+                                .role(userRole.getRoleName())
+                                .active(true)
+                                .build()).toList())
+                .build();
+    }
+
+    private ResponseEmploymentDetailDTO mapToResponseEmploymentDetailDTO(EmploymentDetails employmentDetails) {
+        if (employmentDetails == null) return null;
+        return ResponseEmploymentDetailDTO.builder()
+                .employmentType(employmentDetails.getEmploymentType())
+                .designation(employmentDetails.getDesignation())
+                .dateJoined(employmentDetails.getDateJoined())
+                .activeStatus(employmentDetails.getActiveStatus())
+                .build();
+    }
+
+    private ResponseAddressDetailDTO mapToResponseAddressDetailDTO(Address address) {
+        if (address == null) return null;
+        return ResponseAddressDetailDTO.builder()
+                .street(address.getStreet())
+                .city(address.getCity())
+                .district(address.getDistrict())
+                .province(address.getProvince())
+                .postalCode(address.getPostalCode())
+                .country(address.getCountry())
+                .build();
+    }
+
+
 }

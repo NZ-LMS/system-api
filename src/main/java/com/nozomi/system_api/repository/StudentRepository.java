@@ -23,6 +23,37 @@ public interface StudentRepository extends JpaRepository<Student, String> {
     )
     Page<Student> searchStudents(@Param("searchText") String searchText, Pageable pageable);
 
+    @Query(
+            """
+            SELECT DISTINCT s FROM Student s
+            LEFT JOIN s.enrollmentHashSet e
+            LEFT JOIN e.course c
+            LEFT JOIN e.intake i
+            WHERE
+            (
+                (:searchText = '' OR :searchText IS NULL)
+                OR LOWER(s.email) LIKE LOWER(CONCAT('%', :searchText, '%'))
+                OR LOWER(s.applicationUser.fullName) LIKE LOWER(CONCAT('%', :searchText, '%'))
+            )
+            AND (
+                (:courseId = '' OR :courseId IS NULL)
+                OR c.propertyId = :courseId
+            )
+            AND (
+                (:courseId = '' OR :courseId IS NULL OR :intakeId = '' OR :intakeId IS NULL)
+                OR i.propertyId = :intakeId
+            )
+            """
+    )
+    Page<Student> searchStudentsWithFilters(
+            @Param("searchText") String searchText,
+            @Param("courseId") String courseId,
+            @Param("intakeId") String intakeId,
+            Pageable pageable
+    );
+
+
+
 
 
     @Query(
@@ -55,5 +86,7 @@ public interface StudentRepository extends JpaRepository<Student, String> {
     Optional<Student> findStudentByApplicationUserUserId(String userId);
 
     Optional<Student> findStudentByApplicationUser_PhoneNumber(String applicationUserPhoneNumber);
+
+
 
 }

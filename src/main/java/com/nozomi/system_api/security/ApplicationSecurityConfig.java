@@ -61,17 +61,30 @@ public class ApplicationSecurityConfig{
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/v1/users/visitor/**").permitAll()
                         .requestMatchers("/api/v1/roles/visitor/**").permitAll()
+                        .requestMatchers("/api/v1/statistics/visitors/**").permitAll()
                         .requestMatchers("/api/v1/course-content-types").permitAll()
+                        .requestMatchers("/api/v1/course-stages/all-stages/**").permitAll()
                         .requestMatchers("/api/v1/users/forgot-password-request-code/**").permitAll()
                         .requestMatchers("/api/v1/users/verify-reset/**").permitAll()
+                        .requestMatchers("/api/v1/users/reset-password").permitAll()
                         .requestMatchers("/api/v1/pending-instructors/register/request").permitAll()
                         .requestMatchers("/api/v1/statuses/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/courses").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/faqs").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/get-in-touch").permitAll()
+//                        .requestMatchers(HttpMethod.GET, "/api/v1/courses").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/courses/latest/visitor/view").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/courses/by-intake/visitor/view/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/courses/active-program-count").denyAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/courses/change-course-status/**").denyAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/courses/{courseId}").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/course-stages").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/api/v1/intake-installments/by-intake/").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/api/v1/success-stories").permitAll()
                         .requestMatchers("/api/v1/instructors/visitors/**").permitAll()
-                        .requestMatchers("/api/v1/statistics/visitors/**").permitAll()
+                        .requestMatchers("/api/v1/instructors/visitors/**").permitAll()
                         .requestMatchers("/api/v1/test/**").permitAll()
                         .requestMatchers("/login/oauth2/code/google/**").permitAll()
+                        .requestMatchers("/api/v1/payments/notify").permitAll()
                         .anyRequest()
                         .authenticated());
 //                .oauth2Login(oauth2 -> oauth2
@@ -92,9 +105,4 @@ public class ApplicationSecurityConfig{
         provider.setUserDetailsService(userService);
         return provider;
     }
-
-
-
-
-
 }

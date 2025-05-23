@@ -13,10 +13,12 @@ public interface PendingInstructorRegistrationDetailRepository extends JpaReposi
     Optional<PendingInstructorRegistrationDetail> findByUsername(String username);
 
     @Query(
-            "SELECT p FROM PendingInstructorRegistrationDetail p WHERE " +
-                    "LOWER(p.fullName) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
-                    "LOWER(p.username) LIKE LOWER(CONCAT('%', :searchText, '%')) OR " +
-                    "LOWER(p.phoneNumber) LIKE LOWER(CONCAT('%', :searchText, '%'))"
+            """
+            SELECT p FROM PendingInstructorRegistrationDetail p WHERE 
+                    LOWER(p.fullName) LIKE LOWER(CONCAT('%', :searchText, '%')) OR 
+                    LOWER(p.username) LIKE LOWER(CONCAT('%', :searchText, '%')) OR 
+                    LOWER(p.phoneNumber) LIKE LOWER(CONCAT('%', :searchText, '%'))
+            """
     )
     Page<PendingInstructorRegistrationDetail> searchPendingInstructorRegistrationDetail(@Param("searchText") String searchText, Pageable pageable);
 

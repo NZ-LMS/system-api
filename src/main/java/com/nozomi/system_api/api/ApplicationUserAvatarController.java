@@ -5,6 +5,7 @@ import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -16,7 +17,8 @@ public class ApplicationUserAvatarController {
     private final ApplicationUserAvatarService applicationUserAvatarService;
 
     @GetMapping("/{userId}")
-    private ResponseEntity<StandardResponseDTO> getUserAvatarByUserId(@PathVariable String userId) {
+    @PreAuthorize("hasAnyRole('ADMIN','TRAINER','STUDENT')")
+    public ResponseEntity<StandardResponseDTO> getUserAvatarByUserId(@PathVariable String userId) {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(
@@ -29,7 +31,8 @@ public class ApplicationUserAvatarController {
     }
 
     @PostMapping("/{userId}")
-    private ResponseEntity<StandardResponseDTO> createUserAvatar(@RequestParam("userAvatar") MultipartFile file, @PathVariable String userId) {
+    @PreAuthorize("hasAnyRole('ADMIN','TRAINER','STUDENT')")
+    public ResponseEntity<StandardResponseDTO> createUserAvatar(@RequestParam("userAvatar") MultipartFile file, @PathVariable String userId) {
         applicationUserAvatarService.create(file, userId);
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -43,7 +46,8 @@ public class ApplicationUserAvatarController {
     }
 
     @PutMapping("/{userId}")
-    private ResponseEntity<StandardResponseDTO> updateUserAvatar(@RequestParam("userAvatar") MultipartFile file, @PathVariable String userId) {
+    @PreAuthorize("hasAnyRole('ADMIN','TRAINER','STUDENT')")
+    public ResponseEntity<StandardResponseDTO> updateUserAvatar(@RequestParam("userAvatar") MultipartFile file, @PathVariable String userId) {
         applicationUserAvatarService.update(file, userId);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -57,7 +61,8 @@ public class ApplicationUserAvatarController {
     }
 
     @DeleteMapping("/{userId}")
-    private ResponseEntity<StandardResponseDTO> deleteUserAvatar(@PathVariable String userId) {
+    @PreAuthorize("hasAnyRole('ADMIN','TRAINER','STUDENT')")
+    public ResponseEntity<StandardResponseDTO> deleteUserAvatar(@PathVariable String userId) {
         applicationUserAvatarService.delete(userId);
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)

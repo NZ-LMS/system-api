@@ -1,11 +1,13 @@
 package com.nozomi.system_api.api;
 
 import com.nozomi.system_api.dto.request.RequestCourseDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginatedCourseDTO;
 import com.nozomi.system_api.service.CourseService;
 import com.nozomi.system_api.util.StandardResponseDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -17,6 +19,7 @@ public class CourseController {
     private final CourseService courseService;
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN','TRAINER')")
     public ResponseEntity<StandardResponseDTO> getAllCourses(@RequestParam(defaultValue = "") String searchText) {
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -25,6 +28,32 @@ public class CourseController {
                                 .code(200)
                                 .message("Courses found")
                                 .data(courseService.findAll(searchText))
+                                .build()
+                );
+    }
+
+    @GetMapping("/latest/visitor/view")
+    public ResponseEntity<StandardResponseDTO> getAllLatestCoursesForClientExpose() {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Courses found")
+                                .data(courseService.findLatestCourseslist())
+                                .build()
+                );
+    }
+
+    @GetMapping("/by-intake/visitor/view/{intakeId}")
+    public ResponseEntity<StandardResponseDTO> getAllCoursesByIntakeIdClientExpose(@PathVariable String intakeId) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(200)
+                                .message("Courses found")
+                                .data(courseService.findByIntakeId(intakeId))
                                 .build()
                 );
     }
@@ -69,6 +98,7 @@ public class CourseController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> createCourse(@ModelAttribute RequestCourseDTO dto) {
         courseService.create(dto);
         return ResponseEntity
@@ -83,6 +113,7 @@ public class CourseController {
     }
 
     @PutMapping("/{courseId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> updateCourse(@ModelAttribute RequestCourseDTO dto, @PathVariable String courseId) {
         courseService.update(dto,courseId);
         return ResponseEntity
@@ -97,6 +128,7 @@ public class CourseController {
     }
 
     @DeleteMapping("/{courseId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<StandardResponseDTO> deleteCourse(@PathVariable String courseId) {
         courseService.delete(courseId);
         return ResponseEntity
@@ -108,5 +140,21 @@ public class CourseController {
                                 .data(null)
                                 .build()
                 );
+    }
+
+    @GetMapping("/student")
+    public ResponseEntity<StandardResponseDTO> getAllCoursesByStudentId(
+            @RequestParam String searchText,
+            @RequestParam String studentId
+    ){
+        PaginatedCourseDTO allCoursesByStudentId = courseService.findAllCoursesByStudentId(searchText, studentId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(
+                        200,
+                        "All Courses Related To Student",
+                        allCoursesByStudentId
+                ),
+                HttpStatus.OK
+        );
     }
 }

@@ -1,5 +1,6 @@
 package com.nozomi.system_api.entity;
 
+import com.nozomi.system_api.entity.enums.IntakeStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -52,6 +53,29 @@ public class Intake {
     @JoinColumn(name = "course_id", referencedColumnName = "property_id")
     private Course course;
 
-    @OneToMany(mappedBy = "intake", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "intake", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<InstructorIntakeAssignation> instructorIntakeAssignations;
+
+//    @Column(name = "is_expose_to_Client", columnDefinition = "TINYINT")
+//    private boolean isExposeToClient;
+
+    @OneToMany(mappedBy = "intake", fetch = FetchType.EAGER, orphanRemoval = true)
+    private Set<Payment> payments = new HashSet<>();
+
+    @OneToMany(mappedBy = "intake", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<IntakeInstallment> intakeInstallments;
+
+
+    @OneToMany(mappedBy = "intake",fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<LessonAssignment> lessonAssignments;
+
+    @OneToMany(mappedBy = "intake", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<LectureRecord> lectureRecords = new HashSet<>();
+
+    @OneToMany(mappedBy = "intake",fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<StudentInstallmentPlan> studentInstallmentPlans = new HashSet<>();
+
+    @Column(name = "status")
+    @Enumerated(EnumType.STRING)
+    private IntakeStatus status;
 }

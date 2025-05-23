@@ -3,6 +3,7 @@ package com.nozomi.system_api.service;
 
 import com.nozomi.system_api.dto.request.RequestCourseDTO;
 import com.nozomi.system_api.dto.response.ResponseCourseDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginatedCourseDTO;
 import jakarta.validation.Valid;
 
 import java.util.List;
@@ -16,5 +17,9 @@ public interface CourseService {
 
     int count(String searchText);
     public ResponseCourseDTO findById(String courseId);
+    public ResponseCourseDTO findByIntakeId(String intakeId);
     public List<ResponseCourseDTO> findAll(String searchText);
+
+    PaginatedCourseDTO findAllCoursesByStudentId(String searchText,String studentId);
+    List<ResponseCourseDTO> findLatestCourseslist();
 }
