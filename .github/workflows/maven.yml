@@ -28,4 +28,4 @@ jobs:
       - name: Build with Maven
         run: mvn -B package --file pom.xml
       - name: Execute Jar File
-        run: sudo kill -9 `sudo lsof -t -i:6868` & sudo java -jar /root/services/dev-stack-trainer-service-api/actions-runner/_work/dev-stack-trainer-service-api/dev-stack-trainer-service-api/target/dev-stack-trainer-service-api-0.0.1-SNAPSHOT.jar &
+        run: sudo kill -9 `sudo lsof -t -i:6868` & sudo java -jar /root/nozomi/actions-runner/_work/system-api/system-api/target/system-api-0.0.1-SNAPSHOT.jar &
