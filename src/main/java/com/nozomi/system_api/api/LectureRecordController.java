@@ -130,14 +130,15 @@ public class LectureRecordController {
         );
     }
 
-    @GetMapping("/user/load-player-data/{recordId}")
+    @GetMapping("/user/load-player-data/{intakeId}")
     public ResponseEntity<StandardResponseDTO> loadPlayerData(
-            @PathVariable String recordId
+            @PathVariable String intakeId,
+            @RequestParam String lessonId
     ) {
         return new ResponseEntity<>(
                 new StandardResponseDTO(200,
                         "player Details List!",
-                        lectureRecordService.loadPlayerData(recordId)),
+                        lectureRecordService.loadPlayerData(intakeId, lessonId)),
                 HttpStatus.OK
         );
     }

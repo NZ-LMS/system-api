@@ -7,6 +7,7 @@ import com.nozomi.system_api.dto.response.ResponsePlayerDataDTO;
 import com.nozomi.system_api.dto.response.ResponseRecordDataDto;
 import com.nozomi.system_api.dto.response.ResponseRecordPlayDto;
 import com.nozomi.system_api.dto.response.paginate.PaginatedResponseLectureRecordDetailsDTO;
+import com.nozomi.system_api.dto.response.paginate.PlayerDataResponseDto;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
@@ -38,7 +39,7 @@ public interface LectureRecordService {
 
     List<ResponseLectureRecordDetailsDTO> findAllForStudent(String intakeId, String lessonId);
 
-    ResponsePlayerDataDTO loadPlayerData(String recordId);
+    PlayerDataResponseDto loadPlayerData(String intakeId, String contentId);
 
     ResponseRecordPlayDto getVideo(String recordId) throws Exception;
 }

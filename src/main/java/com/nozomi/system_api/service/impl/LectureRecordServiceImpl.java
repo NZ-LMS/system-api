@@ -3,6 +3,7 @@ package com.nozomi.system_api.service.impl;
 import com.nozomi.system_api.dto.request.RequestLectureRecordDTO;
 import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginatedResponseLectureRecordDetailsDTO;
+import com.nozomi.system_api.dto.response.paginate.PlayerDataResponseDto;
 import com.nozomi.system_api.entity.Intake;
 import com.nozomi.system_api.entity.LectureRecord;
 import com.nozomi.system_api.entity.LectureResourceLink;
@@ -20,6 +21,7 @@ import com.nozomi.system_api.service.LectureRecordService;
 import com.nozomi.system_api.util.FileDataHandler;
 import com.nozomi.system_api.util.UploadedResourceBinaryDataDTO;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.ResponseEntity;
@@ -34,12 +36,10 @@ import java.io.UnsupportedEncodingException;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -217,9 +217,128 @@ public class LectureRecordServiceImpl implements LectureRecordService {
     }
 
     @Override
-    public ResponsePlayerDataDTO loadPlayerData(String recordId) {
-        return null;
+    public PlayerDataResponseDto loadPlayerData( String intakeId, String lessonId) {
+
+       /* String userId = otherServiceCallingPoint.getUserId(tokenHeader);
+        if (userId == null) {
+            throw new EntryNotFoundException("User not found, please log in.");
+        }
+        Optional<Student> student = studentRepo.findByUserId(userId);
+        if (student.isEmpty()) {
+            throw new EntryNotFoundException("Student not found, please register.");
+        }*/
+
+
+        List<LectureRecord> selectedRecord = lectureRecordRepository.findAll(intakeId, lessonId);
+
+        if (selectedRecord.isEmpty()) {
+            throw new EntryNotFoundException("Lecture Record not found.");
+        }
+        String intake = selectedRecord.get(0).getIntake().getPropertyId();
+        String contentId = selectedRecord.get(0).getCourseStageContent().getPropertyId();
+        /*Optional<Course> selectedCourse = courseRepo.findById(selectedRecord.get().getIntake().getCourseAvailableLanguage().getCourse().getPropertyId());
+
+        if (selectedCourse.isEmpty()) {
+            throw new EntryNotFoundException("Course not found.");
+        }*/
+
+       /* Optional<Registration> registrationData = registrationRepo.isAlreadyRegistered(student.get().getPropertyId(),
+                intakeId, selectedCourse.get().getPropertyId());
+*/
+        return PlayerDataResponseDto.builder().initialVideo(
+                convertLectureRecordDetails(selectedRecord.get(0))
+        ).dataList(
+                lectureRecordRepository.findAllWithIntakeIdAndContent(intakeId, contentId)
+                        .stream().map(e -> convertLectureRecordDetails(e)).toList()
+        ).course(/*convertCourse(selectedCourse.get())*/null).build();
     }
+
+   /* private ResponseCourseDto convertCourse(Course p) {
+        if (p == null) {
+            return null;
+        }
+        Double rating;
+        if (p.getCourseReviews().isEmpty()) {
+            rating = 0.0;
+        } else {
+            long oneCount = p.getCourseReviews().stream().filter(e -> e.getRating() == 1).count();
+            long twoCount = p.getCourseReviews().stream().filter(e -> e.getRating() == 2).count();
+            long threeCount = p.getCourseReviews().stream().filter(e -> e.getRating() == 3).count();
+            long fourCount = p.getCourseReviews().stream().filter(e -> e.getRating() == 4).count();
+            long fiveCount = p.getCourseReviews().stream().filter(e -> e.getRating() == 5).count();
+            rating = (1 * oneCount + 2 * twoCount + 3 * threeCount + 4 * fourCount + 5 * fiveCount) / (double) p.getCourseReviews().size();
+
+        }
+        return ResponseCourseDto.builder()
+                .propertyId(p.getPropertyId())
+                .activeState(p.getActiveState())
+                .createdDate(p.getCreatedDate())
+                .description(p.getDescription())
+                .duration(p.getDuration())
+                .goal(p.getGoal())
+                .hours(p.getHours())
+                .courseName(p.getCourseName())
+                .isPartTimeCourse(p.getIsPartTimeCourse())
+                .isKidsCourse(p.getIsKidsCourse())
+                .vision(p.getVision())
+                .rating(rating)
+                .reviewCount(p.getCourseReviews().size())
+                .bannerUrl(p.getCourseThumbnail() == null ? null : fileDataExtractor.byteArrayToString(p.getCourseThumbnail().getResourceUrl()))
+                .courseLectureCount(p.getCourseLectureCountData() == null ? null : p.getCourseLectureCountData().getCount())
+                .department(ResponseCourseDepartmentUtil.builder()
+                        .propertyId(p.getCourseDepartment().getPropertyId())
+                        .name(p.getCourseDepartment().getDepartment()).build())
+                .type(ResponseCourseTypeUtil.builder()
+                        .name(p.getCourseType().getTypeName()).propertyId(p.getCourseType().getPropertyId()).build())
+                .build();
+    }*/
+
+    private ResponseLectureRecordDetailsDTO convertLectureRecordDetails(LectureRecord lr) {
+
+
+        try {
+
+          /*  long allReviewCountByRecord = lectureRecordReviewRepo.findAllReviewCountByRecord(lr.getPropertyId());
+            List<LectureRecordReview> searchData = lectureRecordReviewRepo.search(lr.getPropertyId());
+*/
+            /*ResponseLectureContentDTO responseLectureContentDTOS = new ResponseLectureContentDTO(
+                    lr.getLectureContent().getPropertyId(),
+                    lr.getLectureContent().getActiveState(),
+                    lr.getLectureContent().getCreatedDate(),
+                    lr.getLectureContent().getIntakeId(),
+                    lr.getLectureContent().getTopic()
+            );*/
+            ArrayList<ResponseLectureResourceLinkDTO> responseLectureResourceLinkDTOS = new ArrayList<>();
+            for (LectureResourceLink lectureResourceLink : lr.getLectureResourceLinks()) {
+
+                ZoneId zoneId = ZoneId.systemDefault();
+
+                responseLectureResourceLinkDTOS.add(new ResponseLectureResourceLinkDTO(
+                        lectureResourceLink.getPropertyId(),
+                        lectureResourceLink.getResourceUrl() == null ? null : new String(lectureResourceLink.getResourceUrl().getBytes(1, (int) lectureResourceLink.getResourceUrl().length())),
+                        lectureResourceLink.getResourceDate().atZone(zoneId).toLocalDate()
+
+                ));
+            }
+
+            /*ResponseStageContentDto stageContentDtos = convertStageContent(lr.getStageContent());*/
+            return ResponseLectureRecordDetailsDTO.builder()
+                    .propertyId(lr.getPropertyId())
+                    .date(Date.from(lr.getCreatedDate().atStartOfDay(ZoneId.systemDefault()).toInstant()))
+                    .freeAvailability(lr.isFreeAvailability())
+                    .title(lr.getTitle())
+                    .length(lr.getLength())
+                    .activeState(lr.getActiveState())
+                    .thumbnailFileResource(lr.getThumbnailFileResource() == null ? null : new String(lr.getThumbnailFileResource().getThumbnailResourceUrl().getBytes(1, (int) lr.getThumbnailFileResource().getThumbnailResourceUrl().length())))
+                    .responseLectureResourceLinkDTOS(responseLectureResourceLinkDTOS)
+                    .build();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+
+    }
+
 
     @Override
     public ResponseRecordPlayDto getVideo(String recordId) throws Exception {
