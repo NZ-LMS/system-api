@@ -59,7 +59,7 @@ public class CourseServiceImpl implements CourseService {
         UploadedResourceBinaryDataDTO uploadedResourceBinaryDataDTO = null;
 
 
-        if (courseRepository.findByCourseLevel(CourseLevel.VERY_BEGINNER).isEmpty()){
+        if ((requestCourseDTO.getCourseLevel() != CourseLevel.VERY_BEGINNER) && (courseRepository.findByCourseLevel(CourseLevel.VERY_BEGINNER).isEmpty())){
             throw new BadRequestException("Cannot add course without adding a VERY_BEGINNER course");
         }
 
