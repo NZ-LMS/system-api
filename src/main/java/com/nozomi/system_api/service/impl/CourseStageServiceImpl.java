@@ -135,12 +135,15 @@ public class CourseStageServiceImpl implements CourseStageService {
                         = lessonAssignmentRepository.findAllByLessonCourseStageCourseContentTypePropertyIdAndIntakePropertyId(s.getPropertyId(), selectedEnrolment.get().getIntake().getPropertyId());
                 allAssignments.forEach(item -> {
                     if (item.getStatusType() == LessonAssignmentStatusTypes.ACTIVATED) {
-                        Optional<StudentHasAssignment> selectedStudentAssignment
-                                = studentHasAssignmentRepository.findFirstByStudentPropertyIdAndAssignmentPropertyIdOrderByCreatedAtDesc(studentId, item.getPropertyId());
-                        if (selectedStudentAssignment.isPresent() && selectedStudentAssignment.get().getStatusType() != StudentHasAssignmentTypes.COMPLETED) {
+                        Optional<StudentHasAssignment> selectedStudentAssignment =
+                                studentHasAssignmentRepository.findFirstByStudentPropertyIdAndAssignmentPropertyIdOrderByCreatedAtDesc(studentId, item.getPropertyId());
+                        if (selectedStudentAssignment.isEmpty()) {
                             count.addAndGet(1);
-                        } else if (selectedStudentAssignment.isEmpty()) {
-                            count.addAndGet(1);
+                        } else {
+                            StudentHasAssignment assignment = selectedStudentAssignment.get();
+                            if (assignment.getStatusType() != StudentHasAssignmentTypes.COMPLETED) {
+                                count.addAndGet(1);
+                            }
                         }
                     }
                 });
