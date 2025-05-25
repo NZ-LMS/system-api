@@ -19,8 +19,8 @@ public class EmailTemplateHelper {
     public Optional<String> loadHtmlTemplate(String templateFileName) {
         try {
             ClassPathResource resource = new ClassPathResource(templateFileName);
-            Path path = resource.getFile().toPath();
-            String content = Files.readString(path, StandardCharsets.UTF_8);
+            String content = new String(resource.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+//            String content = Files.readString(path, StandardCharsets.UTF_8);
             logger.info("Successfully loaded email template: {}", templateFileName);
             return Optional.of(content);
         } catch (IOException e) {
