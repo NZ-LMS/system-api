@@ -345,13 +345,13 @@ public class PaymentServiceImpl implements PaymentService {
             }
             if (enrollmentService.createEnrollment(student,intake)) {
                 System.out.println("created");
-//                emailService.sendCourseEnrollmentSuccessEmail(
-//                        selectedStudent.getEmail(),
-//                        "Course Enrollment Successful",
-//                        selectedIntake.getCourse().getName(),
-//                        selectedIntake.getIntakeStartDate().toString(),
-//                        String.valueOf(selectedIntake.getCourse().getDuration())
-//                );
+                emailService.sendCourseEnrollmentSuccessEmail(
+                        selectedStudent.getEmail(),
+                        "Course Enrollment Successful",
+                        selectedIntake.getCourse().getName(),
+                        selectedIntake.getIntakeStartDate().toString(),
+                        String.valueOf(selectedIntake.getCourse().getDuration())
+                );
                 return true;
             }
         }
