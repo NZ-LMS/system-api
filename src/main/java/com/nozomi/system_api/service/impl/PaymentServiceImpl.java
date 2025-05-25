@@ -338,7 +338,7 @@ public class PaymentServiceImpl implements PaymentService {
                         updatedPayment.getMethod(),
                         updatedPayment.getStudentInstallmentPlan().getInstallment().getEndDate().toString(),
                         updatedPayment.getInstallmentNumber(),
-                        clientOrigin + "/#/lms/process/my-courses/details?courseId=" + selectedIntake.getCourse().getPropertyId(),
+                        clientOrigin + "/lms/process/my-courses/details?courseId=" + selectedIntake.getCourse().getPropertyId(),
                         updatedPayment.getPropertyId()
                 );
                 return true;
