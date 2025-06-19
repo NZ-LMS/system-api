@@ -40,6 +40,8 @@ public class PaymentSlip {
     @Column(name = "resource_url")
     private byte[] resourceUrl;
 
+    private boolean isVerified;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "payment_id", referencedColumnName = "property_id")
     private Payment payment;

@@ -255,6 +255,7 @@ public class PaymentServiceImpl implements PaymentService {
                 .propertyId(UUID.randomUUID().toString())
                 .createdAt(Instant.now())
                 .payment(savedPayment)
+                .isVerified(false)
                 .hash(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getHash()))
                 .directory(uploadedResourceBinaryDataDTO.getDirectory().getBytes())
                 .fileName(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getFilename()))
