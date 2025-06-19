@@ -1,9 +1,6 @@
 package com.nozomi.system_api.service.impl;
 
-import com.nozomi.system_api.dto.response.ResponsePurchaseCourseDetailDTO;
-import com.nozomi.system_api.dto.response.ResponsePurchaseDetailDTO;
-import com.nozomi.system_api.dto.response.ResponsePurchaseOrderPaymentDetailDTO;
-import com.nozomi.system_api.dto.response.ResponseStudentInstallmentPlanDTO;
+import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginatePurchaseDetailDTO;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.exception.EntryNotFoundException;
@@ -78,6 +75,7 @@ public class PurchaseDetailServiceImpl implements PurchaseDetailService {
 
             ResponsePurchaseCourseDetailDTO courseDetailDTO = mapCourseToDTO(course, intake);
             ResponsePurchaseOrderPaymentDetailDTO orderPaymentDetailDTO = mapPaymentToDTO(payment);
+            ResponseStudentDTO studentDTO = mapStudentToDTO(student);
 
             String slipUrl = "";
             if (payment.getPaymentSlips() != null && !payment.getPaymentSlips().isEmpty()) {
@@ -92,6 +90,7 @@ public class PurchaseDetailServiceImpl implements PurchaseDetailService {
             details.add(ResponsePurchaseDetailDTO.builder()
                     .courseDetailDTO(courseDetailDTO)
                     .orderPaymentDetailDTO(orderPaymentDetailDTO)
+                    .responseStudentDTO(studentDTO)
                     .paymentSlip(slipUrl)
                     .build());
         }
@@ -128,6 +127,24 @@ public class PurchaseDetailServiceImpl implements PurchaseDetailService {
                 .orderId(payment.getPropertyId())
                 .status(payment.getStatus().name())
                 .studentInstallmentPlanDTO(sip)
+                .build();
+
+    }
+
+    private ResponseStudentDTO mapStudentToDTO(Student student) {
+        return ResponseStudentDTO.builder()
+                .propertyId(student.getPropertyId())
+                .displayName(student.getDisplayName())
+                .firstName(student.getFirstName())
+                .lastName(student.getLastName())
+                .dob(student.getDob())
+                .nic(student.getNic())
+                .email(student.getEmail())
+                .gender(student.getGender())
+                .address(student.getAddress())
+                .city(student.getCity())
+                .country(student.getCountry())
+                .activeStatus(Boolean.TRUE.equals(student.getActiveState()))
                 .build();
     }
 }
