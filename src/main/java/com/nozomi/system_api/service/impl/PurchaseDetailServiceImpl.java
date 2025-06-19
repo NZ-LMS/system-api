@@ -33,10 +33,11 @@ public class PurchaseDetailServiceImpl implements PurchaseDetailService {
 
         List<ResponsePurchaseDetailDTO> purchaseDetailDTOS = new ArrayList<>();
 
-        for (Enrollment enrollment: enrollmentList){
+        for (Enrollment enrollment : enrollmentList) {
             Course course = enrollment.getCourse();
             Intake intake = enrollment.getIntake();
             Student student = enrollment.getStudent();
+
 
             // Fetch latest payment for this student & intake
             Payment payment = intake.getPayments().stream()
@@ -51,12 +52,13 @@ public class PurchaseDetailServiceImpl implements PurchaseDetailService {
             purchaseDetailDTOS.add(ResponsePurchaseDetailDTO.builder()
                     .courseDetailDTO(courseDetailDTO)
                     .orderPaymentDetailDTO(orderPaymentDetailDTO)
+                    .paymentSlip(
+                            payment.getPaymentSlips().get(0) != null ? fileDataHandler.byteArrayToString(payment.getPaymentSlips().get(0).getResourceUrl()) : "")
                     .build());
         }
 
         return purchaseDetailDTOS;
     }
-
 
 
     private ResponsePurchaseCourseDetailDTO mapCourseToDTO(Course course, Intake intake) {
@@ -72,7 +74,6 @@ public class PurchaseDetailServiceImpl implements PurchaseDetailService {
 
     private ResponsePurchaseOrderPaymentDetailDTO mapPaymentToDTO(Payment payment) {
         List<ResponseStudentInstallmentPlanDTO> sip = studentInstallmentPlanService.getStudentInstallmentPlans(payment.getStudent().getPropertyId(), payment.getIntake().getPropertyId());
-
 
 
         return ResponsePurchaseOrderPaymentDetailDTO.builder()
