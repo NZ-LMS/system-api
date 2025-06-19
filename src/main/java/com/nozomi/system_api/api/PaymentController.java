@@ -80,4 +80,18 @@ public class PaymentController {
                 );
     }
 
+    @PostMapping("/verify-payment")
+    public ResponseEntity<StandardResponseDTO> handlePaymentSlipData(@RequestParam String paymentId) {
+        boolean updated = paymentService.handlePaymentSlipData(paymentId);
+        return ResponseEntity
+                .status(updated ? HttpStatus.OK : HttpStatus.BAD_REQUEST)
+                .body(
+                        StandardResponseDTO.builder()
+                                .code(updated ? 200 : 400)
+                                .message(updated ? "Payment processed" : "Invalid order ID or already processed")
+                                .data(null)
+                                .build()
+                );
+    }
+
 }

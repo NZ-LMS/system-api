@@ -17,7 +17,5 @@ public interface PaymentService {
     void initiatePaymentWithSlip(MultipartFile file, RequestPaymentDTO requestPaymentDTO);
     String initiateInstallmentPayment(RequestInstallmentPaymentDTO requestInstallmentPaymentDTO);
     boolean handlePaymentCallback(Map<String, String> payload);
-
-
-
+    boolean handlePaymentSlipData(String paymentId);
 }
