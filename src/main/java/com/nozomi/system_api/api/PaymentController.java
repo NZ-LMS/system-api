@@ -1,5 +1,7 @@
 package com.nozomi.system_api.api;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nozomi.system_api.dto.request.RequestInstallmentPaymentDTO;
 import com.nozomi.system_api.dto.request.RequestPaymentDTO;
 import com.nozomi.system_api.service.PaymentService;
@@ -36,10 +38,14 @@ public class PaymentController {
 
     @PostMapping(value = "/initiate-payment-with-slip")
     public ResponseEntity<StandardResponseDTO> directToNozomiServer(
-            @RequestBody RequestPaymentDTO dto,
+            @RequestParam("data") String data,
             @RequestParam("slip") MultipartFile slip
-    ) {
-        paymentService.initiatePaymentWithSlip(slip, dto); // this returns HTML string
+    ) throws JsonProcessingException {
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        RequestPaymentDTO dt = objectMapper.readValue(data, RequestPaymentDTO.class);
+
+        paymentService.initiatePaymentWithSlip(slip, dt); // this returns HTML string
         return ResponseEntity
                 .status(201).body(StandardResponseDTO.builder()
                         .code(201)
@@ -73,6 +79,5 @@ public class PaymentController {
                                 .build()
                 );
     }
-
 
 }
