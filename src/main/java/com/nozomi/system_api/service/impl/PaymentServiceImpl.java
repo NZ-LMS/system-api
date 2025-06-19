@@ -465,6 +465,15 @@ public class PaymentServiceImpl implements PaymentService {
         payment = paymentRepository.save(payment);
 
         if (payment.getStatus() == PaymentStatus.SUCCESS) {
+            if(payment.getPaymentSlips().get(0)!=null){
+                Optional<PaymentSlip> byId = paymentSlipRepo.findById(payment.getPaymentSlips().get(0).getPropertyId());
+                if(byId.isPresent()){
+                    byId.get().setVerified(true);
+                    paymentSlipRepo.save(byId.get());
+                }
+            }
+
+
             if (payment.isInstallmentEnabled()) {
                 StudentInstallmentPlan installmentPlan = installmentPlanRepository.findStudentInstallmentPlanByPayment(payment.getPropertyId()).orElseThrow(() -> new EntryNotFoundException("Student installment plan not found"));
                 installmentPlan.setPaidAt(Instant.now());
