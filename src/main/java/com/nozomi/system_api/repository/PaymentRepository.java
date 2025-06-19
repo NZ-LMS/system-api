@@ -4,6 +4,8 @@ import com.nozomi.system_api.dto.response.converters.MonthlyRevenue;
 import com.nozomi.system_api.dto.response.converters.TotalRevenue;
 import com.nozomi.system_api.dto.response.converters.YearlyRevenue;
 import com.nozomi.system_api.entity.Payment;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -11,6 +13,47 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface PaymentRepository extends JpaRepository<Payment, String> {
+    @Query(value = """
+    SELECT DISTINCT p.* FROM payment p
+    JOIN payment_slip ps ON ps.payment_id = p.property_id
+    JOIN student s ON s.property_id = p.student_id
+    WHERE ps.is_verified = false AND (
+        LOWER(s.first_name) LIKE LOWER(CONCAT('%', :search, '%')) OR
+        LOWER(s.last_name) LIKE LOWER(CONCAT('%', :search, '%')) OR
+        LOWER(s.email) LIKE LOWER(CONCAT('%', :search, '%')) OR
+        LOWER(s.nic) LIKE LOWER(CONCAT('%', :search, '%'))
+    )
+    """,
+            countQuery = """
+    SELECT COUNT(DISTINCT p.property_id) FROM payment p
+    JOIN payment_slip ps ON ps.payment_id = p.property_id
+    JOIN student s ON s.property_id = p.student_id
+    WHERE ps.is_verified = false AND (
+        LOWER(s.first_name) LIKE LOWER(CONCAT('%', :search, '%')) OR
+        LOWER(s.last_name) LIKE LOWER(CONCAT('%', :search, '%')) OR
+        LOWER(s.email) LIKE LOWER(CONCAT('%', :search, '%')) OR
+        LOWER(s.nic) LIKE LOWER(CONCAT('%', :search, '%'))
+    )
+    """,
+            nativeQuery = true)
+    Page<Payment> findUnverifiedPaymentSlipsByStudentInfo(
+            @Param("search") String search,
+            Pageable pageable
+    );
+
+    @Query(value = """
+    SELECT COUNT(*) FROM payment p
+    JOIN payment_slip ps ON ps.payment_id = p.property_id
+    JOIN student s ON s.property_id = p.student_id
+    WHERE ps.is_verified = false AND (
+        LOWER(s.first_name) LIKE LOWER(CONCAT('%', :search, '%')) OR
+        LOWER(s.last_name) LIKE LOWER(CONCAT('%', :search, '%')) OR
+        LOWER(s.email) LIKE LOWER(CONCAT('%', :search, '%')) OR
+        LOWER(s.nic) LIKE LOWER(CONCAT('%', :search, '%'))
+    )
+""", nativeQuery = true)
+    long countUnverifiedPaymentSlips(@Param("search") String search);
+
 
     // Monthly revenue
     @Query(

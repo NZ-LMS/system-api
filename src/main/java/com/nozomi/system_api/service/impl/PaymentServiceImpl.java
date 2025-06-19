@@ -449,7 +449,6 @@ public class PaymentServiceImpl implements PaymentService {
         return false;
     }
 
-
     private static String getMd5(String input) {
         try {
             MessageDigest md = MessageDigest.getInstance("MD5");

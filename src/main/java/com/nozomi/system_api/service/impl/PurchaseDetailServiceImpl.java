@@ -4,6 +4,7 @@ import com.nozomi.system_api.dto.response.ResponsePurchaseCourseDetailDTO;
 import com.nozomi.system_api.dto.response.ResponsePurchaseDetailDTO;
 import com.nozomi.system_api.dto.response.ResponsePurchaseOrderPaymentDetailDTO;
 import com.nozomi.system_api.dto.response.ResponseStudentInstallmentPlanDTO;
+import com.nozomi.system_api.dto.response.paginate.PaginatePurchaseDetailDTO;
 import com.nozomi.system_api.entity.*;
 import com.nozomi.system_api.exception.EntryNotFoundException;
 import com.nozomi.system_api.repository.*;
@@ -11,6 +12,8 @@ import com.nozomi.system_api.service.PurchaseDetailService;
 import com.nozomi.system_api.service.StudentInstallmentPlanService;
 import com.nozomi.system_api.util.FileDataHandler;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -24,6 +27,7 @@ public class PurchaseDetailServiceImpl implements PurchaseDetailService {
     private final StudentInstallmentPlanService studentInstallmentPlanService;
     private final FileDataHandler fileDataHandler;
     private final StudentRepository studentRepository;
+    private final PaymentRepository paymentRepository;
 
 
     @Override
@@ -58,6 +62,44 @@ public class PurchaseDetailServiceImpl implements PurchaseDetailService {
         }
 
         return purchaseDetailDTOS;
+    }
+
+    @Override
+    public PaginatePurchaseDetailDTO getAllPendingSlipVerifiedData(String searchText, int page, int size) {
+        PageRequest pageable = PageRequest.of(page, size);
+        Page<Payment> paymentPage = paymentRepository.findUnverifiedPaymentSlipsByStudentInfo(searchText, pageable);
+
+        List<ResponsePurchaseDetailDTO> details = new ArrayList<>();
+
+        for (Payment payment : paymentPage.getContent()) {
+            Student student = payment.getStudent();
+            Intake intake = payment.getIntake();
+            Course course = intake.getCourse();
+
+            ResponsePurchaseCourseDetailDTO courseDetailDTO = mapCourseToDTO(course, intake);
+            ResponsePurchaseOrderPaymentDetailDTO orderPaymentDetailDTO = mapPaymentToDTO(payment);
+
+            String slipUrl = "";
+            if (payment.getPaymentSlips() != null && !payment.getPaymentSlips().isEmpty()) {
+                PaymentSlip slip = payment.getPaymentSlips().stream()
+                        .filter(s -> !s.isVerified())
+                        .findFirst()
+                        .orElse(null);
+
+                if (slip != null) slipUrl = fileDataHandler.byteArrayToString(slip.getResourceUrl());
+            }
+
+            details.add(ResponsePurchaseDetailDTO.builder()
+                    .courseDetailDTO(courseDetailDTO)
+                    .orderPaymentDetailDTO(orderPaymentDetailDTO)
+                    .paymentSlip(slipUrl)
+                    .build());
+        }
+
+        return PaginatePurchaseDetailDTO.builder()
+                .dataList(details)
+                .count(paymentRepository.countUnverifiedPaymentSlips(searchText))
+                .build();
     }
 
 
