@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Map;
 
@@ -33,6 +34,20 @@ public class PaymentController {
                 .body(htmlForm);
     }
 
+    @PostMapping(value = "/initiate-payment-with-slip")
+    public ResponseEntity<StandardResponseDTO> directToNozomiServer(
+            @RequestBody RequestPaymentDTO dto,
+            @RequestParam("slip") MultipartFile slip
+    ) {
+        paymentService.initiatePaymentWithSlip(slip, dto); // this returns HTML string
+        return ResponseEntity
+                .status(201).body(StandardResponseDTO.builder()
+                        .code(201)
+                        .message("Payment processed")
+                        .data(null)
+                        .build());
+    }
+
     @PostMapping(value = "/initiate-installment-payment", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> directToPayHereGatewayServerForInstallmentPayment(
             @RequestBody RequestInstallmentPaymentDTO dto
@@ -46,7 +61,7 @@ public class PaymentController {
 
 
     @PostMapping("/notify")
-    public ResponseEntity<StandardResponseDTO> gatewayCallBack(@RequestParam Map<String, String> payload){
+    public ResponseEntity<StandardResponseDTO> gatewayCallBack(@RequestParam Map<String, String> payload) {
         boolean updated = paymentService.handlePaymentCallback(payload);
         return ResponseEntity
                 .status(updated ? HttpStatus.OK : HttpStatus.BAD_REQUEST)
