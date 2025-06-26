@@ -9,16 +9,19 @@ import com.sendgrid.Request;
 import com.sendgrid.Response;
 import com.sendgrid.SendGrid;
 import com.sendgrid.helpers.mail.Mail;
+import com.sendgrid.helpers.mail.objects.Attachments;
 import com.sendgrid.helpers.mail.objects.Content;
 import com.sendgrid.helpers.mail.objects.Email;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.Year;
+import java.util.Base64;
 
 @Service
 @RequiredArgsConstructor
@@ -157,6 +160,38 @@ public class EmailServiceImpl implements EmailService {
             throw new EmailServiceException("User account credentials email sending failed.");
         }
     }
+
+    @Override
+    public boolean sendGenericFileAttachment(String toEmail, String subject, String body, MultipartFile file) {
+        try {
+            Email from = new Email(sendGridConfig.getFromEmail());
+            Email to = new Email(toEmail);
+            Content content = new Content("text/plain", body);
+            Mail mail = new Mail(from, subject, to, content);
+
+            Attachments attachment = new Attachments();
+            attachment.setContent(Base64.getEncoder().encodeToString(file.getBytes()));
+            attachment.setType("application/zip");
+            attachment.setFilename(file.getOriginalFilename());
+            attachment.setDisposition("attachment");
+
+            mail.addAttachments(attachment);
+
+            SendGrid sg = new SendGrid(sendGridConfig.getEmailKey());
+            Request request = new Request();
+            request.setMethod(Method.POST);
+            request.setEndpoint("mail/send");
+            request.setBody(mail.build());
+
+            Response response = sg.api(request);
+            return response.getStatusCode() >= 200 && response.getStatusCode() < 300;
+
+        } catch (IOException e) {
+            logger.error("Failed to send attachment email: {}", e.getMessage());
+            return false;
+        }
+    }
+
 
 
 
