@@ -70,7 +70,7 @@ public class FileServiceImpl implements FileService {
                     .directory(new SerialBlob(normalizedDirectory.getBytes()).toString())
                     .filename(new SerialBlob(newFileName.getBytes()))
                     .resourceUrl(new SerialBlob(fileUrl.getBytes()))
-                    .size((long) fileBytes.length)
+                    .size((long) fileBytes.length / (1024 * 1024))
                     .build();
 
         } catch (S3Exception | IOException | SQLException | NoSuchAlgorithmException e) {
