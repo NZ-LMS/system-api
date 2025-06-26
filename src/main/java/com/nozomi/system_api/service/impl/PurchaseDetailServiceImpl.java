@@ -54,7 +54,7 @@ public class PurchaseDetailServiceImpl implements PurchaseDetailService {
                     .courseDetailDTO(courseDetailDTO)
                     .orderPaymentDetailDTO(orderPaymentDetailDTO)
                     .paymentSlip(
-                            payment.getPaymentSlips().get(0) != null ? fileDataHandler.byteArrayToString(payment.getPaymentSlips().get(0).getResourceUrl()) : "")
+                            !payment.getPaymentSlips().isEmpty() ? fileDataHandler.byteArrayToString(payment.getPaymentSlips().get(0).getResourceUrl()) : "")
                     .build());
         }
 
