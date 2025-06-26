@@ -35,10 +35,7 @@ import java.io.UnsupportedEncodingException;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -133,7 +130,8 @@ public class LectureRecordServiceImpl implements LectureRecordService {
                         .lessonId(lectureRecord.getCourseStageContent().getPropertyId())
                         .downloadEnabled(lectureRecord.isDownloadEnabled())
                         .build()
-        ).collect(Collectors.toList());
+        ).sorted(Comparator.comparing(ResponseRecordPlayDto::getCreatedAt))
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -200,7 +198,11 @@ public class LectureRecordServiceImpl implements LectureRecordService {
 
     @Override
     public List<ResponseLectureRecordDetailsDTO> findAllForStudent(String intakeId, String content) {
-        return lectureRecordRepository.findByIntakeAndContentId(intakeId, content).stream().map(this::toResponseLectureDetails).collect(Collectors.toList());
+        return lectureRecordRepository.findByIntakeAndContentId(intakeId, content)
+                .stream()
+                .map(this::toResponseLectureDetails)
+                .sorted(Comparator.comparing(ResponseLectureRecordDetailsDTO::getDate))
+                .collect(Collectors.toList());
     }
 
     private ResponseLectureRecordDetailsDTO toResponseLectureDetails(LectureRecord e) {
