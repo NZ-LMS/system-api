@@ -50,12 +50,25 @@ public class LectureRecordController {
         );
     }
 
-    @GetMapping("/user/find-lecture-record-data")
-    public ResponseEntity<StandardResponseDTO> getLectureRecordData(@RequestParam String intakeId) throws SQLException {
+    @GetMapping("/find-lecture-records")
+    @PreAuthorize("hasAnyRole('STUDENT','TRAINER','ADMIN')")
+    public ResponseEntity<StandardResponseDTO> getLectureRecordData(@RequestParam String intakeId, @RequestParam String lessonId) throws SQLException {
 
         return new ResponseEntity<>(
                 new StandardResponseDTO(200,
-                        "Video Data!", lectureRecordService.getLectureRecordData(intakeId)),
+                        "Video Data!", lectureRecordService.getLessonLectureRecordData(intakeId,lessonId)),
+                HttpStatus.OK
+        );
+    }
+
+    @PatchMapping("/change-download-option/{recordId}")
+    @PreAuthorize("hasAnyRole('TRAINER','ADMIN')")
+    public ResponseEntity<StandardResponseDTO> changeDownloadOption(@PathVariable String recordId) throws SQLException {
+
+        lectureRecordService.changeDownloadOptionStatus(recordId);
+        return new ResponseEntity<>(
+                new StandardResponseDTO(200,
+                        "Video download status changed!", null),
                 HttpStatus.OK
         );
     }
@@ -142,7 +155,7 @@ public class LectureRecordController {
         );
     }
 
-  @GetMapping("/user/get-video/{recordId}")
+  @GetMapping("/get-video/{recordId}")
     public ResponseEntity<StandardResponseDTO> getVideo(
             @PathVariable String recordId) throws Exception {
         return new ResponseEntity<>(

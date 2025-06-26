@@ -9,6 +9,15 @@ import lombok.*;
 @Builder
 public class ResponseRecordPlayDto {
 
-    private boolean status;
+    private String id;
+    private String title;
+    private String duration;
+    private String createdAt;
     private String resourceUrl;
+    private String thumbnail;
+    private String size;
+    private String intakeId;
+    private String lessonId;
+    private boolean downloadEnabled;
+
 }

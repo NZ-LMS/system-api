@@ -30,4 +30,7 @@ public class VideoResource {
     @Lob
     @Column(name = "video_resource_url", nullable = false)
     private Blob videoResourceUrl;
+
+    @Column(name = "size", nullable = false)
+    private Long size;
 }

@@ -3,6 +3,7 @@ package com.nozomi.system_api.service.impl;
 import com.nozomi.system_api.dto.request.RequestLectureRecordDTO;
 import com.nozomi.system_api.dto.response.*;
 import com.nozomi.system_api.dto.response.paginate.PaginatedResponseLectureRecordDetailsDTO;
+import com.nozomi.system_api.entity.CourseStageContent;
 import com.nozomi.system_api.entity.Intake;
 import com.nozomi.system_api.entity.LectureRecord;
 import com.nozomi.system_api.entity.LectureResourceLink;
@@ -46,6 +47,7 @@ import java.util.stream.Collectors;
 public class LectureRecordServiceImpl implements LectureRecordService {
 
     private final IntakeRepository intakeRepo;
+    private final CourseStageContentRepository stageContentRepository;
     private final FileService fileService;
     private final CourseStageContentRepository courseStageContentRepository;
     private final LectureRecordRepository lectureRecordRepository;
@@ -84,11 +86,13 @@ public class LectureRecordServiceImpl implements LectureRecordService {
                             video.getHash(),
                             new SerialBlob(video.getDirectory().getBytes()),
                             video.getFilename(),
-                            video.getResourceUrl()
+                            video.getResourceUrl(),
+                            video.getSize()
                     ))
                     .courseStageContent(courseStageContentRepository.findById(dto.getCourseStageContentId()).orElseThrow(() -> new EntryNotFoundException("Stage content not found")))
                     .intake(selectedIntake)
                     .length(dto.getLength())
+                    .downloadEnabled(true)
                     .build();
 
             lectureRecordRepository.save(lectureRecord);
@@ -111,8 +115,25 @@ public class LectureRecordServiceImpl implements LectureRecordService {
     }
 
     @Override
-    public ResponseRecordDataDto getLectureRecordData(String intakeId) throws SQLException {
-        return null;
+    public List<ResponseRecordPlayDto> getLessonLectureRecordData(String intakeId, String lessonId) throws SQLException {
+        Intake intake = intakeRepo.findById(intakeId).orElseThrow(() -> new EntryNotFoundException("Intake Data was not found"));
+        CourseStageContent courseStageContent = stageContentRepository.findById(lessonId).orElseThrow(() -> new EntryNotFoundException("Stage Content was not found"));
+
+
+        return lectureRecordRepository.findByIntakeAndContentId(intake.getPropertyId(), courseStageContent.getPropertyId()).stream().map(lectureRecord ->
+                ResponseRecordPlayDto.builder()
+                        .id(lectureRecord.getPropertyId())
+                        .createdAt(lectureRecord.getCreatedDate().toString())
+                        .duration(lectureRecord.getLength())
+                        .title(lectureRecord.getTitle())
+                        .resourceUrl(lectureRecord.getThumbnailFileResource() != null ? fileDataHandler.blobToString(lectureRecord.getVideoResource().getVideoResourceUrl()) : "")
+                        .thumbnail(lectureRecord.getThumbnailFileResource() != null ? fileDataHandler.blobToString(lectureRecord.getThumbnailFileResource().getThumbnailResourceUrl()):"")
+                        .size(lectureRecord.getVideoResource() != null ? lectureRecord.getVideoResource().getSize().toString() : "")
+                        .intakeId(lectureRecord.getIntake().getPropertyId())
+                        .lessonId(lectureRecord.getCourseStageContent().getPropertyId())
+                        .downloadEnabled(lectureRecord.isDownloadEnabled())
+                        .build()
+        ).collect(Collectors.toList());
     }
 
     @Override
@@ -195,7 +216,9 @@ public class LectureRecordServiceImpl implements LectureRecordService {
                 .title(e.getTitle())
                 .length(e.getLength())
                 .activeState(e.getActiveState())
-                .thumbnailFileResource(e.getThumbnailFileResource().getThumbnailResourceUrl() == null ? null : fileDataHandler.blobToString(e.getThumbnailFileResource().getThumbnailResourceUrl()))
+                .downloadEnabled(e.isDownloadEnabled())
+                .thumbnailFileResourceUrl(e.getThumbnailFileResource().getThumbnailResourceUrl() == null ? null : fileDataHandler.blobToString(e.getThumbnailFileResource().getThumbnailResourceUrl()))
+                .lectureRecordResourceUrl(e.getVideoResource().getVideoResourceUrl() == null ? null : fileDataHandler.blobToString(e.getVideoResource().getVideoResourceUrl()))
                 .intakeId(e.getIntake().getPropertyId())
                 .stageContentDTO(null)
                 .responseLectureResourceLinkDTOS(
@@ -223,6 +246,24 @@ public class LectureRecordServiceImpl implements LectureRecordService {
 
     @Override
     public ResponseRecordPlayDto getVideo(String recordId) throws Exception {
-        return null;
+        LectureRecord lectureRecord = lectureRecordRepository.findById(recordId).orElseThrow(() -> new EntryNotFoundException("Lecture Record not found."));
+
+        return ResponseRecordPlayDto.builder()
+                .id(lectureRecord.getPropertyId())
+                .createdAt(lectureRecord.getCreatedDate().toString())
+                .duration(lectureRecord.getLength())
+                .title(lectureRecord.getTitle())
+                .thumbnail(lectureRecord.getThumbnailFileResource().toString())
+                .resourceUrl(lectureRecord.getVideoResource().toString())
+                .size(lectureRecord.getVideoResource() != null ? lectureRecord.getVideoResource().getSize().toString() : "")
+                .intakeId(lectureRecord.getIntake().getPropertyId())
+                .lessonId(lectureRecord.getCourseStageContent().getPropertyId())
+                .build();
+    }
+
+    @Override
+    public void changeDownloadOptionStatus(String recordId) {
+        LectureRecord lectureRecord = lectureRecordRepository.findById(recordId).orElseThrow(() -> new EntryNotFoundException("Lecture Record not found."));
+        lectureRecord.setDownloadEnabled(!lectureRecord.isDownloadEnabled());
     }
 }
