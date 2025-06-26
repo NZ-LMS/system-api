@@ -8,11 +8,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 import java.util.TimeZone;
 
 @SpringBootApplication
 @RequiredArgsConstructor
+@EnableScheduling
 public class SystemApiApplication implements CommandLineRunner {
 	private final ApplicationUserService applicationUserService;
 	private final ApplicationUserRoleService applicationUserRoleService;
