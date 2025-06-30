@@ -57,6 +57,9 @@ public class DatabaseBackupServiceImpl implements DatabaseBackupService {
     @Value("${admin.email}")
     private String adminEmail;
 
+    @Value("${business.email}")
+    private String businessEmail;
+
     private final EmailService emailService;
 
     @Scheduled(cron = "0 0 0 * * ?", zone = "Asia/Colombo")
@@ -100,14 +103,14 @@ public class DatabaseBackupServiceImpl implements DatabaseBackupService {
                 logger.info("Backup uploaded to S3: {}", zipFileName);
             } catch (Exception ex) {
                 logger.error("S3 upload failed: {}", ex.getMessage());
-                sendBackupToEmail(zipFile, zipFileName);
+                sendBackupToEmail(zipFile, zipFileName,adminEmail);
+                sendBackupToEmail(zipFile, zipFileName,businessEmail);
             }
 
         } catch (Exception ex) {
             logger.error("Backup job failed: {}", ex.getMessage());
         } finally {
             if (sqlFile != null) sqlFile.delete();
-            if (zipFile != null) zipFile.delete();
         }
     }
 
@@ -126,11 +129,11 @@ public class DatabaseBackupServiceImpl implements DatabaseBackupService {
         s3.putObject(request, RequestBody.fromFile(file));
     }
 
-    private void sendBackupToEmail(File file, String fileName) {
+    private void sendBackupToEmail(File file, String fileName,String sendEmail) {
         try (FileInputStream input = new FileInputStream(file)) {
             MultipartFile multipartFile = new MockMultipartFile(fileName, fileName, "application/zip", input);
             boolean sent = emailService.sendGenericFileAttachment(
-                    adminEmail,
+                    sendEmail,
                     "MySQL Backup Failed to Upload to S3",
                     "Automatic backup failed to upload to S3. The backup is attached.",
                     multipartFile

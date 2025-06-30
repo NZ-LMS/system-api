@@ -47,8 +47,20 @@ public class S3BucketServiceImpl implements S3BucketService {
     }
 
 
-    private boolean doesBucketExist(String bucketName) throws S3Exception {
-        HeadBucketResponse headBucketResponse = s3Client.headBucket(HeadBucketRequest.builder().bucket(bucketName).build());
-        return headBucketResponse.sdkHttpResponse().isSuccessful();
+    private boolean doesBucketExist(String bucketName) {
+        try {
+            s3Client.headBucket(HeadBucketRequest.builder().bucket(bucketName).build());
+            return true; // No exception means the bucket exists
+        } catch (NoSuchBucketException e) {
+            return false; // Bucket does not exist
+        } catch (S3Exception e) {
+            if (e.statusCode() == 403) {
+                // You don't have access to the bucket, but it exists
+                return true;
+            }
+            // Handle other errors appropriately
+            throw e;
+        }
     }
+
 }
