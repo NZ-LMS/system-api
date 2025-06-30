@@ -110,35 +110,65 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
     @Override
     public void initializeAdmin() throws IOException {
 
-        if (applicationUserRepository.findByUsername("info@nozomi.lk").isPresent()) return;
         Set<UserRole> selectedRoles = new HashSet<>();
         selectedRoles.add(userRoleRepository.findByRoleName("ADMIN").orElseThrow(() -> new EntryNotFoundException("admin role not found")));
 
-        ApplicationUser savedUser = applicationUserRepository.save(
-                ApplicationUser.builder()
-                        .userId(UUID.randomUUID().toString())
-                        .username("info@nozomi.lk")
-                        .password(passwordEncoder.encode("Nozomi@1234"))
-                        .fullName("Nozomi International")
-                        .phoneNumber("0715325640")
-                        .countryCode("+94715325640")
-                        .createdDate(Instant.now())
-                        .roles(selectedRoles)
-                        .isAccountNonExpired(true)
-                        .isAccountNonLocked(true)
-                        .isCredentialsNonExpired(true)
-                        .isEnabled(true).build()
-        );
+        List<ApplicationUser> users = new ArrayList<>();
 
-        adminRepository.save(
-                Admin.builder()
-                        .propertyId(UUID.randomUUID().toString())
-                        .displayName(savedUser.getFullName())
-                        .applicationUser(savedUser)
-                        .email(savedUser.getUsername())
-                        .employmentDetails(EmploymentDetails.builder().activeStatus(true).build())
-                        .build()
-        );
+        if (applicationUserRepository.findByUsername("info@nozomi.lk").isPresent() && applicationUserRepository.findByUsername("ceo@emedi.lk").isPresent()) return;
+
+        if (applicationUserRepository.findByUsername("info@nozomi.lk").isEmpty()) {
+            users.add(
+                    ApplicationUser.builder()
+                            .userId(UUID.randomUUID().toString())
+                            .username("info@nozomi.lk")
+                            .password(passwordEncoder.encode("Nozomi@1234"))
+                            .fullName("Nozomi International")
+                            .phoneNumber("0715325640")
+                            .countryCode("+94715325640")
+                            .createdDate(Instant.now())
+                            .roles(selectedRoles)
+                            .isAccountNonExpired(true)
+                            .isAccountNonLocked(true)
+                            .isCredentialsNonExpired(true)
+                            .isEnabled(true)
+                            .build()
+            );
+        }
+        if (applicationUserRepository.findByUsername("ceo@emedi.lk").isEmpty()) {
+            users.add(
+                    ApplicationUser.builder()
+                            .userId(UUID.randomUUID().toString())
+                            .username("ceo@emedi.lk")
+                            .password(passwordEncoder.encode("Dilan@1234"))
+                            .fullName("Dilan Sandaruwan")
+                            .phoneNumber("09073491733")
+                            .countryCode("+819073491733")
+                            .createdDate(Instant.now())
+                            .roles(selectedRoles)
+                            .isAccountNonExpired(true)
+                            .isAccountNonLocked(true)
+                            .isCredentialsNonExpired(true)
+                            .isEnabled(true)
+                            .build()
+            );
+        }
+
+        List<ApplicationUser> savedUsers = applicationUserRepository.saveAll(users);
+
+
+        savedUsers.forEach(user -> {
+            adminRepository.save(
+                    Admin.builder()
+                            .propertyId(UUID.randomUUID().toString())
+                            .displayName(user.getFullName())
+                            .applicationUser(user)
+                            .email(user.getUsername())
+                            .employmentDetails(EmploymentDetails.builder().activeStatus(true).build())
+                            .build()
+            );
+        });
+
 
 
     }
