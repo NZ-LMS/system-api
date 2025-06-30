@@ -47,10 +47,10 @@ public class ApplicationSecurityConfig{
             HttpSecurity http, AuthenticationManager authenticationManager
     ) throws Exception {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
-        corsConfiguration.setAllowedHeaders(List.of("Authorization", "Cache-Control", "Content-Type","App-Type"));
-        corsConfiguration.setAllowedOrigins(List.of("*")); //*,www.abc.com,
+        corsConfiguration.setAllowedHeaders(List.of("*", "Content-Type","App-Type"));
+        corsConfiguration.setAllowedOrigins(List.of("http://www.nozomi.lk", "http://nozomi.lk", "https://www.nozomi.lk", "https://nozomi.lk", "https://admin.nozomi.lk", "http://admin.nozomi.lk"));
         corsConfiguration.setAllowedMethods(List.of("GET", "POST", "DELETE", "OPTION", "PUT", "PATCH"));
-        corsConfiguration.setAllowCredentials(false);
+        corsConfiguration.setAllowCredentials(true);
         corsConfiguration.setExposedHeaders(List.of("Authorization"));
 
         http.csrf(AbstractHttpConfigurer::disable)
