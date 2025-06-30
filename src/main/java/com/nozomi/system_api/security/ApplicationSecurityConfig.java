@@ -83,6 +83,7 @@ public class ApplicationSecurityConfig{
                         .requestMatchers("/api/v1/instructors/visitors/**").permitAll()
                         .requestMatchers("/api/v1/instructors/visitors/**").permitAll()
                         .requestMatchers("/api/v1/test/**").permitAll()
+                        .requestMatchers("/api/v1/testv1/**").permitAll()
                         .requestMatchers("/login/oauth2/code/google/**").permitAll()
                         .requestMatchers("/api/v1/payments/notify").permitAll()
                         .anyRequest()
