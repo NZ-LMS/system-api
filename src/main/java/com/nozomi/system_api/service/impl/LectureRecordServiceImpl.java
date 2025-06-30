@@ -357,7 +357,7 @@ public class LectureRecordServiceImpl implements LectureRecordService {
                     .title(lr.getTitle())
                     .length(lr.getLength())
                     .activeState(lr.getActiveState())
-                    .thumbnailFileResource(lr.getThumbnailFileResource() == null ? null : new String(lr.getThumbnailFileResource().getThumbnailResourceUrl().getBytes(1, (int) lr.getThumbnailFileResource().getThumbnailResourceUrl().length())))
+                    .thumbnailFileResourceUrl(lr.getThumbnailFileResource() == null ? null : new String(lr.getThumbnailFileResource().getThumbnailResourceUrl().getBytes(1, (int) lr.getThumbnailFileResource().getThumbnailResourceUrl().length())))
                     .responseLectureResourceLinkDTOS(responseLectureResourceLinkDTOS)
                     .build();
         } catch (SQLException e) {
