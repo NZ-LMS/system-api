@@ -17,18 +17,18 @@ import java.sql.Blob;
 @NoArgsConstructor
 public class VideoResource {
     @Lob
-    @Column(name = "video_hash", nullable = false)
+    @Column(name = "video_hash", nullable = false,columnDefinition = "LONGBLOB")
     private Blob videoHash;
     @Lob
-    @Column(name = "video_directory", nullable = false)
+    @Column(name = "video_directory", nullable = false,columnDefinition = "LONGBLOB")
     private Blob videoDirectory;
 
     @Lob
-    @Column(name = "video_file_name", nullable = false)
+    @Column(name = "video_file_name", nullable = false,columnDefinition = "LONGBLOB")
     private Blob videoFileName;
 
     @Lob
-    @Column(name = "video_resource_url", nullable = false)
+    @Column(name = "video_resource_url", nullable = false,columnDefinition = "LONGBLOB")
     private Blob videoResourceUrl;
 
     @Column(name = "size", nullable = false)
