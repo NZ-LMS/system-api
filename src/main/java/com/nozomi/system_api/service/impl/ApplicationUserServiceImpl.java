@@ -110,18 +110,18 @@ public class ApplicationUserServiceImpl implements ApplicationUserService {
     @Override
     public void initializeAdmin() throws IOException {
 
-        if (applicationUserRepository.findByUsername("hasikasandaruwan@nozomi.com").isPresent()) return;
+        if (applicationUserRepository.findByUsername("info@nozomi.lk").isPresent()) return;
         Set<UserRole> selectedRoles = new HashSet<>();
         selectedRoles.add(userRoleRepository.findByRoleName("ADMIN").orElseThrow(() -> new EntryNotFoundException("admin role not found")));
 
         ApplicationUser savedUser = applicationUserRepository.save(
                 ApplicationUser.builder()
                         .userId(UUID.randomUUID().toString())
-                        .username("hasikasandaruwan@nozomi.com")
-                        .password(passwordEncoder.encode("Hasika@1995"))
-                        .fullName("Hasika Sandaruwan")
-                        .phoneNumber("0760000000")
-                        .countryCode("+94760000000")
+                        .username("info@nozomi.lk")
+                        .password(passwordEncoder.encode("Nozomi@1234"))
+                        .fullName("Nozomi International")
+                        .phoneNumber("0715325640")
+                        .countryCode("+94715325640")
                         .createdDate(Instant.now())
                         .roles(selectedRoles)
                         .isAccountNonExpired(true)
