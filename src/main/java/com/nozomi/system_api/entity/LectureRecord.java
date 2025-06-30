@@ -45,6 +45,9 @@ public class LectureRecord {
     @Embedded
     private VideoResource videoResource;
 
+    @Column(name= "download_enabled",  columnDefinition = "TINYINT")
+    private boolean downloadEnabled;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "course_stage_conent",referencedColumnName ="property_id")
     private CourseStageContent courseStageContent;

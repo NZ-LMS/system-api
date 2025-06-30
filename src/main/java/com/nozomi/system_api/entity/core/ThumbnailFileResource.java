@@ -17,17 +17,17 @@ import java.sql.Blob;
 @NoArgsConstructor
 public class ThumbnailFileResource {
     @Lob
-    @Column(name = "thumbnail_hash", nullable = false)
+    @Column(name = "thumbnail_hash", nullable = false,columnDefinition = "LONGBLOB")
     private Blob thumbnailHash;
     @Lob
-    @Column(name = "thumbnail_directory", nullable = false)
+    @Column(name = "thumbnail_directory", nullable = false,columnDefinition = "LONGBLOB")
     private Blob thumbnailDirectory;
 
     @Lob
-    @Column(name = "thumbnail_file_name", nullable = false)
+    @Column(name = "thumbnail_file_name", nullable = false,columnDefinition = "LONGBLOB")
     private Blob thumbnailFileName;
 
     @Lob
-    @Column(name = "thumbnail_resource_url", nullable = false)
+    @Column(name = "thumbnail_resource_url", nullable = false,columnDefinition = "LONGBLOB")
     private Blob thumbnailResourceUrl;
 }

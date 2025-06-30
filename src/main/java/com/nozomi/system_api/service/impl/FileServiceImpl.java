@@ -58,6 +58,7 @@ public class FileServiceImpl implements FileService {
                     putObjectRequest, RequestBody.fromBytes(fileBytes)
             );
 
+
             logger.info("Successfully uploaded file to S3. Bucket: {}, File: {}", bucket, filePath);
 
             // Generate the S3 file URL
@@ -69,6 +70,7 @@ public class FileServiceImpl implements FileService {
                     .directory(new SerialBlob(normalizedDirectory.getBytes()).toString())
                     .filename(new SerialBlob(newFileName.getBytes()))
                     .resourceUrl(new SerialBlob(fileUrl.getBytes()))
+                    .size((long) fileBytes.length / (1024 * 1024))
                     .build();
 
         } catch (S3Exception | IOException | SQLException | NoSuchAlgorithmException e) {

@@ -24,7 +24,11 @@ public class ResponseLectureRecordDetailsDTO {
 
     private Boolean activeState;
 
-    private String thumbnailFileResource;
+    private String thumbnailFileResourceUrl;
+
+    private String lectureRecordResourceUrl;
+
+    private boolean downloadEnabled;
 
     private String intakeId;
 

@@ -21,19 +21,19 @@ public class CourseStageContentThumbnail {
     private String createdDate;
 
     @Lob
-    @Column(name = "directory", nullable = false)
+    @Column(name = "directory", nullable = false,columnDefinition = "LONGBLOB")
     private byte[] directory;
 
     @Lob
-    @Column(name = "file_name", nullable = false)
+    @Column(name = "file_name", nullable = false,columnDefinition = "LONGBLOB")
     private byte[] fileName;
 
     @Lob
-    @Column(name = "hash", nullable = false)
+    @Column(name = "hash", nullable = false,columnDefinition = "LONGBLOB")
     private byte[] hash;
 
     @Lob
-    @Column(name = "resource_url")
+    @Column(name = "resource_url",columnDefinition = "LONGBLOB")
     private byte[] resourceUrl;
 
     @OneToOne

@@ -13,7 +13,10 @@ import com.nozomi.system_api.exception.InvalidAccessException;
 import com.nozomi.system_api.repository.*;
 import com.nozomi.system_api.service.EmailService;
 import com.nozomi.system_api.service.EnrollmentService;
+import com.nozomi.system_api.service.FileService;
 import com.nozomi.system_api.service.PaymentService;
+import com.nozomi.system_api.util.FileDataHandler;
+import com.nozomi.system_api.util.UploadedResourceBinaryDataDTO;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +24,7 @@ import org.springframework.beans.factory.annotation.Value;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 
 import java.math.BigDecimal;
@@ -31,6 +35,7 @@ import java.math.BigInteger;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.text.DecimalFormat;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -46,9 +51,14 @@ public class PaymentServiceImpl implements PaymentService {
     private final EnrollmentRepository enrollmentRepository;
     private final EnrollmentService enrollmentService;
     private final EmailService emailService;
+    private final FileService fileService;
+    private final FileDataHandler fileDataHandler;
+    private final PaymentSlipRepo paymentSlipRepo;
+
+    @Value("${aws.bucketName}")
+    private String bucket;
 
     private static final Logger logger = LoggerFactory.getLogger(PaymentServiceImpl.class);
-
 
     @Value("${payhere.merchant_id}")
     private String merchantId;
@@ -72,26 +82,25 @@ public class PaymentServiceImpl implements PaymentService {
     private String clientOrigin;
 
 
-
-
     @Override
     public String initiatePayment(RequestPaymentDTO requestPaymentDTO) {
 
         Intake selectedIntake = intakeRepository.findById(requestPaymentDTO.getIntakeId()).orElseThrow(() -> new EntryNotFoundException("intakeId not found"));
         Student selectedStudent = studentRepository.findById(requestPaymentDTO.getStudentId()).orElseThrow(() -> new EntryNotFoundException("studentId not found"));
 
-        if (enrollmentRepository.getEnrollmentByStudentAndIntake(selectedStudent.getPropertyId(),selectedIntake.getPropertyId()).isPresent()) throw new DuplicateEntryException("You already enrolled to this course");
+        if (enrollmentRepository.getEnrollmentByStudentAndIntake(selectedStudent.getPropertyId(), selectedIntake.getPropertyId()).isPresent())
+            throw new DuplicateEntryException("You already enrolled to this course");
 
         System.out.println(requestPaymentDTO.isInstallmentEnabled());
         Payment savedPayment = null;
 
-        if (requestPaymentDTO.isInstallmentEnabled()){
-            if(!installmentPlanRepository.findByInstallment_IntakeAndStudent(selectedIntake,selectedStudent).isEmpty()) throw new DuplicateEntryException("Installment plan already exists");
+        if (requestPaymentDTO.isInstallmentEnabled()) {
+            if (!installmentPlanRepository.findByInstallment_IntakeAndStudent(selectedIntake, selectedStudent).isEmpty())
+                throw new DuplicateEntryException("Installment plan already exists");
 
             List<IntakeInstallment> definitions = intakeInstalmentRepository.findByIntake_PropertyIdOrderByInstallmentNumberAsc(selectedIntake.getPropertyId());
 
             if (definitions.isEmpty()) throw new EntryNotFoundException("No installment definitions for this  ");
-
 
 
             IntakeInstallment firstInstallment = definitions.get(0);
@@ -107,7 +116,7 @@ public class PaymentServiceImpl implements PaymentService {
                     .paidAt(Instant.now())
                     .build();
 
-             savedPayment = paymentRepository.save(payment);
+            savedPayment = paymentRepository.save(payment);
 
             List<StudentInstallmentPlan> studentInstallmentPlanList = new ArrayList<>();
             for (IntakeInstallment installment : definitions) {
@@ -125,7 +134,7 @@ public class PaymentServiceImpl implements PaymentService {
             }
             installmentPlanRepository.saveAll(studentInstallmentPlanList);
 
-        }else {
+        } else {
             Payment payment = Payment.builder()
                     .propertyId(UUID.randomUUID().toString())
                     .status(PaymentStatus.PENDING)
@@ -136,7 +145,7 @@ public class PaymentServiceImpl implements PaymentService {
                     .paidAt(Instant.now())
                     .build();
 
-             savedPayment = paymentRepository.save(payment);
+            savedPayment = paymentRepository.save(payment);
         }
 
         DecimalFormat df = new DecimalFormat("0.00");
@@ -176,6 +185,86 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
+    public void initiatePaymentWithSlip(MultipartFile file, RequestPaymentDTO requestPaymentDTO) {
+        if (file.isEmpty()) throw new BadRequestException("File is empty");
+        // Upload file first
+        UploadedResourceBinaryDataDTO uploadedResourceBinaryDataDTO = fileService.create(file, bucket, "payments/slips");
+
+        Intake selectedIntake = intakeRepository.findById(requestPaymentDTO.getIntakeId())
+                .orElseThrow(() -> new EntryNotFoundException("intakeId not found"));
+
+        Student selectedStudent = studentRepository.findById(requestPaymentDTO.getStudentId())
+                .orElseThrow(() -> new EntryNotFoundException("studentId not found"));
+
+        if (enrollmentRepository.getEnrollmentByStudentAndIntake(selectedStudent.getPropertyId(), selectedIntake.getPropertyId()).isPresent()) {
+            throw new DuplicateEntryException("You already enrolled to this course");
+        }
+
+        Payment savedPayment;
+        if (requestPaymentDTO.isInstallmentEnabled()) {
+            if (!installmentPlanRepository.findByInstallment_IntakeAndStudent(selectedIntake, selectedStudent).isEmpty()) {
+                throw new DuplicateEntryException("Installment plan already exists");
+            }
+
+            List<IntakeInstallment> definitions = intakeInstalmentRepository
+                    .findByIntake_PropertyIdOrderByInstallmentNumberAsc(selectedIntake.getPropertyId());
+            if (definitions.isEmpty()) throw new EntryNotFoundException("No installment definitions");
+
+            IntakeInstallment firstInstallment = definitions.get(0);
+
+            Payment payment = Payment.builder()
+                    .propertyId(UUID.randomUUID().toString())
+                    .status(PaymentStatus.PENDING)
+                    .amount(firstInstallment.getAmount())
+                    .installmentNumber(firstInstallment.getInstallmentNumber())
+                    .student(selectedStudent)
+                    .isInstallmentEnabled(true)
+                    .intake(selectedIntake)
+                    .paidAt(Instant.now())
+                    .build();
+
+            savedPayment = paymentRepository.save(payment);
+
+            List<StudentInstallmentPlan> studentInstallments = definitions.stream().map(installment ->
+                    StudentInstallmentPlan.builder()
+                            .propertyId(UUID.randomUUID().toString())
+                            .installment(installment)
+                            .status(PaymentStatus.PENDING)
+                            .payment(installment.getInstallmentNumber() == 1 ? savedPayment : null)
+                            .student(selectedStudent)
+                            .intake(selectedIntake)
+                            .build()
+            ).collect(Collectors.toList());
+
+            installmentPlanRepository.saveAll(studentInstallments);
+        } else {
+            Payment payment = Payment.builder()
+                    .propertyId(UUID.randomUUID().toString())
+                    .status(PaymentStatus.PENDING)
+                    .amount(selectedIntake.getPrice())
+                    .student(selectedStudent)
+                    .isInstallmentEnabled(false)
+                    .intake(selectedIntake)
+                    .paidAt(Instant.now())
+                    .build();
+
+            savedPayment = paymentRepository.save(payment);
+        }
+
+        PaymentSlip slip = PaymentSlip.builder()
+                .propertyId(UUID.randomUUID().toString())
+                .createdAt(Instant.now())
+                .payment(savedPayment)
+                .isVerified(false)
+                .hash(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getHash()))
+                .directory(uploadedResourceBinaryDataDTO.getDirectory().getBytes())
+                .fileName(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getFilename()))
+                .resourceUrl(fileDataHandler.blobToByteArray(uploadedResourceBinaryDataDTO.getResourceUrl()))
+                .build();
+        paymentSlipRepo.save(slip);
+    }
+
+    @Override
     public String initiateInstallmentPayment(RequestInstallmentPaymentDTO requestInstallmentPaymentDTO) {
         Intake selectedIntake = intakeRepository.findById(requestInstallmentPaymentDTO.getIntakeId()).orElseThrow(() -> new EntryNotFoundException("intakeId not found"));
         Student selectedStudent = studentRepository.findById(requestInstallmentPaymentDTO.getStudentId()).orElseThrow(() -> new EntryNotFoundException("studentId not found"));
@@ -183,7 +272,8 @@ public class PaymentServiceImpl implements PaymentService {
 
         StudentInstallmentPlan previousInstallment = installmentPlanRepository.findTopByStatusOrderByPaidAtDesc(PaymentStatus.SUCCESS).orElseThrow(() -> new EntryNotFoundException("installmentStatus not found"));
 
-        if (installmentPlan.getInstallment().getInstallmentNumber()  - 1 != previousInstallment.getInstallment().getInstallmentNumber()) throw new BadRequestException(String.format("Please pay for the %s installment before this",(installmentPlan.getInstallment().getInstallmentNumber() - 1)));
+        if (installmentPlan.getInstallment().getInstallmentNumber() - 1 != previousInstallment.getInstallment().getInstallmentNumber())
+            throw new BadRequestException(String.format("Please pay for the %s installment before this", (installmentPlan.getInstallment().getInstallmentNumber() - 1)));
 
         List<IntakeInstallment> definitions = intakeInstalmentRepository.findByIntake_PropertyIdOrderByInstallmentNumberAsc(selectedIntake.getPropertyId());
 
@@ -278,24 +368,24 @@ public class PaymentServiceImpl implements PaymentService {
 
         if (selectedPayment.get().getStatus() != PaymentStatus.PENDING) return false;
 
-        switch (statusCode){
-            case "2" :
+        switch (statusCode) {
+            case "2":
                 selectedPayment.get().setStatus(PaymentStatus.SUCCESS);
                 break;
 
-            case "0" :
+            case "0":
                 selectedPayment.get().setStatus(PaymentStatus.PENDING);
                 break;
 
-            case "-1" :
+            case "-1":
                 selectedPayment.get().setStatus(PaymentStatus.CANCELLED);
                 break;
 
-            case "-2" :
+            case "-2":
                 selectedPayment.get().setStatus(PaymentStatus.FAILED);
                 break;
 
-            case "-3" :
+            case "-3":
                 selectedPayment.get().setStatus(PaymentStatus.CHARGED_BACK);
                 break;
         }
@@ -311,7 +401,7 @@ public class PaymentServiceImpl implements PaymentService {
 
         if (updatedPayment.getStatus() == PaymentStatus.SUCCESS) {
             logger.info("payment success : {}", statusmessage);
-            if (updatedPayment.isInstallmentEnabled()){
+            if (updatedPayment.isInstallmentEnabled()) {
                 StudentInstallmentPlan installmentPlan = installmentPlanRepository.findStudentInstallmentPlanByPayment(updatedPayment.getPropertyId()).orElseThrow(() -> new EntryNotFoundException("Student installment plan not found"));
                 installmentPlan.setPaidAt(Instant.now());
                 installmentPlan.setStatus(PaymentStatus.SUCCESS);
@@ -324,7 +414,7 @@ public class PaymentServiceImpl implements PaymentService {
                     installmentPlanRepository.save(nextInstallment);
                 }
             }
-            if (updatedPayment.isInstallmentEnabled() && updatedPayment.getStudentInstallmentPlan().getInstallment().getInstallmentNumber() > 1){
+            if (updatedPayment.isInstallmentEnabled() && updatedPayment.getStudentInstallmentPlan().getInstallment().getInstallmentNumber() > 1) {
                 Enrollment enrollment = enrollmentRepository.findByStudentPropertyIdAndCoursePropertyId(student, selectedIntake.getCourse().getPropertyId()).orElseThrow(() -> new EntryNotFoundException("Enrollment cannot found"));
 
                 enrollment.setCanAccessCourse(true);
@@ -343,7 +433,7 @@ public class PaymentServiceImpl implements PaymentService {
                 );
                 return true;
             }
-            if (enrollmentService.createEnrollment(student,intake)) {
+            if (enrollmentService.createEnrollment(student, intake)) {
                 System.out.println("created");
                 emailService.sendCourseEnrollmentSuccessEmail(
                         selectedStudent.getEmail(),
@@ -359,7 +449,77 @@ public class PaymentServiceImpl implements PaymentService {
         return false;
     }
 
+    @Override
+    public boolean handlePaymentSlipData(String paymentId) {
 
+        Payment payment = paymentRepository.findById(paymentId).orElseThrow(() -> new EntryNotFoundException("Payment not found"));
+
+        Student selectedStudent = studentRepository.findById(payment.getStudent().getPropertyId()).orElseThrow(() -> new EntryNotFoundException("Student not found"));
+        Intake selectedIntake = intakeRepository.findById(payment.getIntake().getPropertyId()).orElseThrow(() -> new EntryNotFoundException("intake not found"));
+
+
+        if (payment.getStatus() != PaymentStatus.PENDING) return false;
+
+        payment.setStatus(PaymentStatus.SUCCESS);
+
+        payment = paymentRepository.save(payment);
+
+        if (payment.getStatus() == PaymentStatus.SUCCESS) {
+            if(payment.getPaymentSlips().get(0)!=null){
+                Optional<PaymentSlip> byId = paymentSlipRepo.findById(payment.getPaymentSlips().get(0).getPropertyId());
+                if(byId.isPresent()){
+                    byId.get().setVerified(true);
+                    paymentSlipRepo.save(byId.get());
+                }
+            }
+
+
+            if (payment.isInstallmentEnabled()) {
+                StudentInstallmentPlan installmentPlan = installmentPlanRepository.findStudentInstallmentPlanByPayment(payment.getPropertyId()).orElseThrow(() -> new EntryNotFoundException("Student installment plan not found"));
+                installmentPlan.setPaidAt(Instant.now());
+                installmentPlan.setStatus(PaymentStatus.SUCCESS);
+                installmentPlan.setNext(false);
+                installmentPlanRepository.save(installmentPlan);
+
+                StudentInstallmentPlan nextInstallment = installmentPlanRepository.findByInstallment_InstallmentNumberAndStudent_PropertyIdAndIntake_PropertyId(payment.getInstallmentNumber() + 1, payment.getStudent().getPropertyId(), payment.getIntake().getPropertyId()).orElse(null);
+                if (nextInstallment != null) {
+                    nextInstallment.setNext(true);
+                    installmentPlanRepository.save(nextInstallment);
+                }
+            }
+            if (payment.isInstallmentEnabled() && payment.getStudentInstallmentPlan().getInstallment().getInstallmentNumber() > 1) {
+                Enrollment enrollment = enrollmentRepository.findByStudentPropertyIdAndCoursePropertyId(payment.getStudent().getPropertyId(), selectedIntake.getCourse().getPropertyId()).orElseThrow(() -> new EntryNotFoundException("Enrollment cannot found"));
+
+                enrollment.setCanAccessCourse(true);
+                enrollmentRepository.save(enrollment);
+                emailService.sendInstallmentPaymentSuccessEmail(
+                        selectedStudent.getEmail(),
+                        "Installment Payment Successful",
+                        selectedIntake.getCourse().getName(),
+                        payment.getAmount(),
+                        payment.getPaidAt().toString(),
+                        payment.getMethod(),
+                        payment.getStudentInstallmentPlan().getInstallment().getEndDate().toString(),
+                        payment.getInstallmentNumber(),
+                        clientOrigin + "/lms/process/my-courses/details?courseId=" + selectedIntake.getCourse().getPropertyId(),
+                        payment.getPropertyId()
+                );
+                return true;
+            }
+            if (enrollmentService.createEnrollment(payment.getStudent().getPropertyId(), payment.getIntake().getPropertyId())) {
+                System.out.println("created");
+                emailService.sendCourseEnrollmentSuccessEmail(
+                        selectedStudent.getEmail(),
+                        "Course Enrollment Successful",
+                        selectedIntake.getCourse().getName(),
+                        selectedIntake.getIntakeStartDate().toString(),
+                        String.valueOf(selectedIntake.getCourse().getDuration())
+                );
+                return true;
+            }
+        }
+        return false;
+    }
 
     private static String getMd5(String input) {
         try {
@@ -371,8 +531,7 @@ public class PaymentServiceImpl implements PaymentService {
                 hashtext = "0" + hashtext;
             }
             return hashtext.toUpperCase();
-        }
-        catch (NoSuchAlgorithmException e) {
+        } catch (NoSuchAlgorithmException e) {
             throw new RuntimeException(e);
         }
     }

@@ -15,5 +15,6 @@ public class UploadedResourceBinaryDataDTO {
     private String directory;
     private Blob filename;
     private Blob resourceUrl;
+    private Long size;
 
 }

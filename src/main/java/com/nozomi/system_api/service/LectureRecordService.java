@@ -21,7 +21,7 @@ public interface LectureRecordService {
 
     void addRecord(RequestLectureRecordDTO dto, MultipartFile thumbnail, MultipartFile video) throws SQLException;
 
-    ResponseRecordDataDto getLectureRecordData(String intakeId) throws SQLException;
+    List<ResponseRecordPlayDto> getLessonLectureRecordData(String intakeId, String lessonId) throws SQLException;
 
     ResponseEntity<InputStreamResource> getRecordData(String id, String range) throws SQLException, IOException;
 
@@ -42,4 +42,6 @@ public interface LectureRecordService {
     PlayerDataResponseDto loadPlayerData(String intakeId, String contentId);
 
     ResponseRecordPlayDto getVideo(String recordId) throws Exception;
+
+    void changeDownloadOptionStatus(String recordId);
 }

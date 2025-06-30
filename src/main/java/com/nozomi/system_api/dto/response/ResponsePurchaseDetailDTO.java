@@ -11,5 +11,7 @@ public class ResponsePurchaseDetailDTO {
 
     private ResponsePurchaseCourseDetailDTO courseDetailDTO;
     private ResponsePurchaseOrderPaymentDetailDTO orderPaymentDetailDTO;
+    private ResponseStudentDTO responseStudentDTO;
+    private String paymentSlip;
 
 }

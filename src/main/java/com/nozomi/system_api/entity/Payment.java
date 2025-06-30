@@ -6,6 +6,8 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 
 @Getter
@@ -55,4 +57,6 @@ public class Payment {
     @OneToOne(mappedBy = "payment", fetch = FetchType.EAGER)
     private StudentInstallmentPlan studentInstallmentPlan;
 
+    @OneToMany(mappedBy = "payment", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PaymentSlip> paymentSlips = new ArrayList<>();
 }
